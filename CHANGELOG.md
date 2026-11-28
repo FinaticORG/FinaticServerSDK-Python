@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.11
+
+- Release from 6a71beea1c0893f33f3cca2217f2aa3e2fca7ea4.
+
 ## 1.0.10
 
 - Release from 0e73b80d12213471e62da1f4be100b93948a64bb.
