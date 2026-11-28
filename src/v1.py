@@ -110,6 +110,53 @@ _STABLE_ERROR_CODES = {
 }
 
 
+class FeatureNotSupportedError(Exception):
+    """The integration behind this account does not provide the requested feature.
+
+    Raised for the API's ``FEATURE_NOT_SUPPORTED`` (HTTP 422) answer, e.g. account
+    risk status on a broker that does not report it. It is an explicit answer,
+    never an empty or "normal" result.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        feature: str | None = None,
+        support_level: str | None = None,
+        notes: str | None = None,
+        account_id: str | None = None,
+        trace_id: str | None = None,
+        error: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.message = message
+        self.code = "FEATURE_NOT_SUPPORTED"
+        self.feature = feature
+        self.support_level = support_level
+        self.notes = notes
+        self.account_id = account_id
+        self.trace_id = trace_id
+        self.error = dict(error) if error is not None else None
+
+
+class AccountRiskStatusDict(TypedDict, total=False):
+    """Broker-reported risk / trading-restriction state for an account."""
+
+    accountId: str
+    supportLevel: Literal["supported", "partial"]
+    supportNotes: str
+    status: Literal[
+        "normal", "restricted", "close_only", "liquidating", "blocked", "unknown"
+    ]
+    tradingAllowed: bool | None
+    restrictions: list[str]
+    brokerStatus: str | None
+    reason: str | None
+    effectiveAt: str | None
+    observedAt: str | None
+
+
 @dataclass(frozen=True)
 class AccountOrderCommand:
     """Account-scoped order command payload."""
@@ -454,6 +501,42 @@ class V1Client:
 
     async def get_account(self, account_id: str) -> FinaticResponse:
         return await self._request("GET", f"/api/v1/accounts/{account_id}")
+
+    async def get_account_risk_status(
+        self, account_id: str
+    ) -> FinaticResponse[AccountRiskStatusDict]:
+        """Broker-reported risk / trading-restriction state for one account.
+
+        Raises ``FeatureNotSupportedError`` when the integration does not provide
+        it (see the catalog's ``capabilities.accountRiskStatus``); other errors
+        use the normal envelope. A supported integration that has not reported
+        yet returns ``status: "unknown"``, never ``"normal"``.
+
+        @example
+        ```python
+        try:
+            result = await finatic.v1.get_account_risk_status('acct_123')
+        except FeatureNotSupportedError as error:
+            print(error.notes)
+        ```
+        """
+        response = await self._request(
+            "GET", f"/api/v1/accounts/{quote(str(account_id), safe='')}/risk-status"
+        )
+        for error in response.get("errors") or []:
+            if isinstance(error, dict) and error.get("code") == "FEATURE_NOT_SUPPORTED":
+                details = error.get("details")
+                details = details if isinstance(details, dict) else {}
+                raise FeatureNotSupportedError(
+                    str(error.get("message") or "Feature not supported"),
+                    feature=details.get("feature"),
+                    support_level=details.get("support_level"),
+                    notes=details.get("notes"),
+                    account_id=details.get("account_id") or str(account_id),
+                    trace_id=response.get("traceId"),
+                    error=error,
+                )
+        return cast("FinaticResponse[AccountRiskStatusDict]", response)
 
     async def list_account_resource(
         self,

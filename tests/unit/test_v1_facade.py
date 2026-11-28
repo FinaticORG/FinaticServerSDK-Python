@@ -1016,3 +1016,93 @@ async def test_v1_iterate_account_resource_stops_on_repeated_token() -> None:
 
     assert ids == ["a", "b"]
     assert len(client.calls) == 2
+
+
+class _RiskApiClient(FakeApiClient):
+    def __init__(self, status: int, payload: dict[str, Any]) -> None:
+        super().__init__()
+        self._status = status
+        self._payload = payload
+
+    def call_api(self, method, url, header_params=None, body=None):  # type: ignore[no-untyped-def]
+        self.calls.append({"method": method, "url": url, "headers": header_params})
+        response = FakeResponse(self._payload)
+        response.status = self._status  # type: ignore[misc]
+        return response
+
+
+def _risk_sdk(client: FakeApiClient) -> FinaticServer:
+    sdk = FinaticServer(
+        api_key="fntc_live_key",
+        sdk_config={"base_url": "https://api.test", "environment": "live"},
+    )
+    sdk.v1.api_client = client  # type: ignore[assignment]
+    return sdk
+
+
+@pytest.mark.asyncio
+async def test_get_account_risk_status_returns_the_state() -> None:
+    data = {
+        "accountId": "acct-1",
+        "supportLevel": "partial",
+        "supportNotes": "Stream only.",
+        "status": "blocked",
+        "tradingAllowed": False,
+        "restrictions": ["trading_blocked"],
+        "brokerStatus": "DisableAccount",
+        "reason": None,
+        "effectiveAt": None,
+        "observedAt": "2026-11-28T15:00:00+00:00",
+    }
+    client = _RiskApiClient(200, {"success": {"data": data}, "error": None})
+    result = await _risk_sdk(client).v1.get_account_risk_status("acct-1")
+    assert result["data"]["status"] == "blocked"
+    assert result["data"]["restrictions"] == ["trading_blocked"]
+    assert client.calls[0]["method"] == "GET"
+    assert client.calls[0]["url"] == (
+        "https://api.test/api/v1/accounts/acct-1/risk-status"
+    )
+
+
+@pytest.mark.asyncio
+async def test_get_account_risk_status_raises_a_typed_error_when_unsupported() -> None:
+    from finatic_server_python import FeatureNotSupportedError
+
+    payload = {
+        "success": None,
+        "error": {
+            "type": "domain",
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Account risk status is not supported for this integration.",
+            "details": {
+                "feature": "account_risk_status",
+                "account_id": "acct-1",
+                "support_level": "not_supported",
+                "notes": "Not provided by this integration.",
+            },
+        },
+    }
+    with pytest.raises(FeatureNotSupportedError) as raised:
+        await _risk_sdk(_RiskApiClient(422, payload)).v1.get_account_risk_status(
+            "acct-1"
+        )
+    error = raised.value
+    assert error.code == "FEATURE_NOT_SUPPORTED"
+    assert error.feature == "account_risk_status"
+    assert error.support_level == "not_supported"
+    assert error.notes == "Not provided by this integration."
+    assert error.account_id == "acct-1"
+    assert "not supported" in error.message
+
+
+@pytest.mark.asyncio
+async def test_get_account_risk_status_other_errors_keep_the_envelope() -> None:
+    payload = {
+        "success": None,
+        "error": {"type": "domain", "code": "ACCOUNT_NOT_FOUND", "message": "nope"},
+    }
+    result = await _risk_sdk(_RiskApiClient(404, payload)).v1.get_account_risk_status(
+        "acct-1"
+    )
+    assert result["data"] is None
+    assert result["errors"][0]["code"] == "ACCOUNT_NOT_FOUND"

@@ -8,6 +8,11 @@ except ModuleNotFoundError:
     pass
 
 try:
+    from .v1 import AccountRiskStatusDict, FeatureNotSupportedError  # noqa: F401
+except ModuleNotFoundError:
+    pass
+
+try:
     from .finatic_fdx_types import (
         AccountOrderCommandRequest,
         AccountOrderPayload,

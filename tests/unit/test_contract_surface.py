@@ -40,6 +40,7 @@ def test_finatic_server_root_is_bootstrap_only() -> None:
     assert inspect.iscoroutinefunction(sdk.v1.list_accounts)
     assert hasattr(sdk.v1, "list_balances")
     assert hasattr(sdk.v1, "list_positions")
+    assert inspect.iscoroutinefunction(sdk.v1.get_account_risk_status)
 
 
 def test_event_contract_models_are_public_and_fail_closed() -> None:
