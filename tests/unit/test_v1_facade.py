@@ -885,3 +885,224 @@ async def test_descriptor_facade_methods_return_typed_raw_mappings() -> None:
     assert fills[0]["instrument"]["finaticInstrumentId"] == "finatic:future:MGCZ6"
     assert events[0]["affectedInstruments"][0]["future"]["identityQuality"] == "EXACT"
     assert positions[0]["instrument"]["future"]["productRoot"] == "MGC"
+
+
+def test_trace_id_comes_from_trace_id_or_request_id_header_not_underscore_id() -> None:
+    trace_id = V1Client._trace_id
+
+    assert trace_id(None, {"trace_id": "t-1", "_id": "legacy"}, None) == "t-1"
+    assert trace_id(None, {"_id": "legacy"}, None) is None
+    assert trace_id(None, {"success": {}}, {"x-request-id": "r-1"}) == "r-1"
+
+
+class PagedApiClient(FakeApiClient):
+    """Serves queued payloads, one per call."""
+
+    def __init__(self, payloads: list[dict[str, Any]]) -> None:
+        super().__init__()
+        self.payloads = payloads
+
+    def call_api(  # type: ignore[override]
+        self,
+        method: str,
+        url: str,
+        header_params: dict[str, str] | None = None,
+        body: dict[str, Any] | None = None,
+    ) -> FakeResponse:
+        super().call_api(method, url, header_params, body)
+        return FakeResponse(self.payloads.pop(0))
+
+
+def _page(rows: list[Any], has_more: bool, token: str | None) -> dict[str, Any]:
+    return {
+        "success": {
+            "data": rows,
+            "meta": {
+                "has_more": has_more,
+                "next_page_token": token,
+                "offset": 0,
+                "limit": 2,
+            },
+        },
+        "error": None,
+    }
+
+
+def _sdk(client: FakeApiClient) -> FinaticServer:
+    sdk = FinaticServer(
+        api_key="fntc_live_key",
+        sdk_config={"base_url": "https://api.test", "environment": "sandbox"},
+    )
+    sdk.v1.api_client = client  # type: ignore[assignment]
+    sdk.v1.set_session_context("session-1", "company-1")
+    return sdk
+
+
+@pytest.mark.asyncio
+async def test_v1_list_orders_sends_page_token_and_exposes_meta() -> None:
+    client = PagedApiClient([_page([{"id": "a"}], True, "tok-1")])
+    sdk = _sdk(client)
+
+    result = await sdk.v1.list_orders("account-1", limit=2, page_token="tok-0")
+
+    assert (
+        client.calls[0]["url"]
+        == "https://api.test/api/v1/accounts/account-1/orders?limit=2&pageToken=tok-0"
+    )
+    assert result["meta"]["next_page_token"] == "tok-1"
+    assert result["meta"]["has_more"] is True
+
+
+@pytest.mark.asyncio
+async def test_v1_iterate_account_resource_follows_next_page_token() -> None:
+    client = PagedApiClient(
+        [
+            _page([{"id": "a"}, {"id": "b"}], True, "tok-1"),
+            _page([{"id": "c"}, {"id": "d"}], True, "tok-2"),
+            _page([{"id": "e"}], False, None),
+        ]
+    )
+    sdk = _sdk(client)
+
+    ids = [
+        row["id"]
+        async for row in sdk.v1.iterate_account_resource(
+            "account-1", "transactions", limit=2
+        )
+    ]
+
+    assert ids == ["a", "b", "c", "d", "e"]
+    assert [call["url"].split("?", 1)[1] for call in client.calls] == [
+        "limit=2",
+        "limit=2&pageToken=tok-1",
+        "limit=2&pageToken=tok-2",
+    ]
+
+
+@pytest.mark.asyncio
+async def test_v1_iterate_account_resource_raises_on_api_error() -> None:
+    client = PagedApiClient(
+        [
+            {
+                "success": None,
+                "error": {"code": "INVALID_PAGE_TOKEN", "message": "bad token"},
+            }
+        ]
+    )
+    sdk = _sdk(client)
+
+    with pytest.raises(ValueError, match="INVALID_PAGE_TOKEN"):
+        async for _ in sdk.v1.iterate_account_resource(
+            "account-1", "orders", page_token="forged"
+        ):
+            pass
+
+
+@pytest.mark.asyncio
+async def test_v1_iterate_account_resource_stops_on_repeated_token() -> None:
+    client = PagedApiClient(
+        [
+            _page([{"id": "a"}], True, "tok-1"),
+            _page([{"id": "b"}], True, "tok-1"),
+            _page([{"id": "never"}], False, None),
+        ]
+    )
+    sdk = _sdk(client)
+
+    ids = [
+        row["id"]
+        async for row in sdk.v1.iterate_account_resource("account-1", "orders")
+    ]
+
+    assert ids == ["a", "b"]
+    assert len(client.calls) == 2
+
+
+class _RiskApiClient(FakeApiClient):
+    def __init__(self, status: int, payload: dict[str, Any]) -> None:
+        super().__init__()
+        self._status = status
+        self._payload = payload
+
+    def call_api(self, method, url, header_params=None, body=None):  # type: ignore[no-untyped-def]
+        self.calls.append({"method": method, "url": url, "headers": header_params})
+        response = FakeResponse(self._payload)
+        response.status = self._status  # type: ignore[misc]
+        return response
+
+
+def _risk_sdk(client: FakeApiClient) -> FinaticServer:
+    sdk = FinaticServer(
+        api_key="fntc_live_key",
+        sdk_config={"base_url": "https://api.test", "environment": "live"},
+    )
+    sdk.v1.api_client = client  # type: ignore[assignment]
+    return sdk
+
+
+@pytest.mark.asyncio
+async def test_get_account_risk_status_returns_the_state() -> None:
+    data = {
+        "accountId": "acct-1",
+        "supportLevel": "partial",
+        "supportNotes": "Stream only.",
+        "status": "blocked",
+        "tradingAllowed": False,
+        "restrictions": ["trading_blocked"],
+        "brokerStatus": "DisableAccount",
+        "reason": None,
+        "effectiveAt": None,
+        "observedAt": "2026-11-28T15:00:00+00:00",
+    }
+    client = _RiskApiClient(200, {"success": {"data": data}, "error": None})
+    result = await _risk_sdk(client).v1.get_account_risk_status("acct-1")
+    assert result["data"]["status"] == "blocked"
+    assert result["data"]["restrictions"] == ["trading_blocked"]
+    assert client.calls[0]["method"] == "GET"
+    assert client.calls[0]["url"] == (
+        "https://api.test/api/v1/accounts/acct-1/risk-status"
+    )
+
+
+@pytest.mark.asyncio
+async def test_get_account_risk_status_raises_a_typed_error_when_unsupported() -> None:
+    from finatic_server_python import FeatureNotSupportedError
+
+    payload = {
+        "success": None,
+        "error": {
+            "type": "domain",
+            "code": "FEATURE_NOT_SUPPORTED",
+            "message": "Account risk status is not supported for this integration.",
+            "details": {
+                "feature": "account_risk_status",
+                "account_id": "acct-1",
+                "support_level": "not_supported",
+                "notes": "Not provided by this integration.",
+            },
+        },
+    }
+    with pytest.raises(FeatureNotSupportedError) as raised:
+        await _risk_sdk(_RiskApiClient(422, payload)).v1.get_account_risk_status(
+            "acct-1"
+        )
+    error = raised.value
+    assert error.code == "FEATURE_NOT_SUPPORTED"
+    assert error.feature == "account_risk_status"
+    assert error.support_level == "not_supported"
+    assert error.notes == "Not provided by this integration."
+    assert error.account_id == "acct-1"
+    assert "not supported" in error.message
+
+
+@pytest.mark.asyncio
+async def test_get_account_risk_status_other_errors_keep_the_envelope() -> None:
+    payload = {
+        "success": None,
+        "error": {"type": "domain", "code": "ACCOUNT_NOT_FOUND", "message": "nope"},
+    }
+    result = await _risk_sdk(_RiskApiClient(404, payload)).v1.get_account_risk_status(
+        "acct-1"
+    )
+    assert result["data"] is None
+    assert result["errors"][0]["code"] == "ACCOUNT_NOT_FOUND"
