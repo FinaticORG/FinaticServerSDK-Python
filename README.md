@@ -88,6 +88,14 @@ created = await finatic.v1.create_account_order(
 
 Python wraps the dict as `{"order": ...}` on the wire. `idempotency_key` is required.
 
+Order asset types: the API's lowercase canonical values are the wire contract (`equity`,
+`equity_option`, `crypto`, `future`, `future_option`, `forex`, `bond`, `cfd`, `event_contract`).
+`assetType` / `asset_type` on `create_account_order` and `modify_account_order` accepts the
+canonical value or the uppercase `FDXAssetType` names (deprecated aliases, e.g. `OPTION` maps to
+`equity_option`), and the SDK always sends the canonical lowercase value. Unrecognized values pass
+through for the API to reject. Helpers live in `src.v1`: `ORDER_ASSET_TYPES`,
+`ORDER_ASSET_TYPE_ALIASES`, `to_order_asset_type_wire`.
+
 ### Exact instrument identity
 
 Order, fill, event, position, lot, and lot-fill responses expose the generated

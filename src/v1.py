@@ -164,6 +164,61 @@ class AccountOrderCommand:
     order: AccountOrderPayload | Mapping[str, Any]
 
 
+#: Canonical lowercase asset types the order API accepts. This is the wire contract.
+ORDER_ASSET_TYPES: tuple[str, ...] = (
+    "equity",
+    "equity_option",
+    "crypto",
+    "future",
+    "future_option",
+    "forex",
+    "bond",
+    "cfd",
+    "event_contract",
+)
+
+#: Deprecated uppercase public names (``FDXAssetType`` values) mapped to the canonical wire
+#: values. ``OPTION`` maps to ``equity_option``. Accepted on input, never sent on the wire.
+ORDER_ASSET_TYPE_ALIASES: dict[str, str] = {
+    "EQUITY": "equity",
+    "OPTION": "equity_option",
+    "CRYPTO": "crypto",
+    "FOREX": "forex",
+    "FUTURE": "future",
+    "FUTURE_OPTION": "future_option",
+    "BOND": "bond",
+    "CFD": "cfd",
+    "EVENT_CONTRACT": "event_contract",
+}
+
+
+def to_order_asset_type_wire(value: Any) -> str | None:
+    """Return the canonical wire asset type for an alias or canonical value, else None."""
+    value = getattr(value, "value", value)
+    if not isinstance(value, str):
+        return None
+    trimmed = value.strip()
+    alias = ORDER_ASSET_TYPE_ALIASES.get(trimmed.upper())
+    if alias is not None:
+        return alias
+    lower = trimmed.lower()
+    return lower if lower in ORDER_ASSET_TYPES else None
+
+
+def normalize_order_asset_type(order: Mapping[str, Any]) -> dict[str, Any]:
+    """Copy an order, rewriting a known ``assetType``/``asset_type`` to its canonical value.
+
+    Unrecognized values pass through unchanged (the API remains the authority).
+    """
+    normalized = dict(order)
+    for key in ("assetType", "asset_type"):
+        if key in normalized:
+            wire = to_order_asset_type_wire(normalized[key])
+            if wire is not None:
+                normalized[key] = wire
+    return normalized
+
+
 def _read_session_field(data: dict[str, Any] | None, keys: tuple[str, ...]) -> str:
     if not data:
         return ""
@@ -841,7 +896,9 @@ class V1Client:
             order.to_dict() if isinstance(order, AccountOrderPayload) else order
         )
         body = (
-            {"order": dict(normalized_order)} if normalized_order is not None else None
+            {"order": normalize_order_asset_type(normalized_order)}
+            if normalized_order is not None
+            else None
         )
         return await self._request(method, path, body=body, headers=headers)
 
