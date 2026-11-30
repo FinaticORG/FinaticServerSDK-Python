@@ -384,6 +384,8 @@ class V1Client:
         brokers: list[str] | None = None,
         kind: Literal["broker", "exchange"] | None = None,
         asset_types: list[str] | None = None,
+        asset_classes: list[str] | None = None,
+        capabilities: list[str] | None = None,
         stage: list[Literal["production", "beta", "alpha"]] | None = None,
         email: str | None = None,
         mode: Literal["light", "dark"] | None = None,
@@ -423,8 +425,14 @@ class V1Client:
             portal_url = append_broker_filter_to_url(portal_url, brokers)
         if kind:
             portal_url = append_kind_to_url(portal_url, kind)
-        if asset_types:
-            portal_url = append_asset_types_to_url(portal_url, asset_types)
+        if asset_types or asset_classes or capabilities:
+            # asset_types is a deprecated alias of asset_classes.
+            portal_url = append_asset_types_to_url(
+                portal_url,
+                asset_types=asset_types,
+                asset_classes=asset_classes,
+                capabilities=capabilities,
+            )
         if stage:
             portal_url = append_stage_to_url(portal_url, list(stage))
         if email:

@@ -1106,3 +1106,29 @@ async def test_get_account_risk_status_other_errors_keep_the_envelope() -> None:
     )
     assert result["data"] is None
     assert result["errors"][0]["code"] == "ACCOUNT_NOT_FOUND"
+
+
+@pytest.mark.asyncio
+async def test_get_portal_url_preserves_asset_filters_and_adds_capabilities() -> None:
+    from urllib.parse import parse_qs, urlparse
+
+    sdk = FinaticServer(
+        api_key="fntc_live_key", sdk_config={"base_url": "https://api.test"}
+    )
+    sdk.v1.api_client = SessionApiClient(  # type: ignore[assignment]
+        [
+            {
+                "data": {"portal_url": "https://connect.test/portal?s=1"},
+                "errors": [],
+            }
+        ]
+    )
+    sdk.v1.set_session_context("session-1", "company-1")
+
+    url = await sdk.v1.get_portal_url(asset_types=["equity"], capabilities=["trading"])
+
+    query = parse_qs(urlparse(url).query)
+    assert query["s"] == ["1"]
+    assert query["asset_classes"] == ["equity"]
+    assert query["functional_capabilities"] == ["trading"]
+    assert "capabilities" not in query
