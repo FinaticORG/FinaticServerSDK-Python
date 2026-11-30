@@ -8,6 +8,8 @@ Python SDK for embedding Finatic in **your backend**. Keep the company API key o
 pip install finatic-server-python
 ```
 
+Requires Python 3.11 or newer (Python 3.10 support was dropped; it reached end-of-life in October 2026).
+
 ## Quick start
 
 ```python

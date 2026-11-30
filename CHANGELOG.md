@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (breaking)
+
+- **BREAKING:** drop Python 3.10 support. `requires-python` is now `>=3.11`
+  (Python 3.10 reached end-of-life in October 2026); the 3.10 classifier is
+  removed. The CI matrix already covers 3.11 and 3.12.
+- Raise the `aiohttp` minimum to `>=3.14.4` and relock with uv; the lock now
+  resolves `filelock` 4.3.2 and a patched `virtualenv`, clearing the strict OSV
+  gate.
+
 ## 1.0.10
 
 - Release from 0e73b80d12213471e62da1f4be100b93948a64bb.
