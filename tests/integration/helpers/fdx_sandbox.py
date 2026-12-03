@@ -256,18 +256,32 @@ async def link_portal_user_http(
     api_key: str,
     session_id: str,
     user_id: str,
-    csrf_token: str,
+    link_email: str,
     base_url: str = DEFAULT_API_BASE_URL,
 ) -> dict:
-    return await _portal_json_request(
-        method="POST",
-        api_key=api_key,
-        session_id=session_id,
-        path_suffix="user-link",
-        csrf_token=csrf_token,
-        body={"userId": user_id},
-        base_url=base_url,
-    )
+    """Link the sandbox user through the verified link-user route.
+
+    Sandbox sessions derive the user id from the email; live sessions need
+    the user's JWT.
+    """
+    headers = {
+        "x-api-key": api_key,
+        "X-Finatic-Environment": "sandbox",
+        "X-Session-ID": session_id,
+        "content-type": "application/json",
+        **DEVICE_HEADERS,
+    }
+    async with aiohttp.ClientSession() as session:
+        async with session.post(
+            f"{base_url}/api/v1/session/link-user",
+            params={"session_id": session_id},
+            headers=headers,
+            json={"user_id": user_id, "email": link_email},
+        ) as response:
+            payload = await response.json()
+            if response.status >= 400:
+                raise RuntimeError(f"Session link-user failed: {payload}")
+            return payload
 
 
 async def create_sandbox_portal_session(
@@ -296,7 +310,7 @@ async def create_sandbox_portal_session(
         api_key=api_key,
         session_id=session_id,
         user_id=user_id,
-        csrf_token=csrf_token,
+        link_email=link_email,
         base_url=base_url,
     )
     if link_response.get("errors"):
