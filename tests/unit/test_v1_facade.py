@@ -1106,3 +1106,90 @@ async def test_get_account_risk_status_other_errors_keep_the_envelope() -> None:
     )
     assert result["data"] is None
     assert result["errors"][0]["code"] == "ACCOUNT_NOT_FOUND"
+
+
+@pytest.mark.asyncio
+async def test_get_portal_url_preserves_asset_filters_and_adds_capabilities() -> None:
+    from urllib.parse import parse_qs, urlparse
+
+    sdk = FinaticServer(
+        api_key="fntc_live_key", sdk_config={"base_url": "https://api.test"}
+    )
+    sdk.v1.api_client = SessionApiClient(  # type: ignore[assignment]
+        [
+            {
+                "data": {"portal_url": "https://connect.test/portal?s=1"},
+                "errors": [],
+            }
+        ]
+    )
+    sdk.v1.set_session_context("session-1", "company-1")
+
+    url = await sdk.v1.get_portal_url(asset_types=["equity"], capabilities=["trading"])
+
+    query = parse_qs(urlparse(url).query)
+    assert query["s"] == ["1"]
+    assert query["asset_classes"] == ["equity"]
+    assert query["functional_capabilities"] == ["trading"]
+    assert "capabilities" not in query
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("alias", "wire"),
+    [
+        ("EQUITY", "equity"),
+        ("OPTION", "equity_option"),
+        ("CRYPTO", "crypto"),
+        ("FOREX", "forex"),
+        ("FUTURE", "future"),
+        ("FUTURE_OPTION", "future_option"),
+        ("BOND", "bond"),
+        ("CFD", "cfd"),
+        ("EVENT_CONTRACT", "event_contract"),
+    ],
+)
+async def test_v1_order_commands_send_canonical_lowercase_asset_type(
+    alias: str, wire: str
+) -> None:
+    sdk = FinaticServer(
+        api_key="fntc_live_key", sdk_config={"base_url": "https://api.test"}
+    )
+    fake_api_client = FakeApiClient()
+    sdk.v1.api_client = fake_api_client  # type: ignore[assignment]
+
+    for value in (alias, wire):
+        await sdk.v1.create_account_order(
+            "account-1", {"assetType": value, "symbol": "X"}, idempotency_key="k"
+        )
+    await sdk.v1.modify_account_order(
+        "account-1", "order-1", {"assetType": alias, "symbol": "X"}, idempotency_key="k"
+    )
+    await sdk.v1.create_account_order(
+        "account-1", {"asset_type": alias, "symbol": "X"}, idempotency_key="k"
+    )
+
+    bodies = [call["body"]["order"] for call in fake_api_client.calls]
+    assert [b["assetType"] for b in bodies[:3]] == [wire, wire, wire]
+    assert bodies[3]["asset_type"] == wire
+
+
+@pytest.mark.asyncio
+async def test_v1_order_asset_type_normalization_keeps_caller_input_and_unknown() -> (
+    None
+):
+    sdk = FinaticServer(
+        api_key="fntc_live_key", sdk_config={"base_url": "https://api.test"}
+    )
+    fake_api_client = FakeApiClient()
+    sdk.v1.api_client = fake_api_client  # type: ignore[assignment]
+    order = {"assetType": "OPTION", "symbol": "X"}
+
+    await sdk.v1.create_account_order("account-1", order, idempotency_key="k")
+    await sdk.v1.create_account_order(
+        "account-1", {"assetType": "MYSTERY"}, idempotency_key="k"
+    )
+
+    assert order["assetType"] == "OPTION"
+    assert fake_api_client.calls[0]["body"]["order"]["assetType"] == "equity_option"
+    assert fake_api_client.calls[1]["body"]["order"]["assetType"] == "MYSTERY"
