@@ -59,7 +59,7 @@ Use `sdk_config={"environment": "sandbox"}` for Finatic synthetic data (`fntc_sa
 
 ## Embed Connect
 
-Connect UI lives in **FinaticConnect**. This SDK does not open an iframe.
+Connect UI is the hosted flow at `finatic.dev/connect` (FinaticWeb). This SDK does not open an iframe.
 
 1. `v1.get_token()` → pass the token to `@finatic/client` `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
 2. Or `v1.start_session()` then `v1.get_portal_url(...)` → redirect. Treat the full URL as secret.

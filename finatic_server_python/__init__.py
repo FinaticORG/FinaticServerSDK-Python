@@ -19,7 +19,7 @@ Package layout:
 - ``finatic_server`` — generated OpenAPI transport client (``src/openapi/finatic_server``).
   Prefer ``FinaticServer.v1``.
 
-Portal auth UX runs in **FinaticConnect**. This SDK mints one-time tokens and portal URLs
+Portal auth UX runs in the hosted Connect flow (FinaticWeb ``/connect``). This SDK mints one-time tokens and portal URLs
 and exposes post-grant account, order, grant, and webhook APIs.
 """
 
