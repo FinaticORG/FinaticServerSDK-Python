@@ -8,10 +8,53 @@
 - Raise the `aiohttp` minimum to `>=3.14.4` and relock with uv; the lock now
   resolves `filelock` 4.3.2 and a patched `virtualenv`, clearing the strict OSV
   gate.
+- Send `X-Finatic-SDK: finatic-server-python/<version>` on every request so
+  Finatic can see which SDK versions are in use (no user data).
+- Add `verify_webhook(payload, headers, secret, tolerance_seconds=300)` and
+  `WebhookVerificationError`: HMAC-SHA256 over the raw body
+  (`Finatic-Signature: sha256=<hex>`), constant-time compare, and a replay
+  window on the signed `createdAt`.
+- Retry idempotent requests (GET, and writes that carry an `Idempotency-Key`)
+  on 429/502/503/504 and connection errors with full-jitter exponential
+  backoff, honoring `Retry-After`. Configure with `max_retries` /
+  `FINATIC_MAX_RETRIES` (default 3, `0` disables). Writes without an
+  idempotency key are never retried.
+- Add `iterate_order_fills` (offset paging, `limit`/`offset` on
+  `get_account_order_fills`) and `iterate_orders` / `iterate_positions` /
+  `iterate_balances` / `iterate_transactions` over `iterate_account_resource`.
+- Releases now write real changelog entries from conventional commits
+  (`scripts/release_changelog.py`) instead of "Release from <sha>".
+
+## 1.0.11
+
+### Features
+
+- **v1:** `page_token` support, response `meta` and `iterate_account_resource`.
+- **v1:** `get_account_risk_status` with a typed `FeatureNotSupportedError` (#148).
+- Expose grouped sync webhook summaries (#136).
+
+### Fixes
+
+- **v1:** stop reading `_id` for the trace id.
+- **v1:** stop iterating when the next page token repeats.
+
+### Other changes
+
+- Run CI on develop/staging pushes for release-lane evidence.
+- Repin grouped sync/webhook API provenance to the merged API head.
+- **deps:** bump virtualenv to 21.14.9 (#132) and black to 26.10.1 (#131).
 
 ## 1.0.10
 
-- Release from 0e73b80d12213471e62da1f4be100b93948a64bb.
+### Features
+
+- Add the session sync-status wrapper.
+- Regenerate the Event Contract SDK surface.
+
+### Fixes
+
+- **sdk:** refresh Event Contract asset types.
+- **sdk:** record the Event Contract source branch.
 
 ## 1.0.8
 

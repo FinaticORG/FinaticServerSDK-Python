@@ -13,6 +13,12 @@ except ModuleNotFoundError:
     pass
 
 try:
+    from .version import SDK_HEADER_VALUE, SDK_VERSION  # noqa: F401
+    from .webhooks import WebhookVerificationError, verify_webhook  # noqa: F401
+except ModuleNotFoundError:
+    pass
+
+try:
     from .finatic_fdx_types import (
         AccountOrderCommandRequest,
         AccountOrderPayload,
