@@ -2,6 +2,8 @@
 
 ## Unreleased (breaking)
 
+- Licensed under the Apache License, Version 2.0 (was a proprietary license
+  that forbade publishing to package registries). Adds a NOTICE file.
 - **BREAKING:** drop Python 3.10 support. `requires-python` is now `>=3.11`
   (Python 3.10 reached end-of-life in October 2026); the 3.10 classifier is
   removed. The CI matrix already covers 3.11 and 3.12.
