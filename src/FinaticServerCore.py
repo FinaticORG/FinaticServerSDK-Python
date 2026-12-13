@@ -48,6 +48,7 @@ class FinaticServer:
             config=configuration,
             api_key=api_key,
             environment=self.sdk_config.environment,
+            max_retries=self.sdk_config.max_retries,
         )
 
     @property

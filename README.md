@@ -172,6 +172,54 @@ webhook envelope retains generic data for legacy events; explicitly decode
 `FDXSyncSummaryData` as above to validate grouped summary fields. Decoding
 models does not authenticate deliveries or enforce event-specific count variants.
 
+## Verify webhook deliveries
+
+Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
+`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
+your endpoint's signing secret as given (do not hex-decode it).
+`verify_webhook` checks it in constant time, checks the signed `createdAt`
+against a replay window (default 300 seconds), and returns the parsed event:
+
+```python
+from finatic_server_python import WebhookVerificationError, verify_webhook
+
+try:
+    event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
+except WebhookVerificationError as error:
+    return 400, error.reason  # e.g. signature_mismatch, timestamp_outside_tolerance
+print(event["eventType"], event["eventId"])
+```
+
+Pass the raw body (`bytes` or `str`), never a parsed dict. Pass
+`tolerance_seconds=None` to skip the window (for example when replaying an old
+delivery), and deduplicate on `eventId` either way.
+
+## Retries and pagination
+
+Idempotent requests are retried on 429/502/503/504 and connection errors:
+GETs always, writes only when they carry an `Idempotency-Key` (order commands
+require one). Backoff is exponential with full jitter (0.5 s base, 8 s cap),
+and `Retry-After` is honored up to 60 seconds. Set `max_retries` in
+`sdk_config` or `FINATIC_MAX_RETRIES` (default 3; `0` disables).
+
+List helpers page for you:
+
+```python
+async for order in finatic.v1.iterate_orders("acct_123"):
+    ...
+async for fill in finatic.v1.iterate_order_fills("acct_123", "ord_456"):
+    ...
+```
+
+`iterate_positions`, `iterate_balances`, `iterate_transactions`, and
+`iterate_account_resource` follow `meta.next_page_token`; `iterate_order_fills`
+follows `meta.next_offset`.
+
+## SDK identification
+
+Each request sends `X-Finatic-SDK: finatic-server-python/<version>` so Finatic
+can tell which SDK versions are in use. It carries no user data.
+
 ## Package layout
 
 | Name | Role |

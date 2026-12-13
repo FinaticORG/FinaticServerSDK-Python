@@ -102,18 +102,15 @@ jobs:
               pyproject.write_text(
                   text[: match.start(1)] + next_version + text[match.end(1) :]
               )
-              changelog = Path("CHANGELOG.md")
-              existing = changelog.read_text() if changelog.exists() else "# Changelog\n\n"
-              entry = (
-                  f"## {next_version}\n\n"
-                  f"- Release from {os.environ.get('GITHUB_SHA', 'unknown commit')}.\n\n"
+              # Conventional-commit sections since the previous vX.Y.Z tag;
+              # folds a leading "## Unreleased" section into the entry.
+              import subprocess
+              import sys
+
+              subprocess.run(
+                  [sys.executable, "scripts/release_changelog.py", "--version", next_version],
+                  check=True,
               )
-              if f"## {next_version}" not in existing:
-                  if existing.startswith("# Changelog\n\n"):
-                      existing = "# Changelog\n\n" + entry + existing[len("# Changelog\n\n") :]
-                  else:
-                      existing = "# Changelog\n\n" + entry + existing
-                  changelog.write_text(existing)
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"version={next_version}\n")

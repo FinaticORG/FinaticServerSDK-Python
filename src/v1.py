@@ -8,9 +8,8 @@ from __future__ import annotations
 import asyncio
 import inspect
 import json
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
-from collections.abc import AsyncIterator
 from typing import Any, Literal, TypedDict, cast
 from urllib.parse import parse_qs, quote, urlencode, urlparse, urlunparse
 
@@ -29,6 +28,15 @@ from .finatic_fdx_types import (
     FDXWebhookSubscriptionUpdateDict,
 )
 from .types import FinaticResponse
+from .utils.retry import (
+    DEFAULT_MAX_RETRIES,
+    MAX_RETRY_AFTER_SECONDS,
+    RETRYABLE_EXCEPTIONS,
+    RETRYABLE_STATUSES,
+    backoff_delay,
+    is_retryable_request,
+    parse_retry_after,
+)
 from .utils.url_utils import (
     append_asset_types_to_url,
     append_broker_filter_to_url,
@@ -36,6 +44,7 @@ from .utils.url_utils import (
     append_stage_to_url,
     append_theme_to_url,
 )
+from .version import SDK_HEADER_NAME, SDK_HEADER_VALUE
 
 Environment = str
 SessionStatus = Literal[
@@ -279,8 +288,12 @@ class V1Client:
         config: Configuration,
         api_key: str,
         environment: Environment = "live",
+        max_retries: int = DEFAULT_MAX_RETRIES,
     ) -> None:
         self.api_client = api_client
+        self.max_retries = max(0, int(max_retries))
+        # Indirection so tests (and callers) can replace the backoff sleep.
+        self._sleep = asyncio.sleep
         self.config = config
         self.api_key = api_key
         self.environment = self._validate_environment(environment)
@@ -738,6 +751,30 @@ class V1Client:
             page_token=page_token,
         )
 
+    def iterate_orders(
+        self, account_id: str, *, limit: int | None = None
+    ) -> AsyncIterator[FDXBrokerOrderDict]:
+        """Yield every order of an account (keyset pagination)."""
+        return self.iterate_account_resource(account_id, "orders", limit=limit)
+
+    def iterate_positions(
+        self, account_id: str, *, limit: int | None = None
+    ) -> AsyncIterator[FDXBrokerPositionDict]:
+        """Yield every position of an account (keyset pagination)."""
+        return self.iterate_account_resource(account_id, "positions", limit=limit)
+
+    def iterate_balances(
+        self, account_id: str, *, limit: int | None = None
+    ) -> AsyncIterator[Any]:
+        """Yield every balance row of an account (keyset pagination)."""
+        return self.iterate_account_resource(account_id, "balances", limit=limit)
+
+    def iterate_transactions(
+        self, account_id: str, *, limit: int | None = None
+    ) -> AsyncIterator[Any]:
+        """Yield every transaction of an account (keyset pagination)."""
+        return self.iterate_account_resource(account_id, "transactions", limit=limit)
+
     async def get_account_order(
         self, account_id: str, order_id: str
     ) -> FinaticResponse[FDXBrokerOrderDict]:
@@ -746,11 +783,60 @@ class V1Client:
         )
 
     async def get_account_order_fills(
-        self, account_id: str, order_id: str
+        self,
+        account_id: str,
+        order_id: str,
+        *,
+        limit: int | None = None,
+        offset: int | None = None,
     ) -> FinaticResponse[list[FDXBrokerOrderFillDict]]:
+        """One page of fills for an order (offset-paged; ``limit`` <= 1000)."""
         return await self._request(
-            "GET", f"/api/v1/accounts/{account_id}/orders/{order_id}/fills"
+            "GET",
+            f"/api/v1/accounts/{account_id}/orders/{order_id}/fills",
+            query=self._compact_query({"limit": limit, "offset": offset}),
         )
+
+    async def iterate_order_fills(
+        self,
+        account_id: str,
+        order_id: str,
+        *,
+        limit: int | None = None,
+    ) -> AsyncIterator[FDXBrokerOrderFillDict]:
+        """Yield every fill of an order, following ``meta.next_offset``.
+
+        Raises ``ValueError`` if any page returns an API error.
+
+        @example
+        ```python
+        async for fill in finatic.v1.iterate_order_fills('acct_123', 'ord_1'):
+            print(fill)
+        ```
+        """
+        offset = 0
+        while True:
+            page = await self.get_account_order_fills(
+                account_id, order_id, limit=limit, offset=offset or None
+            )
+            errors = page.get("errors") or []
+            if errors:
+                raise ValueError(
+                    f"Listing fills failed: {errors[0].get('code')}: "
+                    f"{errors[0].get('message')}"
+                )
+            for row in page.get("data") or []:
+                yield row
+            meta = page.get("meta") or {}
+            next_offset = meta.get("next_offset")
+            if (
+                not meta.get("has_more")
+                or not isinstance(next_offset, int)
+                # A non-advancing offset would loop forever; stop instead.
+                or next_offset <= offset
+            ):
+                return
+            offset = next_offset
 
     async def get_account_order_events(
         self, account_id: str, order_id: str
@@ -913,6 +999,48 @@ class V1Client:
     ) -> FinaticResponse:
         url = self._url(path, query)
         header_params = self._headers(headers)
+        # Only reads and keyed writes are retried: a write without an
+        # Idempotency-Key may already have taken effect on the server.
+        retryable = self.max_retries > 0 and is_retryable_request(method, header_params)
+        attempt = 0
+        while True:
+            try:
+                response = await self._send(method, url, header_params, body)
+            except RETRYABLE_EXCEPTIONS:
+                if not retryable or attempt >= self.max_retries:
+                    raise
+                await self._sleep(backoff_delay(attempt))
+                attempt += 1
+                continue
+            status = getattr(response, "status", None)
+            if (
+                retryable
+                and attempt < self.max_retries
+                and status in RETRYABLE_STATUSES
+            ):
+                response_headers = self._response_headers(response)
+                retry_after = parse_retry_after(
+                    response_headers.get("Retry-After")
+                    if hasattr(response_headers, "get")
+                    else None
+                )
+                if retry_after is None or retry_after <= MAX_RETRY_AFTER_SECONDS:
+                    await self._sleep(
+                        retry_after
+                        if retry_after is not None
+                        else backoff_delay(attempt)
+                    )
+                    attempt += 1
+                    continue
+            return self._deserialize_response(response)
+
+    async def _send(
+        self,
+        method: str,
+        url: str,
+        header_params: dict[str, str],
+        body: dict[str, Any] | None,
+    ) -> Any:
         call_api = self.api_client.call_api
         if inspect.iscoroutinefunction(call_api):
             response = await call_api(
@@ -935,12 +1063,13 @@ class V1Client:
                 await read()
             else:
                 await asyncio.to_thread(read)
-        return self._deserialize_response(response)
+        return response
 
     def _headers(self, extra: dict[str, str] | None = None) -> dict[str, str]:
         headers = {
             "X-API-Key": self.api_key,
             "X-Finatic-Environment": self.environment,
+            SDK_HEADER_NAME: SDK_HEADER_VALUE,
         }
         if self.session_id:
             headers["X-Session-ID"] = self.session_id

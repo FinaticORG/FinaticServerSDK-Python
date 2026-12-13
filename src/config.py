@@ -18,6 +18,11 @@ class SdkConfig:
         default_factory=lambda: int(os.getenv("FINATIC_TIMEOUT", "30"))
     )
     headers: dict[str, str] = field(default_factory=dict)
+    # Retries for idempotent requests (GET, and writes with an Idempotency-Key)
+    # on 429/502/503/504 and connection errors. 0 disables.
+    max_retries: int = field(
+        default_factory=lambda: int(os.getenv("FINATIC_MAX_RETRIES", "3"))
+    )
     environment: str = field(
         default_factory=lambda: os.getenv("FINATIC_ENVIRONMENT", "live")
     )
