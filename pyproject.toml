@@ -4,18 +4,17 @@ build-backend = "hatchling.build"
 
 [project]
 name = "finatic-server-python"
-version = "1.0.3"
+version = "1.0.11"
 description = "Python SDK for Finatic Server API"
 authors = [{ name = "Finatic", email = "support@finatic.dev" }]
-license = { text = "PROPRIETARY" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: Other/Proprietary License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -24,7 +23,7 @@ classifiers = [
 keywords = ["finatic", "trading", "finance", "api", "sdk"]
 dependencies = [
     "aiohttp-retry>=2.9.1",
-    "aiohttp>=3.14.3",
+    "aiohttp>=3.14.4",
     "cachetools>=7.1.7",
     "pydantic>=2.12.5",
     "python-dateutil>=2.9.0.post0",
@@ -58,7 +57,7 @@ Issues = "https://github.com/FinaticORG/FinaticServerSDK-Python/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["finatic_server_python", "finatic_server", "src"]
-include = ["/LICENSE", "/CHANGELOG.md"]
+include = ["/LICENSE", "/NOTICE", "/CHANGELOG.md"]
 
 [tool.hatch.build.targets.editable]
 packages = ["finatic_server_python", "finatic_server", "src"]
@@ -73,6 +72,7 @@ exclude = 'src/openapi/finatic_server'
 profile = "black"
 multi_line_output = 3
 line_length = 88
+skip_glob = ["src/openapi/finatic_server/*"]
 
 [tool.mypy]
 python_version = "3.12"

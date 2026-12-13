@@ -56,7 +56,8 @@ def test_append_theme_and_broker_urls() -> None:
         "https://example.com",
         ["equity", "crypto"],
     )
-    assert "capabilities=" in caps
+    assert "asset_classes=equity%2Ccrypto" in caps
+    assert "&capabilities=" not in caps and "?capabilities=" not in caps
     staged = url_utils.append_stage_to_url("https://example.com", ["production"])
     assert "stage=" in staged
 
@@ -106,3 +107,37 @@ def test_validate_params_paths() -> None:
     cfg_strict = SdkConfig(validation_enabled=True, validation_strict=True)
     with pytest.raises(SdkValidationError):
         validation.validate_params(_P, {"name": 123}, cfg_strict)  # type: ignore[arg-type]
+
+
+def test_asset_filters_serialize_to_distinct_wire_params() -> None:
+    from urllib.parse import parse_qs, urlparse
+
+    def q(url: str) -> dict[str, list[str]]:
+        return parse_qs(urlparse(url).query)
+
+    base = "https://example.com/p?mode=dark"
+    legacy = q(url_utils.append_asset_types_to_url(base, ["equity"]))
+    assert legacy == {"mode": ["dark"], "asset_classes": ["equity"]}
+
+    canonical = q(url_utils.append_asset_types_to_url(base, asset_classes=["crypto"]))
+    assert canonical["asset_classes"] == ["crypto"]
+
+    both = q(
+        url_utils.append_asset_types_to_url(
+            base, ["equity", "crypto"], asset_classes=["crypto", "options"]
+        )
+    )
+    assert both["asset_classes"] == ["crypto,options,equity"]
+
+    func = q(url_utils.append_asset_types_to_url(base, capabilities=["trading"]))
+    assert func["functional_capabilities"] == ["trading"]
+    assert "asset_classes" not in func and "capabilities" not in func
+
+    mixed = q(
+        url_utils.append_asset_types_to_url(base, ["equity"], capabilities=["trading"])
+    )
+    assert mixed["asset_classes"] == ["equity"]
+    assert mixed["functional_capabilities"] == ["trading"]
+
+    assert url_utils.append_asset_types_to_url(base, [], [], []) == base
+    assert url_utils.append_asset_types_to_url(base, [" "], None, [""]) == base

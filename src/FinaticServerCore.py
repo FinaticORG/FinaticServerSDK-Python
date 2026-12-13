@@ -48,6 +48,7 @@ class FinaticServer:
             config=configuration,
             api_key=api_key,
             environment=self.sdk_config.environment,
+            max_retries=self.sdk_config.max_retries,
         )
 
     @property
@@ -74,6 +75,11 @@ class FinaticServer:
                 "/api/v1/session/init + /start responses."
             )
             raise ValueError(str(error_message))
+        if user_id is not None and not session_result.get("authenticated"):
+            raise ValueError(
+                "Session initialization failed: requested user identity was not "
+                "authenticated."
+            )
         if not instance.v1.get_session_id():
             raise ValueError("Session initialization failed: missing session_id.")
         return instance

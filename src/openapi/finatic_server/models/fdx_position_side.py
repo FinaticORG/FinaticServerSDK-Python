@@ -28,6 +28,7 @@ class FDXPositionSide(str, Enum):
     """
     LONG = 'LONG'
     SHORT = 'SHORT'
+    UNKNOWN = 'UNKNOWN'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

@@ -17,23 +17,22 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
-from pydantic_core import to_jsonable_python
 
-class LinkUserToMCPSessionRequest(BaseModel):
+class FDXSyncSummaryResult(BaseModel):
     """
-    Request model for linking user to MCP session.
+    Immutable result-set locator for a completed grouped sync.
     """ # noqa: E501
-    link_context_id: StrictStr
-    user_id: StrictStr
-    __properties: ClassVar[List[str]] = ["link_context_id", "user_id"]
+    cursor: Annotated[str, Field(min_length=1, strict=True)]
+    resource_url: Annotated[str, Field(min_length=1, strict=True)] = Field(alias="resourceUrl")
+    __properties: ClassVar[List[str]] = ["cursor", "resourceUrl"]
 
     model_config = ConfigDict(
-        validate_by_name=True,
-        validate_by_alias=True,
+        populate_by_name=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -45,11 +44,12 @@ class LinkUserToMCPSessionRequest(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(to_jsonable_python(self.to_dict()))
+        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
+        return json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of LinkUserToMCPSessionRequest from a JSON string"""
+        """Create an instance of FDXSyncSummaryResult from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -74,7 +74,7 @@ class LinkUserToMCPSessionRequest(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of LinkUserToMCPSessionRequest from a dict"""
+        """Create an instance of FDXSyncSummaryResult from a dict"""
         if obj is None:
             return None
 
@@ -82,7 +82,7 @@ class LinkUserToMCPSessionRequest(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "link_context_id": obj.get("link_context_id"),
-            "user_id": obj.get("user_id")
+            "cursor": obj.get("cursor"),
+            "resourceUrl": obj.get("resourceUrl")
         })
         return _obj

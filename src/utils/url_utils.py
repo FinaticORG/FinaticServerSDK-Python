@@ -106,28 +106,54 @@ def append_kind_to_url(base_url: str, kind: str | None = None) -> str:
         return base_url
 
 
-def append_asset_types_to_url(
-    base_url: str, asset_types: list[str] | None = None
-) -> str:
-    """Append asset types (capabilities) filter to a portal URL.
+def _normalize_filter_values(*groups: list[str] | None) -> list[str]:
+    """Merge value groups into one de-duplicated, order-preserving list."""
+    seen: dict[str, None] = {}
+    for group in groups:
+        for value in group or []:
+            cleaned = value.strip() if isinstance(value, str) else ""
+            if cleaned:
+                seen.setdefault(cleaned, None)
+    return list(seen)
 
-    Multiple values are AND-filtered (brokers that support all listed asset types).
+
+def append_asset_types_to_url(
+    base_url: str,
+    asset_types: list[str] | None = None,
+    asset_classes: list[str] | None = None,
+    capabilities: list[str] | None = None,
+) -> str:
+    """Append asset-class and functional-capability filters to a portal URL.
+
+    ``asset_types`` is a deprecated alias of ``asset_classes``; both are merged
+    into one set and serialized only as ``asset_classes``. Functional
+    ``capabilities`` are serialized only as ``functional_capabilities``. The
+    legacy wire ``capabilities`` parameter is never written, because Connect
+    reserves it for URLs produced by older SDK releases (asset classes).
+    Multiple values are AND-filtered.
 
     Args:
         base_url: The base portal URL (may already have query parameters)
-        asset_types: List of capability names (e.g. ['equity', 'crypto', 'options'])
+        asset_types: Deprecated alias for asset_classes
+        asset_classes: Asset classes (e.g. ['equity', 'crypto', 'options'])
+        capabilities: Functional capabilities
 
     Returns:
-        The portal URL with capabilities parameter appended
+        The portal URL with the filter parameters appended
 
     """
-    if not asset_types or len(asset_types) == 0:
+    classes = _normalize_filter_values(asset_classes, asset_types)
+    functional = _normalize_filter_values(capabilities)
+    if not classes and not functional:
         return base_url
 
     try:
         parsed = urlparse(base_url)
         query_params = parse_qs(parsed.query)
-        query_params["capabilities"] = [",".join(asset_types)]
+        if classes:
+            query_params["asset_classes"] = [",".join(classes)]
+        if functional:
+            query_params["functional_capabilities"] = [",".join(functional)]
         new_query = urlencode(query_params, doseq=True)
         new_parsed = parsed._replace(query=new_query)
         return urlunparse(new_parsed)

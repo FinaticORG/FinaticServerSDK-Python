@@ -17,24 +17,22 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
+from finatic_server.models.fdx_broker_order_fill import FDXBrokerOrderFill
 from typing import Optional, Set
 from typing_extensions import Self
-from pydantic_core import to_jsonable_python
 
-class LinkUserToMCPSessionResponse(BaseModel):
+class SuccessPayloadListFDXBrokerOrderFill(BaseModel):
     """
-    MCP link completion response model.
+    SuccessPayloadListFDXBrokerOrderFill
     """ # noqa: E501
-    linked_user_id: StrictStr
-    mcp_session_id: StrictStr
-    success: Optional[StrictBool] = True
-    __properties: ClassVar[List[str]] = ["linked_user_id", "mcp_session_id", "success"]
+    data: Optional[List[FDXBrokerOrderFill]] = None
+    meta: Optional[Dict[str, Any]] = None
+    __properties: ClassVar[List[str]] = ["data", "meta"]
 
     model_config = ConfigDict(
-        validate_by_name=True,
-        validate_by_alias=True,
+        populate_by_name=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -46,11 +44,12 @@ class LinkUserToMCPSessionResponse(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(to_jsonable_python(self.to_dict()))
+        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
+        return json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of LinkUserToMCPSessionResponse from a JSON string"""
+        """Create an instance of SuccessPayloadListFDXBrokerOrderFill from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -71,11 +70,28 @@ class LinkUserToMCPSessionResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in data (list)
+        _items = []
+        if self.data:
+            for _item_data in self.data:
+                if _item_data:
+                    _items.append(_item_data.to_dict())
+            _dict['data'] = _items
+        # set to None if data (nullable) is None
+        # and model_fields_set contains the field
+        if self.data is None and "data" in self.model_fields_set:
+            _dict['data'] = None
+
+        # set to None if meta (nullable) is None
+        # and model_fields_set contains the field
+        if self.meta is None and "meta" in self.model_fields_set:
+            _dict['meta'] = None
+
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of LinkUserToMCPSessionResponse from a dict"""
+        """Create an instance of SuccessPayloadListFDXBrokerOrderFill from a dict"""
         if obj is None:
             return None
 
@@ -83,8 +99,7 @@ class LinkUserToMCPSessionResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "linked_user_id": obj.get("linked_user_id"),
-            "mcp_session_id": obj.get("mcp_session_id"),
-            "success": obj.get("success") if obj.get("success") is not None else True
+            "data": [FDXBrokerOrderFill.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
+            "meta": obj.get("meta")
         })
         return _obj

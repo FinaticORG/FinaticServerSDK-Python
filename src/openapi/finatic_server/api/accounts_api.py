@@ -1,3 +1,5 @@
+# coding: utf-8
+
 """
     Finatic FastAPI Backend
 
@@ -9,7 +11,6 @@
     Do not edit the class manually.
 """  # noqa: E501
 
-
 import warnings
 from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -20,9 +21,16 @@ from typing import Optional
 from typing_extensions import Annotated
 from uuid import UUID
 from finatic_server.models.account_order_command_request import AccountOrderCommandRequest
+from finatic_server.models.finatic_response_account_order_schema_response import FinaticResponseAccountOrderSchemaResponse
+from finatic_server.models.finatic_response_account_risk_status_response import FinaticResponseAccountRiskStatusResponse
 from finatic_server.models.finatic_response_dict_str_any import FinaticResponseDictStrAny
+from finatic_server.models.finatic_response_fdx_broker_order import FinaticResponseFDXBrokerOrder
 from finatic_server.models.finatic_response_fdx_broker_order_command_result import FinaticResponseFDXBrokerOrderCommandResult
 from finatic_server.models.finatic_response_list_dict_str_any import FinaticResponseListDictStrAny
+from finatic_server.models.finatic_response_list_fdx_broker_order import FinaticResponseListFDXBrokerOrder
+from finatic_server.models.finatic_response_list_fdx_broker_order_event import FinaticResponseListFDXBrokerOrderEvent
+from finatic_server.models.finatic_response_list_fdx_broker_order_fill import FinaticResponseListFDXBrokerOrderFill
+from finatic_server.models.finatic_response_list_fdx_broker_position import FinaticResponseListFDXBrokerPosition
 
 from finatic_server.api_client import ApiClient, RequestSerialized
 from finatic_server.api_response import ApiResponse
@@ -45,7 +53,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_delete_accounts_account_id_orders_order_id(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         idempotency_key: StrictStr,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
@@ -67,7 +75,7 @@ class AccountsApi:
 
         Cancel an account-scoped order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -137,7 +145,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_delete_accounts_account_id_orders_order_id_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         idempotency_key: StrictStr,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
@@ -159,7 +167,7 @@ class AccountsApi:
 
         Cancel an account-scoped order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -229,7 +237,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_delete_accounts_account_id_orders_order_id_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         idempotency_key: StrictStr,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
@@ -251,7 +259,7 @@ class AccountsApi:
 
         Cancel an account-scoped order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -348,9 +356,9 @@ class AccountsApi:
             _path_params['orderId'] = order_id
         # process the query parameters
         if broker is not None:
-            
+
             _query_params.append(('broker', broker))
-            
+
         # process the header parameters
         if idempotency_key is not None:
             _header_params['Idempotency-Key'] = idempotency_key
@@ -371,6 +379,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -658,6 +667,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -681,7 +691,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -700,7 +710,7 @@ class AccountsApi:
 
         Get one broker account visible through an active account grant.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -761,7 +771,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -780,7 +790,7 @@ class AccountsApi:
 
         Get one broker account visible through an active account grant.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -841,7 +851,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -860,7 +870,7 @@ class AccountsApi:
 
         Get one broker account visible through an active account grant.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -960,6 +970,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -983,9 +994,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_balances(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1004,12 +1016,14 @@ class AccountsApi:
 
         List account-scoped balances.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1038,6 +1052,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1071,9 +1086,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_balances_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1092,12 +1108,14 @@ class AccountsApi:
 
         List account-scoped balances.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1126,6 +1144,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1159,9 +1178,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_balances_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1180,12 +1200,14 @@ class AccountsApi:
 
         List account-scoped balances.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1214,6 +1236,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1245,6 +1268,7 @@ class AccountsApi:
         account_id,
         limit,
         offset,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -1271,13 +1295,17 @@ class AccountsApi:
             _path_params['accountId'] = account_id
         # process the query parameters
         if limit is not None:
-            
+
             _query_params.append(('limit', limit))
-            
+
         if offset is not None:
-            
+
             _query_params.append(('offset', offset))
-            
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -1296,6 +1324,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -1319,7 +1348,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_order_schemas(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         action: Annotated[StrictStr, Field(description="Order command action: place, modify, or cancel.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -1335,12 +1364,12 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseDictStrAny:
+    ) -> FinaticResponseAccountOrderSchemaResponse:
         """Get Account Order Schema
 
         Return JSON Schema for broker-specific order fields for this account.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param action: Order command action: place, modify, or cancel. (required)
         :type action: str
@@ -1382,7 +1411,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrAny",
+            '200': "FinaticResponseAccountOrderSchemaResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1407,7 +1436,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_order_schemas_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         action: Annotated[StrictStr, Field(description="Order command action: place, modify, or cancel.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -1423,12 +1452,12 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseDictStrAny]:
+    ) -> ApiResponse[FinaticResponseAccountOrderSchemaResponse]:
         """Get Account Order Schema
 
         Return JSON Schema for broker-specific order fields for this account.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param action: Order command action: place, modify, or cancel. (required)
         :type action: str
@@ -1470,7 +1499,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrAny",
+            '200': "FinaticResponseAccountOrderSchemaResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1495,7 +1524,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_order_schemas_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         action: Annotated[StrictStr, Field(description="Order command action: place, modify, or cancel.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -1516,7 +1545,7 @@ class AccountsApi:
 
         Return JSON Schema for broker-specific order fields for this account.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param action: Order command action: place, modify, or cancel. (required)
         :type action: str
@@ -1558,7 +1587,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrAny",
+            '200': "FinaticResponseAccountOrderSchemaResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1607,13 +1636,13 @@ class AccountsApi:
             _path_params['accountId'] = account_id
         # process the query parameters
         if action is not None:
-            
+
             _query_params.append(('action', action))
-            
+
         if broker is not None:
-            
+
             _query_params.append(('broker', broker))
-            
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -1632,6 +1661,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -1655,9 +1685,13 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        sync_batch_id: Optional[UUID] = None,
+        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
+        client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1671,17 +1705,25 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseListDictStrAny:
+    ) -> FinaticResponseListFDXBrokerOrder:
         """List Account Orders
 
-        List account-scoped orders.
+        List account-scoped orders, optionally for one sync batch.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param sync_batch_id:
+        :type sync_batch_id: UUID
+        :param cursor:
+        :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
+        :param client_order_id: Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.
+        :type client_order_id: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1710,6 +1752,10 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            sync_batch_id=sync_batch_id,
+            cursor=cursor,
+            page_token=page_token,
+            client_order_id=client_order_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1718,7 +1764,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrder",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1743,9 +1789,13 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        sync_batch_id: Optional[UUID] = None,
+        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
+        client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1759,17 +1809,25 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseListDictStrAny]:
+    ) -> ApiResponse[FinaticResponseListFDXBrokerOrder]:
         """List Account Orders
 
-        List account-scoped orders.
+        List account-scoped orders, optionally for one sync batch.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param sync_batch_id:
+        :type sync_batch_id: UUID
+        :param cursor:
+        :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
+        :param client_order_id: Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.
+        :type client_order_id: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1798,6 +1856,10 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            sync_batch_id=sync_batch_id,
+            cursor=cursor,
+            page_token=page_token,
+            client_order_id=client_order_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1806,7 +1868,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrder",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1831,9 +1893,13 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        sync_batch_id: Optional[UUID] = None,
+        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
+        client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1850,14 +1916,22 @@ class AccountsApi:
     ) -> RESTResponseType:
         """List Account Orders
 
-        List account-scoped orders.
+        List account-scoped orders, optionally for one sync batch.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param sync_batch_id:
+        :type sync_batch_id: UUID
+        :param cursor:
+        :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
+        :param client_order_id: Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.
+        :type client_order_id: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1886,6 +1960,10 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            sync_batch_id=sync_batch_id,
+            cursor=cursor,
+            page_token=page_token,
+            client_order_id=client_order_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1894,7 +1972,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrder",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1917,6 +1995,10 @@ class AccountsApi:
         account_id,
         limit,
         offset,
+        sync_batch_id,
+        cursor,
+        page_token,
+        client_order_id,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -1943,13 +2025,29 @@ class AccountsApi:
             _path_params['accountId'] = account_id
         # process the query parameters
         if limit is not None:
-            
+
             _query_params.append(('limit', limit))
-            
+
         if offset is not None:
-            
+
             _query_params.append(('offset', offset))
-            
+
+        if sync_batch_id is not None:
+
+            _query_params.append(('syncBatchId', sync_batch_id))
+
+        if cursor is not None:
+
+            _query_params.append(('cursor', cursor))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
+
+        if client_order_id is not None:
+
+            _query_params.append(('clientOrderId', client_order_id))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -1968,6 +2066,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -1991,7 +2090,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2006,12 +2105,12 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseDictStrAny:
+    ) -> FinaticResponseFDXBrokerOrder:
         """Get Account Order
 
         Get one order after account-grant authorization.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -2050,7 +2149,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrAny",
+            '200': "FinaticResponseFDXBrokerOrder",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2075,7 +2174,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2090,12 +2189,12 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseDictStrAny]:
+    ) -> ApiResponse[FinaticResponseFDXBrokerOrder]:
         """Get Account Order
 
         Get one order after account-grant authorization.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -2134,7 +2233,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrAny",
+            '200': "FinaticResponseFDXBrokerOrder",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2159,7 +2258,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2179,7 +2278,7 @@ class AccountsApi:
 
         Get one order after account-grant authorization.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -2218,7 +2317,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrAny",
+            '200': "FinaticResponseFDXBrokerOrder",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2285,6 +2384,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -2308,7 +2408,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_events(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2323,12 +2423,12 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseListDictStrAny:
+    ) -> FinaticResponseListFDXBrokerOrderEvent:
         """Get Account Order Events
 
         List events for an account order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -2367,7 +2467,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrderEvent",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2392,7 +2492,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_events_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2407,12 +2507,12 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseListDictStrAny]:
+    ) -> ApiResponse[FinaticResponseListFDXBrokerOrderEvent]:
         """Get Account Order Events
 
         List events for an account order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -2451,7 +2551,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrderEvent",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2476,7 +2576,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_events_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2496,7 +2596,7 @@ class AccountsApi:
 
         List events for an account order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -2535,7 +2635,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrderEvent",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2602,6 +2702,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -2625,8 +2726,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_fills(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
+        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2640,15 +2743,19 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseListDictStrAny:
+    ) -> FinaticResponseListFDXBrokerOrderFill:
         """Get Account Order Fills
 
         List fills for an account order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
+        :param limit:
+        :type limit: int
+        :param offset:
+        :type offset: int
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2676,6 +2783,8 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_account_id_orders_order_id_fills_serialize(
             account_id=account_id,
             order_id=order_id,
+            limit=limit,
+            offset=offset,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2684,7 +2793,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrderFill",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2709,8 +2818,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_fills_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
+        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2724,15 +2835,19 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseListDictStrAny]:
+    ) -> ApiResponse[FinaticResponseListFDXBrokerOrderFill]:
         """Get Account Order Fills
 
         List fills for an account order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
+        :param limit:
+        :type limit: int
+        :param offset:
+        :type offset: int
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2760,6 +2875,8 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_account_id_orders_order_id_fills_serialize(
             account_id=account_id,
             order_id=order_id,
+            limit=limit,
+            offset=offset,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2768,7 +2885,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrderFill",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2793,8 +2910,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_orders_order_id_fills_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
+        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2813,10 +2932,14 @@ class AccountsApi:
 
         List fills for an account order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
+        :param limit:
+        :type limit: int
+        :param offset:
+        :type offset: int
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2844,6 +2967,8 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_account_id_orders_order_id_fills_serialize(
             account_id=account_id,
             order_id=order_id,
+            limit=limit,
+            offset=offset,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2852,7 +2977,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerOrderFill",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -2874,6 +2999,8 @@ class AccountsApi:
         self,
         account_id,
         order_id,
+        limit,
+        offset,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -2901,6 +3028,14 @@ class AccountsApi:
         if order_id is not None:
             _path_params['orderId'] = order_id
         # process the query parameters
+        if limit is not None:
+
+            _query_params.append(('limit', limit))
+
+        if offset is not None:
+
+            _query_params.append(('offset', offset))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -2919,6 +3054,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -2942,9 +3078,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_positions(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2958,17 +3095,19 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseListDictStrAny:
+    ) -> FinaticResponseListFDXBrokerPosition:
         """List Account Positions
 
         List account-scoped positions.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2997,6 +3136,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3005,7 +3145,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerPosition",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -3030,9 +3170,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_positions_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3046,17 +3187,19 @@ class AccountsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseListDictStrAny]:
+    ) -> ApiResponse[FinaticResponseListFDXBrokerPosition]:
         """List Account Positions
 
         List account-scoped positions.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3085,6 +3228,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3093,7 +3237,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerPosition",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -3118,9 +3262,10 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_positions_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3139,12 +3284,14 @@ class AccountsApi:
 
         List account-scoped positions.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3173,6 +3320,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3181,7 +3329,7 @@ class AccountsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListDictStrAny",
+            '200': "FinaticResponseListFDXBrokerPosition",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -3204,6 +3352,7 @@ class AccountsApi:
         account_id,
         limit,
         offset,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -3230,13 +3379,17 @@ class AccountsApi:
             _path_params['accountId'] = account_id
         # process the query parameters
         if limit is not None:
-            
+
             _query_params.append(('limit', limit))
-            
+
         if offset is not None:
-            
+
             _query_params.append(('offset', offset))
-            
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -3255,6 +3408,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -3278,10 +3432,11 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_resource(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         resource: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3300,7 +3455,7 @@ class AccountsApi:
 
         List account-scoped balances, positions, transactions, or orders.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param resource: (required)
         :type resource: str
@@ -3308,6 +3463,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3337,6 +3494,7 @@ class AccountsApi:
             resource=resource,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3370,10 +3528,11 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_resource_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         resource: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3392,7 +3551,7 @@ class AccountsApi:
 
         List account-scoped balances, positions, transactions, or orders.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param resource: (required)
         :type resource: str
@@ -3400,6 +3559,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3429,6 +3590,7 @@ class AccountsApi:
             resource=resource,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3462,10 +3624,11 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_resource_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         resource: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3484,7 +3647,7 @@ class AccountsApi:
 
         List account-scoped balances, positions, transactions, or orders.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param resource: (required)
         :type resource: str
@@ -3492,6 +3655,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3521,6 +3686,7 @@ class AccountsApi:
             resource=resource,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3553,6 +3719,7 @@ class AccountsApi:
         resource,
         limit,
         offset,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -3581,13 +3748,17 @@ class AccountsApi:
             _path_params['resource'] = resource
         # process the query parameters
         if limit is not None:
-            
+
             _query_params.append(('limit', limit))
-            
+
         if offset is not None:
-            
+
             _query_params.append(('offset', offset))
-            
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -3606,6 +3777,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -3627,11 +3799,317 @@ class AccountsApi:
 
 
     @validate_call
+    async def finatic_v1_get_accounts_account_id_risk_status(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseAccountRiskStatusResponse:
+        """Get Account Risk Status
+
+        Get the account's broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog's ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_risk_status_serialize(
+            account_id=account_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseAccountRiskStatusResponse",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_risk_status_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseAccountRiskStatusResponse]:
+        """Get Account Risk Status
+
+        Get the account's broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog's ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_risk_status_serialize(
+            account_id=account_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseAccountRiskStatusResponse",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_risk_status_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Risk Status
+
+        Get the account's broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog's ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_risk_status_serialize(
+            account_id=account_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseAccountRiskStatusResponse",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_risk_status_serialize(
+        self,
+        account_id,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/risk-status',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     async def finatic_v1_get_accounts_account_id_transactions(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        sync_batch_id: Optional[UUID] = None,
+        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3648,14 +4126,20 @@ class AccountsApi:
     ) -> FinaticResponseListDictStrAny:
         """List Account Transactions
 
-        List account-scoped transactions.
+        List account-scoped transactions, optionally for one sync batch.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param sync_batch_id:
+        :type sync_batch_id: UUID
+        :param cursor:
+        :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3684,6 +4168,9 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            sync_batch_id=sync_batch_id,
+            cursor=cursor,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3717,9 +4204,12 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_transactions_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        sync_batch_id: Optional[UUID] = None,
+        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3736,14 +4226,20 @@ class AccountsApi:
     ) -> ApiResponse[FinaticResponseListDictStrAny]:
         """List Account Transactions
 
-        List account-scoped transactions.
+        List account-scoped transactions, optionally for one sync batch.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param sync_batch_id:
+        :type sync_batch_id: UUID
+        :param cursor:
+        :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3772,6 +4268,9 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            sync_batch_id=sync_batch_id,
+            cursor=cursor,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3805,9 +4304,12 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_get_accounts_account_id_transactions_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        sync_batch_id: Optional[UUID] = None,
+        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3824,14 +4326,20 @@ class AccountsApi:
     ) -> RESTResponseType:
         """List Account Transactions
 
-        List account-scoped transactions.
+        List account-scoped transactions, optionally for one sync batch.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param limit:
         :type limit: int
         :param offset:
         :type offset: int
+        :param sync_batch_id:
+        :type sync_batch_id: UUID
+        :param cursor:
+        :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3860,6 +4368,9 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            sync_batch_id=sync_batch_id,
+            cursor=cursor,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3891,6 +4402,9 @@ class AccountsApi:
         account_id,
         limit,
         offset,
+        sync_batch_id,
+        cursor,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -3917,13 +4431,25 @@ class AccountsApi:
             _path_params['accountId'] = account_id
         # process the query parameters
         if limit is not None:
-            
+
             _query_params.append(('limit', limit))
-            
+
         if offset is not None:
-            
+
             _query_params.append(('offset', offset))
-            
+
+        if sync_batch_id is not None:
+
+            _query_params.append(('syncBatchId', sync_batch_id))
+
+        if cursor is not None:
+
+            _query_params.append(('cursor', cursor))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -3942,6 +4468,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -3965,7 +4492,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_patch_accounts_account_id_orders_order_id(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         idempotency_key: StrictStr,
         account_order_command_request: AccountOrderCommandRequest,
@@ -3987,7 +4514,7 @@ class AccountsApi:
 
         Modify an account-scoped order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -4057,7 +4584,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_patch_accounts_account_id_orders_order_id_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         idempotency_key: StrictStr,
         account_order_command_request: AccountOrderCommandRequest,
@@ -4079,7 +4606,7 @@ class AccountsApi:
 
         Modify an account-scoped order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -4149,7 +4676,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_patch_accounts_account_id_orders_order_id_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         idempotency_key: StrictStr,
         account_order_command_request: AccountOrderCommandRequest,
@@ -4171,7 +4698,7 @@ class AccountsApi:
 
         Modify an account-scoped order.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
@@ -4302,6 +4829,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -4325,7 +4853,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_post_accounts_account_id_orders(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         idempotency_key: StrictStr,
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -4346,7 +4874,7 @@ class AccountsApi:
 
         Create an account-scoped order with grant and idempotency checks.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param idempotency_key: (required)
         :type idempotency_key: str
@@ -4413,7 +4941,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_post_accounts_account_id_orders_with_http_info(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         idempotency_key: StrictStr,
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -4434,7 +4962,7 @@ class AccountsApi:
 
         Create an account-scoped order with grant and idempotency checks.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param idempotency_key: (required)
         :type idempotency_key: str
@@ -4501,7 +5029,7 @@ class AccountsApi:
     @validate_call
     async def finatic_v1_post_accounts_account_id_orders_without_preload_content(
         self,
-        account_id: UUID,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         idempotency_key: StrictStr,
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -4522,7 +5050,7 @@ class AccountsApi:
 
         Create an account-scoped order with grant and idempotency checks.
 
-        :param account_id: (required)
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
         :param idempotency_key: (required)
         :type idempotency_key: str
@@ -4647,6 +5175,7 @@ class AccountsApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession'
         ]
 
         return self.api_client.param_serialize(
@@ -4663,5 +5192,3 @@ class AccountsApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
