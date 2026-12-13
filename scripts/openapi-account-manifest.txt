@@ -1,4 +1,3 @@
-# Generated Accounts API, public FDX model graph, and supporting runtime.
 src/openapi/finatic_server/api/accounts_api.py
 src/openapi/finatic_server/api_client.py
 src/openapi/finatic_server/api_response.py
@@ -7,6 +6,7 @@ src/openapi/finatic_server/exceptions.py
 src/openapi/finatic_server/models/account_order_command_request.py
 src/openapi/finatic_server/models/account_order_payload.py
 src/openapi/finatic_server/models/account_order_schema_response.py
+src/openapi/finatic_server/models/account_risk_status_response.py
 src/openapi/finatic_server/models/assettype.py
 src/openapi/finatic_server/models/averagebuyprice.py
 src/openapi/finatic_server/models/averagefillprice.py
@@ -20,6 +20,8 @@ src/openapi/finatic_server/models/closepriceavg.py
 src/openapi/finatic_server/models/commission.py
 src/openapi/finatic_server/models/commission1.py
 src/openapi/finatic_server/models/commissionshare.py
+src/openapi/finatic_server/models/contractmultiplier.py
+src/openapi/finatic_server/models/contractmultiplier1.py
 src/openapi/finatic_server/models/costbasis.py
 src/openapi/finatic_server/models/costbasis1.py
 src/openapi/finatic_server/models/costbasiswithcommission.py
@@ -39,7 +41,9 @@ src/openapi/finatic_server/models/fdx_broker_position_lot.py
 src/openapi/finatic_server/models/fdx_broker_position_lot_fill.py
 src/openapi/finatic_server/models/fdx_broker_transaction.py
 src/openapi/finatic_server/models/fdx_future_instrument_details.py
+src/openapi/finatic_server/models/fdx_history_coverage_receipt.py
 src/openapi/finatic_server/models/fdx_instrument_descriptor.py
+src/openapi/finatic_server/models/fdx_option_instrument_details.py
 src/openapi/finatic_server/models/fdx_order_class.py
 src/openapi/finatic_server/models/fdx_order_event_type.py
 src/openapi/finatic_server/models/fdx_order_group_order.py
@@ -50,9 +54,12 @@ src/openapi/finatic_server/models/fdx_order_side.py
 src/openapi/finatic_server/models/fdx_order_status.py
 src/openapi/finatic_server/models/fdx_order_type.py
 src/openapi/finatic_server/models/fdx_orders_sync_summary_change_counts.py
+src/openapi/finatic_server/models/fdx_partial_option_instrument_details.py
+src/openapi/finatic_server/models/fdx_persistence_audit_receipt.py
 src/openapi/finatic_server/models/fdx_position_side.py
 src/openapi/finatic_server/models/fdx_position_status.py
 src/openapi/finatic_server/models/fdx_security_id_type.py
+src/openapi/finatic_server/models/fdx_sync_completion_evidence.py
 src/openapi/finatic_server/models/fdx_sync_summary_change_counts.py
 src/openapi/finatic_server/models/fdx_sync_summary_data.py
 src/openapi/finatic_server/models/fdx_sync_summary_result.py
@@ -66,6 +73,7 @@ src/openapi/finatic_server/models/fillprice.py
 src/openapi/finatic_server/models/fillquantity.py
 src/openapi/finatic_server/models/finatic_api_error_response.py
 src/openapi/finatic_server/models/finatic_response_account_order_schema_response.py
+src/openapi/finatic_server/models/finatic_response_account_risk_status_response.py
 src/openapi/finatic_server/models/finatic_response_dict_str_any.py
 src/openapi/finatic_server/models/finatic_response_fdx_broker_order.py
 src/openapi/finatic_server/models/finatic_response_fdx_broker_order_command_result.py
@@ -109,7 +117,9 @@ src/openapi/finatic_server/models/status.py
 src/openapi/finatic_server/models/status1.py
 src/openapi/finatic_server/models/stopprice.py
 src/openapi/finatic_server/models/strikeprice.py
+src/openapi/finatic_server/models/strikeprice1.py
 src/openapi/finatic_server/models/success_payload_account_order_schema_response.py
+src/openapi/finatic_server/models/success_payload_account_risk_status_response.py
 src/openapi/finatic_server/models/success_payload_dict_str_any.py
 src/openapi/finatic_server/models/success_payload_fdx_broker_order.py
 src/openapi/finatic_server/models/success_payload_fdx_broker_order_command_result.py
@@ -118,6 +128,10 @@ src/openapi/finatic_server/models/success_payload_list_fdx_broker_order.py
 src/openapi/finatic_server/models/success_payload_list_fdx_broker_order_event.py
 src/openapi/finatic_server/models/success_payload_list_fdx_broker_order_fill.py
 src/openapi/finatic_server/models/success_payload_list_fdx_broker_position.py
+src/openapi/finatic_server/models/ticksize.py
+src/openapi/finatic_server/models/ticksize1.py
+src/openapi/finatic_server/models/tickvalue.py
+src/openapi/finatic_server/models/tickvalue1.py
 src/openapi/finatic_server/models/timeinforce1.py
 src/openapi/finatic_server/models/transactionamount.py
 src/openapi/finatic_server/models/units.py

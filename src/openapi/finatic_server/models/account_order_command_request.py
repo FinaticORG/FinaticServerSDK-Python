@@ -29,7 +29,7 @@ class AccountOrderCommandRequest(BaseModel):
     """ # noqa: E501
     broker: Optional[StrictStr] = None
     order: AccountOrderPayload = Field(description="Broker-specific order payload. Provider-specific fields are accepted and preserved.")
-    paper_trade_confirmed: Optional[StrictBool] = Field(default=False, description="Explicit per-operation confirmation for paper-trading writes. Public sandbox orders are rejected unless this is true.", alias="paperTradeConfirmed")
+    paper_trade_confirmed: Optional[StrictBool] = Field(default=False, description="Deprecated and ignored. Paper and live orders run the same way; no per-operation confirmation is required. Accepted so existing clients keep working.", alias="paperTradeConfirmed")
     __properties: ClassVar[List[str]] = ["broker", "order", "paperTradeConfirmed"]
 
     model_config = ConfigDict(

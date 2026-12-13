@@ -132,11 +132,7 @@ Subscribe to `account.orders.updated` and `account.transactions.updated` for
 one summary per completed resource sync batch (including fills in order counts):
 
 ```python
-from finatic_server_python import (
-    FDXSyncSummaryData,
-    FDXWebhookPayload,
-    FDXWebhookSubscriptionCreateDict,
-)
+from finatic_server_python import FDXWebhookSubscriptionCreateDict, verify_webhook
 
 subscription: FDXWebhookSubscriptionCreateDict = {
     "url": "https://partner.example/webhooks",
@@ -147,19 +143,21 @@ result = await finatic.v1.create_webhook_subscription(subscription)
 if result.get("errors"):
     raise RuntimeError(result["errors"])
 
-# In your webhook handler, after verifying the delivery's authenticity:
-event = FDXWebhookPayload.from_json(request_body)
+# In your webhook handler (see "Verify webhook deliveries" below):
+event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
 if event.event_type in {"account.orders.updated", "account.transactions.updated"}:
-    summary = FDXSyncSummaryData.from_dict(event.data.to_dict())
+    summary = event.data.actual_instance  # FDXSyncSummaryData, already validated
     batch_id = summary.batch_id
     counts = summary.change_counts.actual_instance
     resource_url = summary.result.resource_url
     cursor = summary.result.cursor
+    evidence = summary.completion_evidence  # None or FDXSyncCompletionEvidence
 ```
 
 The summary contract is `account.resource.sync-summary.v1`: `batchId`,
 `origin` (`initialSync` or `poll`), `completedAt`, `changeCounts`, and
-`result` (`resourceUrl`, opaque `cursor`). Both count types expose `created`,
+`result` (`resourceUrl`, opaque `cursor`), plus `completionEvidence` (`null` or
+`historyCoverage` + `persistenceAudit` receipts). Both count types expose `created`,
 `updated`, `deleted`, and `unchanged`; order counts also expose `fillsCreated`.
 Use the result locator to retrieve the batch result; summaries are not row data.
 
@@ -167,10 +165,12 @@ Use the result locator to retrieve the batch result; summaries are not row data.
 `FDXSyncSummaryResultDict`, `FDXSyncSummaryChangeCountsDict`,
 `FDXOrdersSyncSummaryChangeCountsDict`, and subscription create/update
 models and TypedDicts are available from `finatic_server_python`.
-TypedDicts describe raw mappings without runtime validation. The generated
-webhook envelope retains generic data for legacy events; explicitly decode
-`FDXSyncSummaryData` as above to validate grouped summary fields. Decoding
-models does not authenticate deliveries or enforce event-specific count variants.
+TypedDicts describe raw mappings without runtime validation.
+`verify_webhook` decodes grouped summaries for you; for an already-parsed event,
+`decode_grouped_sync_webhook(event)` returns the `FDXSyncSummaryData` (it checks
+the event type, resource scope and count variant but does not authenticate the
+delivery). Fields added to the contract after this SDK was generated are kept
+in `additional_properties` rather than rejected.
 
 ## Verify webhook deliveries
 
@@ -178,7 +178,8 @@ Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 `X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
 your endpoint's signing secret as given (do not hex-decode it).
 `verify_webhook` checks it in constant time, checks the signed `createdAt`
-against a replay window (default 300 seconds), and returns the parsed event:
+against a replay window (default 300 seconds), and returns a validated
+`WebhookEvent` (an `FDXWebhookPayload`):
 
 ```python
 from finatic_server_python import WebhookVerificationError, verify_webhook
@@ -187,12 +188,26 @@ try:
     event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
 except WebhookVerificationError as error:
     return 400, error.reason  # e.g. signature_mismatch, timestamp_outside_tolerance
-print(event["eventType"], event["eventId"])
+if already_processed(event.event_id):
+    return 200, "duplicate"
+print(event.event_type, event.event_id)
 ```
 
-Pass the raw body (`bytes` or `str`), never a parsed dict. Pass
-`tolerance_seconds=None` to skip the window (for example when replaying an old
-delivery), and deduplicate on `eventId` either way.
+- Pass the raw body (`bytes` or `str`), never a parsed dict: re-serializing
+  cannot reproduce the signed bytes.
+- **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
+  redeliveries send the same `eventId` and the same `createdAt`.
+- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
+  window is measured from the signed body's `createdAt`, which is when the
+  event was created, not when it was sent. A delivery delayed past the window
+  is rejected with `timestamp_outside_tolerance`. Pass
+  `tolerance_seconds=None` (or `0`) when processing a manual redelivery or an
+  old event, and rely on `eventId` deduplication instead.
+- An `eventType` newer than this SDK is accepted: `event.is_known_event_type`
+  is then `False` and the other fields are still validated. A signed body that
+  does not match the model fails with `invalid_payload`.
+- A v2 signing scheme that also signs the delivery timestamp is a planned
+  follow-up; this SDK verifies the current scheme.
 
 ## Retries and pagination
 

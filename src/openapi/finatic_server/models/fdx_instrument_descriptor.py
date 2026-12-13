@@ -21,6 +21,8 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.fdx_future_instrument_details import FDXFutureInstrumentDetails
+from finatic_server.models.fdx_option_instrument_details import FDXOptionInstrumentDetails
+from finatic_server.models.fdx_partial_option_instrument_details import FDXPartialOptionInstrumentDetails
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -33,11 +35,13 @@ class FDXInstrumentDescriptor(BaseModel):
     finatic_instrument_id: StrictStr = Field(alias="finaticInstrumentId")
     future: Optional[FDXFutureInstrumentDetails] = None
     observed_at: Optional[datetime] = Field(default=None, alias="observedAt")
+    option: Optional[FDXOptionInstrumentDetails] = None
+    partial_option: Optional[FDXPartialOptionInstrumentDetails] = Field(default=None, alias="partialOption")
     provenance: Optional[Dict[str, StrictStr]] = None
     provider_native_id: Optional[StrictStr] = Field(default=None, alias="providerNativeId")
     provider_symbol: Optional[StrictStr] = Field(default=None, alias="providerSymbol")
     version: Optional[StrictStr] = '1.0'
-    __properties: ClassVar[List[str]] = ["assetType", "displaySymbol", "finaticInstrumentId", "future", "observedAt", "provenance", "providerNativeId", "providerSymbol", "version"]
+    __properties: ClassVar[List[str]] = ["assetType", "displaySymbol", "finaticInstrumentId", "future", "observedAt", "option", "partialOption", "provenance", "providerNativeId", "providerSymbol", "version"]
 
     @field_validator('version')
     def version_validate_enum(cls, value):
@@ -91,6 +95,12 @@ class FDXInstrumentDescriptor(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of future
         if self.future:
             _dict['future'] = self.future.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of option
+        if self.option:
+            _dict['option'] = self.option.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of partial_option
+        if self.partial_option:
+            _dict['partialOption'] = self.partial_option.to_dict()
         # set to None if future (nullable) is None
         # and model_fields_set contains the field
         if self.future is None and "future" in self.model_fields_set:
@@ -100,6 +110,16 @@ class FDXInstrumentDescriptor(BaseModel):
         # and model_fields_set contains the field
         if self.observed_at is None and "observed_at" in self.model_fields_set:
             _dict['observedAt'] = None
+
+        # set to None if option (nullable) is None
+        # and model_fields_set contains the field
+        if self.option is None and "option" in self.model_fields_set:
+            _dict['option'] = None
+
+        # set to None if partial_option (nullable) is None
+        # and model_fields_set contains the field
+        if self.partial_option is None and "partial_option" in self.model_fields_set:
+            _dict['partialOption'] = None
 
         # set to None if provenance (nullable) is None
         # and model_fields_set contains the field
@@ -133,6 +153,8 @@ class FDXInstrumentDescriptor(BaseModel):
             "finaticInstrumentId": obj.get("finaticInstrumentId"),
             "future": FDXFutureInstrumentDetails.from_dict(obj["future"]) if obj.get("future") is not None else None,
             "observedAt": obj.get("observedAt"),
+            "option": FDXOptionInstrumentDetails.from_dict(obj["option"]) if obj.get("option") is not None else None,
+            "partialOption": FDXPartialOptionInstrumentDetails.from_dict(obj["partialOption"]) if obj.get("partialOption") is not None else None,
             "provenance": obj.get("provenance"),
             "providerNativeId": obj.get("providerNativeId"),
             "providerSymbol": obj.get("providerSymbol"),

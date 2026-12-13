@@ -33,7 +33,6 @@ class FDXBrokerOrder(BaseModel):
     """
     FDX-style broker order schema following FDX patterns.  New broker-specific schema for trading orders.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     account_id: StrictStr = Field(description="Broker account identifier", alias="accountId")
     broker_order_id: Optional[StrictStr] = Field(default=None, alias="brokerOrderId")
     client_order_id: Optional[StrictStr] = Field(default=None, alias="clientOrderId")
@@ -53,7 +52,7 @@ class FDXBrokerOrder(BaseModel):
     state: Optional[StrictStr] = None
     status: Status
     time_in_force: Optional[Timeinforce1] = Field(default=None, alias="timeInForce")
-    __properties: ClassVar[List[str]] = ["_id", "accountId", "brokerOrderId", "clientOrderId", "commission", "connectionId", "internalAccountId", "legs", "metadata", "orderClass", "orderCreatedAt", "orderGroupId", "orderId", "orderLiveAt", "orderTerminalAt", "orderType", "orderUpdatedAt", "state", "status", "timeInForce"]
+    __properties: ClassVar[List[str]] = ["accountId", "brokerOrderId", "clientOrderId", "commission", "connectionId", "internalAccountId", "legs", "metadata", "orderClass", "orderCreatedAt", "orderGroupId", "orderId", "orderLiveAt", "orderTerminalAt", "orderType", "orderUpdatedAt", "state", "status", "timeInForce"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -203,7 +202,6 @@ class FDXBrokerOrder(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "accountId": obj.get("accountId"),
             "brokerOrderId": obj.get("brokerOrderId"),
             "clientOrderId": obj.get("clientOrderId"),

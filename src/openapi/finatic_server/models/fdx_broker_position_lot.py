@@ -40,7 +40,6 @@ class FDXBrokerPositionLot(BaseModel):
     """
     FDX-style position lot schema for tax lot tracking.  Represents tax lots for positions, used for tax reporting and FIFO/LIFO tracking.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     account_id: StrictStr = Field(description="Broker account identifier", alias="accountId")
     asset_type: Assettype = Field(alias="assetType")
     close_price_avg: Optional[Closepriceavg] = Field(default=None, alias="closePriceAvg")
@@ -63,7 +62,7 @@ class FDXBrokerPositionLot(BaseModel):
     remaining_quantity: Remainingquantity = Field(alias="remainingQuantity")
     security_id: StrictStr = Field(description="Security identifier", alias="securityId")
     side: Optional[Side2] = None
-    __properties: ClassVar[List[str]] = ["_id", "accountId", "assetType", "closePriceAvg", "closedAt", "closedQuantity", "connectionId", "costBasis", "costBasisWithCommission", "instrument", "internalAccountId", "lotId", "metadata", "openPrice", "openQuantity", "openedAt", "positionId", "positionLotFills", "realizedProfitLoss", "realizedProfitLossWithCommission", "remainingQuantity", "securityId", "side"]
+    __properties: ClassVar[List[str]] = ["accountId", "assetType", "closePriceAvg", "closedAt", "closedQuantity", "connectionId", "costBasis", "costBasisWithCommission", "instrument", "internalAccountId", "lotId", "metadata", "openPrice", "openQuantity", "openedAt", "positionId", "positionLotFills", "realizedProfitLoss", "realizedProfitLossWithCommission", "remainingQuantity", "securityId", "side"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -199,7 +198,6 @@ class FDXBrokerPositionLot(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "accountId": obj.get("accountId"),
             "assetType": Assettype.from_dict(obj["assetType"]) if obj.get("assetType") is not None else None,
             "closePriceAvg": Closepriceavg.from_dict(obj["closePriceAvg"]) if obj.get("closePriceAvg") is not None else None,

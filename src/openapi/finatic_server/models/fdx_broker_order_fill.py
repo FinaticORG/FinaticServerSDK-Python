@@ -22,11 +22,14 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.assettype import Assettype
 from finatic_server.models.commission1 import Commission1
+from finatic_server.models.contractmultiplier import Contractmultiplier
 from finatic_server.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
 from finatic_server.models.price import Price
 from finatic_server.models.quantity import Quantity
 from finatic_server.models.securityidtype import Securityidtype
 from finatic_server.models.side import Side
+from finatic_server.models.ticksize import Ticksize
+from finatic_server.models.tickvalue import Tickvalue
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -34,9 +37,9 @@ class FDXBrokerOrderFill(BaseModel):
     """
     FDX-style order fill/execution schema.  Represents individual order executions/fills.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     asset_type: Assettype = Field(alias="assetType")
     commission: Optional[Commission1] = None
+    contract_multiplier: Optional[Contractmultiplier] = Field(default=None, alias="contractMultiplier")
     executed_at: datetime = Field(description="Broker execution timestamp", alias="executedAt")
     execution_id: Optional[StrictStr] = Field(default=None, alias="executionId")
     fill_id: StrictStr = Field(description="Finatic fill ID", alias="fillId")
@@ -46,12 +49,15 @@ class FDXBrokerOrderFill(BaseModel):
     order_id: StrictStr = Field(description="Parent order identifier", alias="orderId")
     price: Price
     quantity: Quantity
+    quote_currency: Optional[StrictStr] = Field(default=None, alias="quoteCurrency")
     security_id: StrictStr = Field(description="Security identifier", alias="securityId")
     security_id_type: Securityidtype = Field(alias="securityIdType")
     side: Side
+    tick_size: Optional[Ticksize] = Field(default=None, alias="tickSize")
+    tick_value: Optional[Tickvalue] = Field(default=None, alias="tickValue")
     trade_id: Optional[StrictStr] = Field(default=None, alias="tradeId")
     venue: Optional[StrictStr] = None
-    __properties: ClassVar[List[str]] = ["_id", "assetType", "commission", "executedAt", "executionId", "fillId", "instrument", "legId", "metadata", "orderId", "price", "quantity", "securityId", "securityIdType", "side", "tradeId", "venue"]
+    __properties: ClassVar[List[str]] = ["assetType", "commission", "contractMultiplier", "executedAt", "executionId", "fillId", "instrument", "legId", "metadata", "orderId", "price", "quantity", "quoteCurrency", "securityId", "securityIdType", "side", "tickSize", "tickValue", "tradeId", "venue"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -98,6 +104,9 @@ class FDXBrokerOrderFill(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of commission
         if self.commission:
             _dict['commission'] = self.commission.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of contract_multiplier
+        if self.contract_multiplier:
+            _dict['contractMultiplier'] = self.contract_multiplier.to_dict()
         # override the default output from pydantic by calling `to_dict()` of instrument
         if self.instrument:
             _dict['instrument'] = self.instrument.to_dict()
@@ -113,10 +122,21 @@ class FDXBrokerOrderFill(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of side
         if self.side:
             _dict['side'] = self.side.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of tick_size
+        if self.tick_size:
+            _dict['tickSize'] = self.tick_size.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of tick_value
+        if self.tick_value:
+            _dict['tickValue'] = self.tick_value.to_dict()
         # set to None if commission (nullable) is None
         # and model_fields_set contains the field
         if self.commission is None and "commission" in self.model_fields_set:
             _dict['commission'] = None
+
+        # set to None if contract_multiplier (nullable) is None
+        # and model_fields_set contains the field
+        if self.contract_multiplier is None and "contract_multiplier" in self.model_fields_set:
+            _dict['contractMultiplier'] = None
 
         # set to None if execution_id (nullable) is None
         # and model_fields_set contains the field
@@ -137,6 +157,21 @@ class FDXBrokerOrderFill(BaseModel):
         # and model_fields_set contains the field
         if self.metadata is None and "metadata" in self.model_fields_set:
             _dict['metadata'] = None
+
+        # set to None if quote_currency (nullable) is None
+        # and model_fields_set contains the field
+        if self.quote_currency is None and "quote_currency" in self.model_fields_set:
+            _dict['quoteCurrency'] = None
+
+        # set to None if tick_size (nullable) is None
+        # and model_fields_set contains the field
+        if self.tick_size is None and "tick_size" in self.model_fields_set:
+            _dict['tickSize'] = None
+
+        # set to None if tick_value (nullable) is None
+        # and model_fields_set contains the field
+        if self.tick_value is None and "tick_value" in self.model_fields_set:
+            _dict['tickValue'] = None
 
         # set to None if trade_id (nullable) is None
         # and model_fields_set contains the field
@@ -160,9 +195,9 @@ class FDXBrokerOrderFill(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "assetType": Assettype.from_dict(obj["assetType"]) if obj.get("assetType") is not None else None,
             "commission": Commission1.from_dict(obj["commission"]) if obj.get("commission") is not None else None,
+            "contractMultiplier": Contractmultiplier.from_dict(obj["contractMultiplier"]) if obj.get("contractMultiplier") is not None else None,
             "executedAt": obj.get("executedAt"),
             "executionId": obj.get("executionId"),
             "fillId": obj.get("fillId"),
@@ -172,9 +207,12 @@ class FDXBrokerOrderFill(BaseModel):
             "orderId": obj.get("orderId"),
             "price": Price.from_dict(obj["price"]) if obj.get("price") is not None else None,
             "quantity": Quantity.from_dict(obj["quantity"]) if obj.get("quantity") is not None else None,
+            "quoteCurrency": obj.get("quoteCurrency"),
             "securityId": obj.get("securityId"),
             "securityIdType": Securityidtype.from_dict(obj["securityIdType"]) if obj.get("securityIdType") is not None else None,
             "side": Side.from_dict(obj["side"]) if obj.get("side") is not None else None,
+            "tickSize": Ticksize.from_dict(obj["tickSize"]) if obj.get("tickSize") is not None else None,
+            "tickValue": Tickvalue.from_dict(obj["tickValue"]) if obj.get("tickValue") is not None else None,
             "tradeId": obj.get("tradeId"),
             "venue": obj.get("venue")
         })

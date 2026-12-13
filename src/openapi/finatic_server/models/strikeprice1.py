@@ -19,6 +19,7 @@ import pprint
 import re  # noqa: F401
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, ValidationError, field_validator
 from typing import Optional, Union
+from typing_extensions import Annotated
 from typing import Union, Any, List, Set, TYPE_CHECKING, Optional, Dict
 from typing_extensions import Literal, Self
 from pydantic import Field
@@ -27,11 +28,11 @@ STRIKEPRICE1_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Strikeprice1(BaseModel):
     """
-    Strikeprice1
+    Strike price
     """
 
     # data type: str
-    anyof_schema_1_validator: Optional[StrictStr] = None
+    anyof_schema_1_validator: Optional[Annotated[str, Field(strict=True)]] = None
     # data type: float
     anyof_schema_2_validator: Optional[Union[StrictFloat, StrictInt]] = None
     if TYPE_CHECKING:
@@ -57,6 +58,9 @@ class Strikeprice1(BaseModel):
 
     @field_validator('actual_instance')
     def actual_instance_must_validate_anyof(cls, v):
+        if v is None:
+            return v
+
         instance = Strikeprice1.model_construct()
         error_messages = []
         # validate data type: str
@@ -85,6 +89,9 @@ class Strikeprice1(BaseModel):
     def from_json(cls, json_str: str) -> Self:
         """Returns the object represented by the json string"""
         instance = cls.model_construct()
+        if json_str is None:
+            return instance
+
         error_messages = []
         # deserialize data into str
         try:

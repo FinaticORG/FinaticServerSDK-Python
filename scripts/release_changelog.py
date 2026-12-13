@@ -97,9 +97,7 @@ def _key(text: str) -> str:
 def drop_already_released(changes: list[Change], changelog: str) -> list[Change]:
     """Skip lines an earlier entry already lists (develop/main history overlap)."""
     released = {
-        _key(line[2:])
-        for line in changelog.splitlines()
-        if line.startswith("- ")
+        _key(line[2:]) for line in changelog.splitlines() if line.startswith("- ")
     }
     return [c for c in changes if _key(c.text) not in released]
 
@@ -137,6 +135,71 @@ def insert_entry(text: str, version: str, changes: list[Change]) -> str:
         return text
     notes, rest = split_unreleased(text)
     return HEADER + render_entry(version, changes, notes) + rest
+
+
+def extract_entry(text: str, version: str) -> str | None:
+    """Return the ``## <version>`` section of a changelog, heading included."""
+    match = re.search(rf"^## {re.escape(version)}\s*$", text, flags=re.MULTILINE)
+    if not match:
+        return None
+    following = re.search(r"^## ", text[match.end() :], flags=re.MULTILINE)
+    end = match.end() + following.start() if following else len(text)
+    return text[match.start() : end].rstrip("\n") + "\n\n"
+
+
+def _bullet_blocks(lines: list[str]) -> list[list[str]]:
+    blocks: list[list[str]] = []
+    for line in lines:
+        if line.startswith(("- ", "* ")) or not blocks:
+            blocks.append([line])
+        elif line.startswith((" ", "\t")) and line.strip():
+            blocks[-1].append(line)
+        else:
+            blocks.append([line])
+    return blocks
+
+
+def _squash(text: str) -> str:
+    return " ".join(_key(text).split())
+
+
+def sync_entry(target: str, source: str, version: str) -> str:
+    """Copy a released entry from ``source`` (main) into ``target`` (develop).
+
+    The release bump runs on main; develop gets the same version entry so the
+    next release starts from the right place. Bullets of develop's leading
+    ``## Unreleased`` section that the released entry already lists are
+    dropped (their text was folded into the entry); the rest stay unreleased.
+    """
+    if extract_entry(target, version) is not None:
+        return target
+    entry = extract_entry(source, version)
+    if entry is None:
+        raise ValueError(f"source changelog has no ## {version} entry")
+    body = target[len(HEADER) :] if target.startswith(HEADER) else target.lstrip()
+    if body.startswith("# Changelog"):
+        body = body.split("\n", 1)[1].lstrip("\n") if "\n" in body else ""
+    unreleased = ""
+    if body.lower().startswith("## unreleased"):
+        heading, _, remainder = body.partition("\n")
+        match = re.search(r"^## ", remainder, flags=re.MULTILINE)
+        section = remainder[: match.start()] if match else remainder
+        body = remainder[match.start() :] if match else ""
+        released = _squash(entry)
+        kept = [
+            block
+            for block in _bullet_blocks(section.strip("\n").splitlines())
+            if not (
+                block[0].startswith(("- ", "* "))
+                and _squash(" ".join(line.strip() for line in block)[2:]) in released
+            )
+        ]
+        lines = [line for block in kept for line in block]
+        if any(line.startswith(("- ", "* ")) for line in lines):
+            text = "\n".join(lines).strip("\n")
+            text = re.sub(r"\n{3,}", "\n\n", text)
+            unreleased = f"{heading}\n\n{text}\n\n"
+    return HEADER + unreleased + entry + body
 
 
 def _git(*args: str, cwd: Path | None = None) -> str:
@@ -178,7 +241,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rev", default="HEAD")
     parser.add_argument("--prev-tag", help="override the previous release tag")
     parser.add_argument("--print", action="store_true", help="print, do not write")
+    parser.add_argument(
+        "--sync-from",
+        metavar="CHANGELOG",
+        help="copy the released --version entry from this changelog (main) "
+        "instead of building one from git log",
+    )
     args = parser.parse_args(argv)
+
+    if args.sync_from:
+        path = Path(args.changelog)
+        existing = path.read_text(encoding="utf-8") if path.exists() else HEADER
+        source = Path(args.sync_from).read_text(encoding="utf-8")
+        path.write_text(sync_entry(existing, source, args.version), encoding="utf-8")
+        return 0
 
     base = args.prev_tag or previous_tag(args.version)
     path = Path(args.changelog)
