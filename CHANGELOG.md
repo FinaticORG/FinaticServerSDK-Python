@@ -24,6 +24,26 @@
   `iterate_balances` / `iterate_transactions` over `iterate_account_resource`.
 - Releases now write real changelog entries from conventional commits
   (`scripts/release_changelog.py`) instead of "Release from <sha>".
+- `verify_webhook` now returns a validated `WebhookEvent` (an
+  `FDXWebhookPayload`) instead of a plain dict. Grouped-sync events carry a
+  typed `FDXSyncSummaryData` in `data.actual_instance`, including the
+  `completionEvidence` the live sender always includes; unknown future fields
+  are kept in `additional_properties`, and an `eventType` newer than the SDK is
+  accepted with `is_known_event_type == False`. New
+  `decode_grouped_sync_webhook` and `KNOWN_WEBHOOK_EVENT_TYPES`.
+- Regenerate the client from the current FinaticAPI contract (develop
+  6508c45): `order.fill.created` webhook events, `completionEvidence`
+  receipts, account risk status route, `pageToken`/`clientOrderId` query
+  parameters, option instrument details, contract multiplier/tick fields, and
+  `UNKNOWN`/`PENDING_REPLACE`/`REPLACED` enum values. The generated
+  `paperTradeConfirmed` cancel parameter is gone (the API no longer accepts it;
+  the hand-written client never sent it).
+- README: dedupe webhooks on `eventId`, use `tolerance_seconds=None` for
+  redeliveries; the timestamp header is unsigned and a v2 signing scheme is a
+  planned follow-up.
+- Develop now carries the published version (1.0.11), and the release
+  workflow opens a matching version-sync PR against develop after each
+  publish.
 
 ## 1.0.11
 

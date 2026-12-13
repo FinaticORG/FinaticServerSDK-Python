@@ -46,11 +46,11 @@ def test_committed_openapi_artifact_matches_pinned_provenance() -> None:
     )
     artifact = root / provenance["artifact_path"]
 
-    assert provenance["source_pr"] == 972
-    assert provenance["source_branch"] == "feat/971-grouped-sync-api-contract"
-    assert provenance["source_sha"] == "5798dc3b3891001946de553c59521b882958e3ea"
+    assert provenance["source_pr"] == 1915
+    assert provenance["source_branch"] == "develop"
+    assert provenance["source_sha"] == "6508c45e1dff2624798acf6af502233226a626a5"
     assert provenance["sha256"] == (
-        "3e214865c34bfdf7735561fe8a4d0989feeba664901f59b7525614e601d11470"
+        "a349234b246c466123d8bf0cfdc6256ae9d2e4bb165da18b2f5c0e4d7d060251"
     )
     assert hashlib.sha256(artifact.read_bytes()).hexdigest() == provenance["sha256"]
 

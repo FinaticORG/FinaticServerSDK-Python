@@ -20,7 +20,7 @@ from typing_extensions import Self
 
 class FDXOrderSide(str, Enum):
     """
-    FDX broker order side.
+    FDX broker order side.  ``UNKNOWN`` means the broker reported an order whose side Finatic could not prove. It is never a guessed BUY/SELL; the raw broker value is retained internally and the order is mapped once the broker's token is understood.
     """
 
     """
@@ -28,6 +28,7 @@ class FDXOrderSide(str, Enum):
     """
     BUY = 'BUY'
     SELL = 'SELL'
+    UNKNOWN = 'UNKNOWN'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

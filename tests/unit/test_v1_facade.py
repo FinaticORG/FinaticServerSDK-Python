@@ -117,6 +117,7 @@ class SessionApiClient(FakeApiClient):
 
 V1_DATA_OPERATION_METHODS = {
     ("GET", "/api/v1/account-grants"): "list_account_grants",
+    ("GET", "/api/v1/accounts/{accountId}/risk-status"): "get_account_risk_status",
     ("GET", "/api/v1/account-grants/{grantId}"): "get_account_grant",
     ("PATCH", "/api/v1/account-grants/{grantId}"): "update_account_grant",
     ("POST", "/api/v1/account-grants/{grantId}/revoke"): "revoke_account_grant",

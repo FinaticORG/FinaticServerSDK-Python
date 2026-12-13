@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.account_order_schema_response import AccountOrderSchemaResponse
 from typing import Optional, Set
@@ -27,10 +27,9 @@ class SuccessPayloadAccountOrderSchemaResponse(BaseModel):
     """
     SuccessPayloadAccountOrderSchemaResponse
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     data: Optional[AccountOrderSchemaResponse] = None
     meta: Optional[Dict[str, Any]] = None
-    __properties: ClassVar[List[str]] = ["_id", "data", "meta"]
+    __properties: ClassVar[List[str]] = ["data", "meta"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -96,7 +95,6 @@ class SuccessPayloadAccountOrderSchemaResponse(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "data": AccountOrderSchemaResponse.from_dict(obj["data"]) if obj.get("data") is not None else None,
             "meta": obj.get("meta")
         })

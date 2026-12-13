@@ -95,3 +95,53 @@ def test_end_to_end_with_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
         "# Changelog\n\n## 1.0.1\n\n### Fixes\n\n- **v1:** second (#2)"
     )
     assert "first" in text and "Release from" not in text
+
+
+def test_sync_entry_copies_release_and_drops_folded_unreleased_bullets() -> None:
+    develop = (
+        "# Changelog\n\n## Unreleased\n\n"
+        "- Released note that wraps\n  onto a second line.\n"
+        "- Landed on develop after the release.\n\n"
+        "## 1.0.0\n\n- Old.\n"
+    )
+    main = (
+        "# Changelog\n\n## 1.0.1\n\n### Fixes\n\n- y (#3)\n\n### Notes\n\n"
+        "- Released note that wraps\n  onto a second line.\n\n"
+        "## 1.0.0\n\n- Old.\n"
+    )
+    synced = rc.sync_entry(develop, main, "1.0.1")
+    assert synced == (
+        "# Changelog\n\n## Unreleased\n\n- Landed on develop after the release.\n\n"
+        "## 1.0.1\n\n### Fixes\n\n- y (#3)\n\n### Notes\n\n"
+        "- Released note that wraps\n  onto a second line.\n\n"
+        "## 1.0.0\n\n- Old.\n"
+    )
+    # idempotent; empty Unreleased disappears
+    assert rc.sync_entry(synced, main, "1.0.1") == synced
+    only_released = "# Changelog\n\n## Unreleased\n\n- y\n\n## 1.0.0\n\n- Old.\n"
+    assert rc.sync_entry(only_released, main, "1.0.1").startswith(
+        "# Changelog\n\n## 1.0.1\n"
+    )
+    with pytest.raises(ValueError):
+        rc.sync_entry(develop, main, "9.9.9")
+
+
+def test_sync_from_cli(tmp_path: Path) -> None:
+    source = tmp_path / "main.md"
+    target = tmp_path / "develop.md"
+    source.write_text("# Changelog\n\n## 2.0.0\n\n- a\n\n## 1.0.0\n\n- b\n")
+    target.write_text("# Changelog\n\n## 1.0.0\n\n- b\n")
+    assert (
+        rc.main(
+            [
+                "--version",
+                "2.0.0",
+                "--changelog",
+                str(target),
+                "--sync-from",
+                str(source),
+            ]
+        )
+        == 0
+    )
+    assert target.read_text() == source.read_text()

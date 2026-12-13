@@ -16,12 +16,13 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictBool, StrictStr
+from pydantic import Field, StrictStr
 from typing import Optional
 from typing_extensions import Annotated
 from uuid import UUID
 from finatic_server.models.account_order_command_request import AccountOrderCommandRequest
 from finatic_server.models.finatic_response_account_order_schema_response import FinaticResponseAccountOrderSchemaResponse
+from finatic_server.models.finatic_response_account_risk_status_response import FinaticResponseAccountRiskStatusResponse
 from finatic_server.models.finatic_response_dict_str_any import FinaticResponseDictStrAny
 from finatic_server.models.finatic_response_fdx_broker_order import FinaticResponseFDXBrokerOrder
 from finatic_server.models.finatic_response_fdx_broker_order_command_result import FinaticResponseFDXBrokerOrderCommandResult
@@ -56,7 +57,6 @@ class AccountsApi:
         order_id: StrictStr,
         idempotency_key: StrictStr,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        paper_trade_confirmed: Annotated[Optional[StrictBool], Field(description="Explicit per-operation confirmation for a Public sandbox order cancellation.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -83,8 +83,6 @@ class AccountsApi:
         :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param paper_trade_confirmed: Explicit per-operation confirmation for a Public sandbox order cancellation.
-        :type paper_trade_confirmed: bool
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -114,7 +112,6 @@ class AccountsApi:
             order_id=order_id,
             idempotency_key=idempotency_key,
             broker=broker,
-            paper_trade_confirmed=paper_trade_confirmed,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -152,7 +149,6 @@ class AccountsApi:
         order_id: StrictStr,
         idempotency_key: StrictStr,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        paper_trade_confirmed: Annotated[Optional[StrictBool], Field(description="Explicit per-operation confirmation for a Public sandbox order cancellation.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -179,8 +175,6 @@ class AccountsApi:
         :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param paper_trade_confirmed: Explicit per-operation confirmation for a Public sandbox order cancellation.
-        :type paper_trade_confirmed: bool
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -210,7 +204,6 @@ class AccountsApi:
             order_id=order_id,
             idempotency_key=idempotency_key,
             broker=broker,
-            paper_trade_confirmed=paper_trade_confirmed,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -248,7 +241,6 @@ class AccountsApi:
         order_id: StrictStr,
         idempotency_key: StrictStr,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        paper_trade_confirmed: Annotated[Optional[StrictBool], Field(description="Explicit per-operation confirmation for a Public sandbox order cancellation.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -275,8 +267,6 @@ class AccountsApi:
         :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param paper_trade_confirmed: Explicit per-operation confirmation for a Public sandbox order cancellation.
-        :type paper_trade_confirmed: bool
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -306,7 +296,6 @@ class AccountsApi:
             order_id=order_id,
             idempotency_key=idempotency_key,
             broker=broker,
-            paper_trade_confirmed=paper_trade_confirmed,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -339,7 +328,6 @@ class AccountsApi:
         order_id,
         idempotency_key,
         broker,
-        paper_trade_confirmed,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -370,10 +358,6 @@ class AccountsApi:
         if broker is not None:
 
             _query_params.append(('broker', broker))
-
-        if paper_trade_confirmed is not None:
-
-            _query_params.append(('paperTradeConfirmed', paper_trade_confirmed))
 
         # process the header parameters
         if idempotency_key is not None:
@@ -1013,6 +997,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1037,6 +1022,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1065,6 +1052,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1101,6 +1089,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1125,6 +1114,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1153,6 +1144,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1189,6 +1181,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1213,6 +1206,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1241,6 +1236,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1272,6 +1268,7 @@ class AccountsApi:
         account_id,
         limit,
         offset,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -1304,6 +1301,10 @@ class AccountsApi:
         if offset is not None:
 
             _query_params.append(('offset', offset))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -1689,6 +1690,8 @@ class AccountsApi:
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         sync_batch_id: Optional[UUID] = None,
         cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
+        client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1717,6 +1720,10 @@ class AccountsApi:
         :type sync_batch_id: UUID
         :param cursor:
         :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
+        :param client_order_id: Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.
+        :type client_order_id: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1747,6 +1754,8 @@ class AccountsApi:
             offset=offset,
             sync_batch_id=sync_batch_id,
             cursor=cursor,
+            page_token=page_token,
+            client_order_id=client_order_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1785,6 +1794,8 @@ class AccountsApi:
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         sync_batch_id: Optional[UUID] = None,
         cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
+        client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1813,6 +1824,10 @@ class AccountsApi:
         :type sync_batch_id: UUID
         :param cursor:
         :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
+        :param client_order_id: Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.
+        :type client_order_id: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1843,6 +1858,8 @@ class AccountsApi:
             offset=offset,
             sync_batch_id=sync_batch_id,
             cursor=cursor,
+            page_token=page_token,
+            client_order_id=client_order_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1881,6 +1898,8 @@ class AccountsApi:
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         sync_batch_id: Optional[UUID] = None,
         cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
+        client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1909,6 +1928,10 @@ class AccountsApi:
         :type sync_batch_id: UUID
         :param cursor:
         :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
+        :param client_order_id: Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.
+        :type client_order_id: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1939,6 +1962,8 @@ class AccountsApi:
             offset=offset,
             sync_batch_id=sync_batch_id,
             cursor=cursor,
+            page_token=page_token,
+            client_order_id=client_order_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1972,6 +1997,8 @@ class AccountsApi:
         offset,
         sync_batch_id,
         cursor,
+        page_token,
+        client_order_id,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -2012,6 +2039,14 @@ class AccountsApi:
         if cursor is not None:
 
             _query_params.append(('cursor', cursor))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
+
+        if client_order_id is not None:
+
+            _query_params.append(('clientOrderId', client_order_id))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -3046,6 +3081,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3070,6 +3106,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3098,6 +3136,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3134,6 +3173,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3158,6 +3198,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3186,6 +3228,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3222,6 +3265,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3246,6 +3290,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3274,6 +3320,7 @@ class AccountsApi:
             account_id=account_id,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3305,6 +3352,7 @@ class AccountsApi:
         account_id,
         limit,
         offset,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -3337,6 +3385,10 @@ class AccountsApi:
         if offset is not None:
 
             _query_params.append(('offset', offset))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -3384,6 +3436,7 @@ class AccountsApi:
         resource: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3410,6 +3463,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3439,6 +3494,7 @@ class AccountsApi:
             resource=resource,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3476,6 +3532,7 @@ class AccountsApi:
         resource: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3502,6 +3559,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3531,6 +3590,7 @@ class AccountsApi:
             resource=resource,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3568,6 +3628,7 @@ class AccountsApi:
         resource: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3594,6 +3655,8 @@ class AccountsApi:
         :type limit: int
         :param offset:
         :type offset: int
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3623,6 +3686,7 @@ class AccountsApi:
             resource=resource,
             limit=limit,
             offset=offset,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3655,6 +3719,7 @@ class AccountsApi:
         resource,
         limit,
         offset,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -3689,6 +3754,10 @@ class AccountsApi:
         if offset is not None:
 
             _query_params.append(('offset', offset))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -3730,6 +3799,309 @@ class AccountsApi:
 
 
     @validate_call
+    async def finatic_v1_get_accounts_account_id_risk_status(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseAccountRiskStatusResponse:
+        """Get Account Risk Status
+
+        Get the account's broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog's ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_risk_status_serialize(
+            account_id=account_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseAccountRiskStatusResponse",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_risk_status_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseAccountRiskStatusResponse]:
+        """Get Account Risk Status
+
+        Get the account's broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog's ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_risk_status_serialize(
+            account_id=account_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseAccountRiskStatusResponse",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_risk_status_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Risk Status
+
+        Get the account's broker-reported risk / trading-restriction state.  Integrations that do not provide it (see the catalog's ``capabilities.accountRiskStatus``) return ``FEATURE_NOT_SUPPORTED`` (422), never an empty or normal status.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_risk_status_serialize(
+            account_id=account_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseAccountRiskStatusResponse",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_risk_status_serialize(
+        self,
+        account_id,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/risk-status',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     async def finatic_v1_get_accounts_account_id_transactions(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
@@ -3737,6 +4109,7 @@ class AccountsApi:
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         sync_batch_id: Optional[UUID] = None,
         cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3765,6 +4138,8 @@ class AccountsApi:
         :type sync_batch_id: UUID
         :param cursor:
         :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3795,6 +4170,7 @@ class AccountsApi:
             offset=offset,
             sync_batch_id=sync_batch_id,
             cursor=cursor,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3833,6 +4209,7 @@ class AccountsApi:
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         sync_batch_id: Optional[UUID] = None,
         cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3861,6 +4238,8 @@ class AccountsApi:
         :type sync_batch_id: UUID
         :param cursor:
         :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3891,6 +4270,7 @@ class AccountsApi:
             offset=offset,
             sync_batch_id=sync_batch_id,
             cursor=cursor,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -3929,6 +4309,7 @@ class AccountsApi:
         offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
         sync_batch_id: Optional[UUID] = None,
         cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3957,6 +4338,8 @@ class AccountsApi:
         :type sync_batch_id: UUID
         :param cursor:
         :type cursor: str
+        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
+        :type page_token: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -3987,6 +4370,7 @@ class AccountsApi:
             offset=offset,
             sync_batch_id=sync_batch_id,
             cursor=cursor,
+            page_token=page_token,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -4020,6 +4404,7 @@ class AccountsApi:
         offset,
         sync_batch_id,
         cursor,
+        page_token,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -4060,6 +4445,10 @@ class AccountsApi:
         if cursor is not None:
 
             _query_params.append(('cursor', cursor))
+
+        if page_token is not None:
+
+            _query_params.append(('pageToken', page_token))
 
         # process the header parameters
         if x_finatic_environment is not None:

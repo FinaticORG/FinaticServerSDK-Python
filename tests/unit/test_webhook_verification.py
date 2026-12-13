@@ -15,7 +15,18 @@ from pathlib import Path
 
 import pytest
 
-from finatic_server_python import WebhookVerificationError, verify_webhook
+from finatic_server.models.fdx_sync_completion_evidence import (
+    FDXSyncCompletionEvidence,
+)
+from finatic_server.models.fdx_sync_summary_data import FDXSyncSummaryData
+from finatic_server.models.fdx_webhook_payload import FDXWebhookPayload
+from finatic_server_python import (
+    KNOWN_WEBHOOK_EVENT_TYPES,
+    WebhookEvent,
+    WebhookVerificationError,
+    decode_grouped_sync_webhook,
+    verify_webhook,
+)
 
 FIXTURES = json.loads(
     (Path(__file__).parents[1] / "fixtures/webhook-signature-fixtures.json").read_text(
@@ -30,8 +41,12 @@ NOW = CREATED + timedelta(seconds=30)
 @pytest.mark.parametrize("fixture", FIXTURES["fixtures"], ids=lambda f: f["name"])
 def test_sender_signed_fixtures_verify(fixture: dict) -> None:
     event = verify_webhook(fixture["body"], fixture["headers"], SECRET, now=NOW)
-    assert event == json.loads(fixture["body"])
-    assert event["eventId"] == fixture["headers"]["Finatic-Event-Id"]
+    assert isinstance(event, FDXWebhookPayload)
+    assert isinstance(event, WebhookEvent)
+    assert event.is_known_event_type
+    assert event.event_id == fixture["headers"]["Finatic-Event-Id"]
+    assert event.created_at == CREATED
+    assert event.additional_properties == {}
     # bytes bodies verify too
     verify_webhook(fixture["body"].encode("utf-8"), fixture["headers"], SECRET, now=NOW)
 
@@ -49,7 +64,7 @@ def _reason(body: str, headers: dict, secret: str = SECRET, **kwargs) -> str:
 def test_x_prefixed_header_and_case_insensitive_lookup() -> None:
     fixture = _fixture()
     headers = {"x-finatic-signature": fixture["headers"]["X-Finatic-Signature"]}
-    assert verify_webhook(fixture["body"], headers, SECRET, now=NOW)["eventType"] == (
+    assert verify_webhook(fixture["body"], headers, SECRET, now=NOW).event_type == (
         "account.orders.updated"
     )
 
@@ -117,7 +132,7 @@ def test_tolerance_disabled_accepts_old_deliveries(tolerance: int | None) -> Non
         tolerance,
         now=CREATED + timedelta(days=30),
     )
-    assert event["eventType"] == "account.orders.updated"
+    assert event.event_type == "account.orders.updated"
 
 
 def test_parsed_payload_is_refused() -> None:
@@ -141,6 +156,103 @@ def test_signed_but_invalid_json_and_missing_timestamp() -> None:
     assert _reason(body, _sign(body), now=NOW) == "missing_timestamp"
 
 
-def test_legacy_occurred_at_is_used_for_window() -> None:
+def test_legacy_occurred_at_shape_is_not_a_v1_payload() -> None:
     body = json.dumps({"event_id": "e", "occurred_at": "2026-12-12T15:04:05+00:00"})
-    assert verify_webhook(body, _sign(body), SECRET, now=NOW)["event_id"] == "e"  # type: ignore[typeddict-item]
+    assert _reason(body, _sign(body), now=NOW) == "missing_timestamp"
+    assert _reason(body, _sign(body), tolerance_seconds=None, now=NOW) == (
+        "invalid_payload"
+    )
+
+
+def test_grouped_sync_fixture_decodes_end_to_end() -> None:
+    """The live sender always sends data.completionEvidence (null here)."""
+    fixture = _fixture("orders_sync_summary")
+    event = verify_webhook(fixture["body"], fixture["headers"], SECRET, now=NOW)
+    summary = event.data.actual_instance
+    assert isinstance(summary, FDXSyncSummaryData)
+    assert summary.completion_evidence is None
+    assert summary.change_counts.actual_instance.fills_created == 3
+    assert summary.result.cursor == "c_0001"
+    assert decode_grouped_sync_webhook(event) is summary
+    decoded = decode_grouped_sync_webhook(json.loads(fixture["body"]))
+    assert decoded.batch_id == summary.batch_id
+
+
+def _signed_variant(mutate) -> tuple[str, dict]:
+    event = json.loads(_fixture("orders_sync_summary")["body"])
+    mutate(event)
+    body = json.dumps(event)
+    return body, _sign(body)
+
+
+def test_grouped_sync_accepts_completion_evidence_and_future_fields() -> None:
+    def mutate(event: dict) -> None:
+        event["futureEnvelopeField"] = {"x": 1}
+        event["data"]["futureDataField"] = "kept"
+        event["data"]["completionEvidence"] = {
+            "historyCoverage": {
+                "version": 1,
+                "boundaryMode": "provider_retention",
+                "initialRequest": True,
+                "requestedLowerBound": "2026-11-12",
+                "observedEarliestAt": "2026-11-13T00:00:00Z",
+                "status": "complete",
+                "futureReceiptField": True,
+            },
+            "persistenceAudit": {
+                "version": 1,
+                "status": "succeeded",
+                "savedCount": 3,
+                "persistedTerminalCount": 2,
+                "persistedLifecycleCount": 1,
+                "persistedFillCount": 3,
+                "durableFillCount": 3,
+            },
+        }
+
+    body, headers = _signed_variant(mutate)
+    event = verify_webhook(body, headers, SECRET, now=NOW)
+    summary = event.data.actual_instance
+    assert isinstance(summary.completion_evidence, FDXSyncCompletionEvidence)
+    assert summary.completion_evidence.persistence_audit.durable_fill_count == 3
+    assert summary.additional_properties == {"futureDataField": "kept"}
+    assert event.additional_properties == {"futureEnvelopeField": {"x": 1}}
+
+
+def test_unknown_event_type_is_accepted_forward_compatibly() -> None:
+    def mutate(event: dict) -> None:
+        event["eventType"] = "account.future.event"
+        event["data"] = {"anything": 1}
+
+    body, headers = _signed_variant(mutate)
+    assert "account.future.event" not in KNOWN_WEBHOOK_EVENT_TYPES
+    event = verify_webhook(body, headers, SECRET, now=NOW)
+    assert isinstance(event, FDXWebhookPayload)
+    assert event.event_type == "account.future.event"
+    assert not event.is_known_event_type
+    assert event.data.actual_instance == {"anything": 1}
+
+
+def test_known_contract_includes_fill_events() -> None:
+    assert "order.fill.created" in KNOWN_WEBHOOK_EVENT_TYPES
+
+
+def test_signed_body_that_breaks_the_model_is_invalid_payload() -> None:
+    body, headers = _signed_variant(lambda e: e.pop("companyAccountId"))
+    assert _reason(body, headers, now=NOW) == "invalid_payload"
+    body, headers = _signed_variant(lambda e: e["data"].pop("result"))
+    assert _reason(body, headers, now=NOW) == "invalid_payload"
+    body, headers = _signed_variant(
+        lambda e: e["data"]["changeCounts"].pop("fillsCreated")
+    )
+    assert _reason(body, headers, now=NOW) == "invalid_payload"
+
+
+def test_decoder_rejects_non_grouped_events() -> None:
+    event = json.loads(_fixture("position_updated")["body"])
+    with pytest.raises(ValueError, match="not a grouped-sync event"):
+        decode_grouped_sync_webhook(event)
+    grouped = json.loads(_fixture("orders_sync_summary")["body"])
+    grouped["resource"]["resourceType"] = "transactions"
+    with pytest.raises(ValueError, match="resourceType"):
+        decode_grouped_sync_webhook(grouped)

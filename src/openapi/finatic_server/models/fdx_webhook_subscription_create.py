@@ -27,12 +27,11 @@ class FDXWebhookSubscriptionCreate(BaseModel):
     """
     Create a webhook subscription for customer event delivery.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     description: Optional[StrictStr] = None
     environment: Optional[StrictStr] = 'live'
     event_types: Annotated[List[StrictStr], Field(min_length=1)] = Field(alias="eventTypes")
     url: Annotated[str, Field(min_length=1, strict=True, max_length=2083)]
-    __properties: ClassVar[List[str]] = ["_id", "description", "environment", "eventTypes", "url"]
+    __properties: ClassVar[List[str]] = ["description", "environment", "eventTypes", "url"]
 
     @field_validator('environment')
     def environment_validate_enum(cls, value):
@@ -48,8 +47,8 @@ class FDXWebhookSubscriptionCreate(BaseModel):
     def event_types_validate_enum(cls, value):
         """Validates the enum"""
         for i in value:
-            if i not in set(['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.cancelled', 'order.rejected', 'connection.reauth.required']):
-                raise ValueError("each list item must be one of ('account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.cancelled', 'order.rejected', 'connection.reauth.required')")
+            if i not in set(['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required']):
+                raise ValueError("each list item must be one of ('account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required')")
         return value
 
     model_config = ConfigDict(
@@ -108,7 +107,6 @@ class FDXWebhookSubscriptionCreate(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "description": obj.get("description"),
             "environment": obj.get("environment") if obj.get("environment") is not None else 'live',
             "eventTypes": obj.get("eventTypes"),
