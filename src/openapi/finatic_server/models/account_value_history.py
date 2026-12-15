@@ -18,9 +18,10 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.currency_value_history import CurrencyValueHistory
+from finatic_server.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,9 +33,12 @@ class AccountValueHistory(BaseModel):
     currencies: List[CurrencyValueHistory] = Field(description="One entry per currency; totals are never converted.")
     end_date: Optional[date] = Field(alias="endDate")
     group_by: Optional[StrictStr] = Field(default=None, alias="groupBy")
+    latest_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="latestValue")
+    latest_value_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.", alias="latestValueByCurrency")
     scope: StrictStr = Field(description="account: one account; accounts: every account the session can read; user/company: dashboard scopes.")
     start_date: Optional[date] = Field(alias="startDate")
-    __properties: ClassVar[List[str]] = ["coverageStart", "currencies", "endDate", "groupBy", "scope", "startDate"]
+    total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
+    __properties: ClassVar[List[str]] = ["coverageStart", "currencies", "endDate", "groupBy", "latestValue", "latestValueByCurrency", "scope", "startDate", "totalCurrency"]
 
     @field_validator('group_by')
     def group_by_validate_enum(cls, value):
@@ -99,6 +103,13 @@ class AccountValueHistory(BaseModel):
                 if _item_currencies:
                     _items.append(_item_currencies.to_dict())
             _dict['currencies'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each value in latest_value_by_currency (dict)
+        _field_dict = {}
+        if self.latest_value_by_currency:
+            for _key_latest_value_by_currency in self.latest_value_by_currency:
+                if self.latest_value_by_currency[_key_latest_value_by_currency]:
+                    _field_dict[_key_latest_value_by_currency] = self.latest_value_by_currency[_key_latest_value_by_currency].to_dict()
+            _dict['latestValueByCurrency'] = _field_dict
         # set to None if coverage_start (nullable) is None
         # and model_fields_set contains the field
         if self.coverage_start is None and "coverage_start" in self.model_fields_set:
@@ -114,10 +125,20 @@ class AccountValueHistory(BaseModel):
         if self.group_by is None and "group_by" in self.model_fields_set:
             _dict['groupBy'] = None
 
+        # set to None if latest_value (nullable) is None
+        # and model_fields_set contains the field
+        if self.latest_value is None and "latest_value" in self.model_fields_set:
+            _dict['latestValue'] = None
+
         # set to None if start_date (nullable) is None
         # and model_fields_set contains the field
         if self.start_date is None and "start_date" in self.model_fields_set:
             _dict['startDate'] = None
+
+        # set to None if total_currency (nullable) is None
+        # and model_fields_set contains the field
+        if self.total_currency is None and "total_currency" in self.model_fields_set:
+            _dict['totalCurrency'] = None
 
         return _dict
 
@@ -135,7 +156,15 @@ class AccountValueHistory(BaseModel):
             "currencies": [CurrencyValueHistory.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "endDate": obj.get("endDate"),
             "groupBy": obj.get("groupBy"),
+            "latestValue": obj.get("latestValue"),
+            "latestValueByCurrency": dict(
+                (_k, TotalvaluebycurrencyValue.from_dict(_v))
+                for _k, _v in obj["latestValueByCurrency"].items()
+            )
+            if obj.get("latestValueByCurrency") is not None
+            else None,
             "scope": obj.get("scope"),
-            "startDate": obj.get("startDate")
+            "startDate": obj.get("startDate"),
+            "totalCurrency": obj.get("totalCurrency")
         })
         return _obj

@@ -37,12 +37,13 @@ class ValueHistoryPoint(BaseModel):
     net_external_flows: Optional[Union[StrictFloat, StrictInt]] = Field(alias="netExternalFlows")
     observed_total_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="observedTotalValue")
     partial: Optional[StrictBool] = Field(default=False, description="True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop.")
+    reconstructed: Optional[StrictBool] = Field(default=False, description="True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.")
     removed_accounts: Optional[StrictInt] = Field(default=0, description="Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.", alias="removedAccounts")
     removed_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="removedValue")
     source: Optional[StrictStr]
     source_synced_at: Optional[datetime] = Field(alias="sourceSyncedAt")
     total_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="totalValue")
-    __properties: ClassVar[List[str]] = ["accounts", "buyingPower", "carriedAccounts", "cash", "date", "missingAccountIds", "missingAccounts", "netExternalFlows", "observedTotalValue", "partial", "removedAccounts", "removedValue", "source", "sourceSyncedAt", "totalValue"]
+    __properties: ClassVar[List[str]] = ["accounts", "buyingPower", "carriedAccounts", "cash", "date", "missingAccountIds", "missingAccounts", "netExternalFlows", "observedTotalValue", "partial", "reconstructed", "removedAccounts", "removedValue", "source", "sourceSyncedAt", "totalValue"]
 
     @field_validator('source')
     def source_validate_enum(cls, value):
@@ -155,6 +156,7 @@ class ValueHistoryPoint(BaseModel):
             "netExternalFlows": obj.get("netExternalFlows"),
             "observedTotalValue": obj.get("observedTotalValue"),
             "partial": obj.get("partial") if obj.get("partial") is not None else False,
+            "reconstructed": obj.get("reconstructed") if obj.get("reconstructed") is not None else False,
             "removedAccounts": obj.get("removedAccounts") if obj.get("removedAccounts") is not None else 0,
             "removedValue": obj.get("removedValue"),
             "source": obj.get("source"),
