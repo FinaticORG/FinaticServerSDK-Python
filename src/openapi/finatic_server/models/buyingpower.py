@@ -28,7 +28,7 @@ BUYINGPOWER_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Buyingpower(BaseModel):
     """
-    Buying power
+    Buyingpower
     """
 
     # data type: str

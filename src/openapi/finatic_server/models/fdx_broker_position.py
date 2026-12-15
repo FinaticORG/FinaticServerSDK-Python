@@ -49,6 +49,7 @@ class FDXBrokerPosition(BaseModel):
     asset_type: Assettype = Field(alias="assetType")
     average_buy_price: Optional[Averagebuyprice] = Field(default=None, alias="averageBuyPrice")
     average_sell_price: Optional[Averagesellprice] = Field(default=None, alias="averageSellPrice")
+    broker_position_id: Optional[StrictStr] = Field(default=None, alias="brokerPositionId")
     connection_id: StrictStr = Field(description="User-broker connection identifier", alias="connectionId")
     cost_basis: Optional[Costbasis] = Field(default=None, alias="costBasis")
     cost_basis_with_commission: Optional[Costbasiswithcommission] = Field(default=None, alias="costBasisWithCommission")
@@ -63,6 +64,7 @@ class FDXBrokerPosition(BaseModel):
     position_created_at: Optional[datetime] = Field(default=None, alias="positionCreatedAt")
     position_group_id: Optional[StrictStr] = Field(default=None, alias="positionGroupId")
     position_updated_at: Optional[datetime] = Field(default=None, alias="positionUpdatedAt")
+    price_source: Optional[StrictStr] = Field(default=None, alias="priceSource")
     quantity: Quantity1
     realized_profit_loss: Optional[Realizedprofitloss] = Field(default=None, alias="realizedProfitLoss")
     realized_profit_loss_percent: Optional[Realizedprofitlosspercent] = Field(default=None, alias="realizedProfitLossPercent")
@@ -75,7 +77,7 @@ class FDXBrokerPosition(BaseModel):
     units: Optional[Units] = None
     unrealized_profit_loss: Optional[Unrealizedprofitloss] = Field(default=None, alias="unrealizedProfitLoss")
     unrealized_profit_loss_percent: Optional[Unrealizedprofitlosspercent] = Field(default=None, alias="unrealizedProfitLossPercent")
-    __properties: ClassVar[List[str]] = ["accountId", "assetType", "averageBuyPrice", "averageSellPrice", "connectionId", "costBasis", "costBasisWithCommission", "currentPrice", "id", "instrument", "instrumentKey", "internalAccountId", "marketValue", "metadata", "positionClosedAt", "positionCreatedAt", "positionGroupId", "positionUpdatedAt", "quantity", "realizedProfitLoss", "realizedProfitLossPercent", "realizedProfitLossWithCommission", "securityId", "securityIdType", "side", "snapshotDate", "status", "units", "unrealizedProfitLoss", "unrealizedProfitLossPercent"]
+    __properties: ClassVar[List[str]] = ["accountId", "assetType", "averageBuyPrice", "averageSellPrice", "brokerPositionId", "connectionId", "costBasis", "costBasisWithCommission", "currentPrice", "id", "instrument", "instrumentKey", "internalAccountId", "marketValue", "metadata", "positionClosedAt", "positionCreatedAt", "positionGroupId", "positionUpdatedAt", "priceSource", "quantity", "realizedProfitLoss", "realizedProfitLossPercent", "realizedProfitLossWithCommission", "securityId", "securityIdType", "side", "snapshotDate", "status", "units", "unrealizedProfitLoss", "unrealizedProfitLossPercent"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -180,6 +182,11 @@ class FDXBrokerPosition(BaseModel):
         if self.average_sell_price is None and "average_sell_price" in self.model_fields_set:
             _dict['averageSellPrice'] = None
 
+        # set to None if broker_position_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.broker_position_id is None and "broker_position_id" in self.model_fields_set:
+            _dict['brokerPositionId'] = None
+
         # set to None if cost_basis (nullable) is None
         # and model_fields_set contains the field
         if self.cost_basis is None and "cost_basis" in self.model_fields_set:
@@ -239,6 +246,11 @@ class FDXBrokerPosition(BaseModel):
         # and model_fields_set contains the field
         if self.position_updated_at is None and "position_updated_at" in self.model_fields_set:
             _dict['positionUpdatedAt'] = None
+
+        # set to None if price_source (nullable) is None
+        # and model_fields_set contains the field
+        if self.price_source is None and "price_source" in self.model_fields_set:
+            _dict['priceSource'] = None
 
         # set to None if realized_profit_loss (nullable) is None
         # and model_fields_set contains the field
@@ -301,6 +313,7 @@ class FDXBrokerPosition(BaseModel):
             "assetType": Assettype.from_dict(obj["assetType"]) if obj.get("assetType") is not None else None,
             "averageBuyPrice": Averagebuyprice.from_dict(obj["averageBuyPrice"]) if obj.get("averageBuyPrice") is not None else None,
             "averageSellPrice": Averagesellprice.from_dict(obj["averageSellPrice"]) if obj.get("averageSellPrice") is not None else None,
+            "brokerPositionId": obj.get("brokerPositionId"),
             "connectionId": obj.get("connectionId"),
             "costBasis": Costbasis.from_dict(obj["costBasis"]) if obj.get("costBasis") is not None else None,
             "costBasisWithCommission": Costbasiswithcommission.from_dict(obj["costBasisWithCommission"]) if obj.get("costBasisWithCommission") is not None else None,
@@ -315,6 +328,7 @@ class FDXBrokerPosition(BaseModel):
             "positionCreatedAt": obj.get("positionCreatedAt"),
             "positionGroupId": obj.get("positionGroupId"),
             "positionUpdatedAt": obj.get("positionUpdatedAt"),
+            "priceSource": obj.get("priceSource"),
             "quantity": Quantity1.from_dict(obj["quantity"]) if obj.get("quantity") is not None else None,
             "realizedProfitLoss": Realizedprofitloss.from_dict(obj["realizedProfitLoss"]) if obj.get("realizedProfitLoss") is not None else None,
             "realizedProfitLossPercent": Realizedprofitlosspercent.from_dict(obj["realizedProfitLossPercent"]) if obj.get("realizedProfitLossPercent") is not None else None,

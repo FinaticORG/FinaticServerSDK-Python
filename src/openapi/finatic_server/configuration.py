@@ -115,6 +115,7 @@ AuthSettings = TypedDict(
         "FinaticCompanyApiKey": APIKeyAuthSetting,
         "FinaticOwnerJWT": BearerFormatAuthSetting,
         "FinaticSession": APIKeyAuthSetting,
+        "FinaticSessionBearer": BearerAuthSetting,
     },
     total=False,
 )
@@ -538,6 +539,13 @@ conf = finatic_server.Configuration(
                 'value': self.get_api_key_with_prefix(
                     'FinaticSession',
                 ),
+            }
+        if self.access_token is not None:
+            auth['FinaticSessionBearer'] = {
+                'type': 'bearer',
+                'in': 'header',
+                'key': 'Authorization',
+                'value': 'Bearer ' + self.access_token
             }
         return auth
 

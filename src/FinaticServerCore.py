@@ -7,7 +7,7 @@ from typing import Any
 from finatic_server.api_client import ApiClient
 from finatic_server.configuration import Configuration
 
-from .config import SdkConfig, get_config
+from .config import SdkConfig, get_config, resolve_environment
 from .utils.logger import get_logger
 from .v1 import V1Client
 
@@ -36,6 +36,9 @@ class FinaticServer:
     ) -> None:
         self.api_key = api_key
         self.sdk_config = _merge_sdk_config(sdk_config)
+        self.sdk_config.environment = resolve_environment(
+            api_key, self.sdk_config.environment
+        )
         self.logger = get_logger(self.sdk_config)
 
         configuration = Configuration(
@@ -48,6 +51,7 @@ class FinaticServer:
             config=configuration,
             api_key=api_key,
             environment=self.sdk_config.environment,
+            max_retries=self.sdk_config.max_retries,
         )
 
     @property

@@ -117,6 +117,7 @@ class SessionApiClient(FakeApiClient):
 
 V1_DATA_OPERATION_METHODS = {
     ("GET", "/api/v1/account-grants"): "list_account_grants",
+    ("GET", "/api/v1/accounts/{accountId}/risk-status"): "get_account_risk_status",
     ("GET", "/api/v1/account-grants/{grantId}"): "get_account_grant",
     ("PATCH", "/api/v1/account-grants/{grantId}"): "update_account_grant",
     ("POST", "/api/v1/account-grants/{grantId}/revoke"): "revoke_account_grant",
@@ -155,6 +156,13 @@ V1_DATA_OPERATION_METHODS = {
         "GET",
         "/api/v1/accounts/{accountId}/transactions",
     ): "list_transactions",
+    ("GET", "/api/v1/accounts/allocation"): "get_accounts_allocation",
+    ("GET", "/api/v1/accounts/history"): "get_accounts_value_history",
+    ("GET", "/api/v1/accounts/realized-pnl"): "get_accounts_realized_pnl",
+    ("GET", "/api/v1/accounts/{accountId}/allocation"): "get_account_allocation",
+    ("GET", "/api/v1/accounts/{accountId}/fills"): "list_account_fills",
+    ("GET", "/api/v1/accounts/{accountId}/history"): "get_account_value_history",
+    ("GET", "/api/v1/accounts/{accountId}/realized-pnl"): "get_account_realized_pnl",
     ("GET", "/api/v1/accounts/{accountId}/{resource}"): "list_account_resource",
     ("GET", "/api/v1/webhooks/catalog"): "get_webhook_catalog",
     ("GET", "/api/v1/webhooks/payload-schema"): "get_webhook_payload_schema",
@@ -1193,3 +1201,35 @@ async def test_v1_order_asset_type_normalization_keeps_caller_input_and_unknown(
     assert order["assetType"] == "OPTION"
     assert fake_api_client.calls[0]["body"]["order"]["assetType"] == "equity_option"
     assert fake_api_client.calls[1]["body"]["order"]["assetType"] == "MYSTERY"
+
+
+@pytest.mark.asyncio
+async def test_value_history_and_fills_build_expected_requests() -> None:
+    from datetime import date
+
+    sdk = FinaticServer(
+        api_key="fntc_live_key", sdk_config={"base_url": "https://api.test"}
+    )
+    calls: list[tuple[str, str, dict[str, Any] | None]] = []
+
+    async def fake_request(
+        method: str, path: str, query: dict[str, Any] | None = None, **_: Any
+    ) -> dict[str, Any]:
+        calls.append((method, path, query))
+        return {"data": None, "errors": []}
+
+    sdk.v1._request = fake_request  # type: ignore[method-assign]
+    await sdk.v1.get_account_value_history(
+        "acct/1", start_date=date(2026, 1, 2), end_date="2026-02-03"
+    )
+    await sdk.v1.list_account_fills("acct_1", limit=5, page_token="tok")
+    await sdk.v1.get_accounts_allocation()
+    assert calls == [
+        (
+            "GET",
+            "/api/v1/accounts/acct%2F1/history",
+            {"startDate": "2026-01-02", "endDate": "2026-02-03"},
+        ),
+        ("GET", "/api/v1/accounts/acct_1/fills", {"limit": 5, "pageToken": "tok"}),
+        ("GET", "/api/v1/accounts/allocation", {}),
+    ]

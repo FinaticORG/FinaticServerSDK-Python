@@ -28,7 +28,7 @@ CASHBALANCE_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Cashbalance(BaseModel):
     """
-    Cash balance
+    Cashbalance
     """
 
     # data type: str

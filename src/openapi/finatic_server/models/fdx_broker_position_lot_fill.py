@@ -31,7 +31,6 @@ class FDXBrokerPositionLotFill(BaseModel):
     """
     FDX-style position lot fill schema.  Represents individual fills associated with position lots for tax lot tracking.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     commission_share: Optional[Commissionshare] = Field(default=None, alias="commissionShare")
     executed_at: datetime = Field(description="Execution timestamp", alias="executedAt")
     fill_price: Fillprice = Field(alias="fillPrice")
@@ -41,7 +40,7 @@ class FDXBrokerPositionLotFill(BaseModel):
     lot_id: StrictStr = Field(description="Associated position lot identifier", alias="lotId")
     metadata: Optional[Dict[str, Any]] = None
     order_fill_id: StrictStr = Field(description="Associated order fill identifier", alias="orderFillId")
-    __properties: ClassVar[List[str]] = ["_id", "commissionShare", "executedAt", "fillPrice", "fillQuantity", "instrument", "lotFillId", "lotId", "metadata", "orderFillId"]
+    __properties: ClassVar[List[str]] = ["commissionShare", "executedAt", "fillPrice", "fillQuantity", "instrument", "lotFillId", "lotId", "metadata", "orderFillId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -121,7 +120,6 @@ class FDXBrokerPositionLotFill(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "commissionShare": Commissionshare.from_dict(obj["commissionShare"]) if obj.get("commissionShare") is not None else None,
             "executedAt": obj.get("executedAt"),
             "fillPrice": Fillprice.from_dict(obj["fillPrice"]) if obj.get("fillPrice") is not None else None,

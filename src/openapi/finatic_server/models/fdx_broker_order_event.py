@@ -32,7 +32,6 @@ class FDXBrokerOrderEvent(BaseModel):
     """
     FDX-style order event schema for lifecycle tracking.  Represents order lifecycle events and state changes.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     affected_instruments: Optional[List[FDXInstrumentDescriptor]] = Field(default=None, alias="affectedInstruments")
     affected_legs: Optional[List[StrictInt]] = Field(default=None, alias="affectedLegs")
     confidence: Optional[Union[Annotated[float, Field(le=1.0, strict=True, ge=0.0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = None
@@ -50,7 +49,7 @@ class FDXBrokerOrderEvent(BaseModel):
     recorded_at: Optional[datetime] = Field(default=None, alias="recordedAt")
     related_event_id: Optional[StrictStr] = Field(default=None, alias="relatedEventId")
     related_order_id: Optional[StrictStr] = Field(default=None, alias="relatedOrderId")
-    __properties: ClassVar[List[str]] = ["_id", "affectedInstruments", "affectedLegs", "confidence", "eventCategory", "eventId", "eventTime", "eventType", "inferred", "metadata", "orderGroupId", "orderId", "orderStatus", "previousStatus", "reasonCode", "recordedAt", "relatedEventId", "relatedOrderId"]
+    __properties: ClassVar[List[str]] = ["affectedInstruments", "affectedLegs", "confidence", "eventCategory", "eventId", "eventTime", "eventType", "inferred", "metadata", "orderGroupId", "orderId", "orderStatus", "previousStatus", "reasonCode", "recordedAt", "relatedEventId", "relatedOrderId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -184,7 +183,6 @@ class FDXBrokerOrderEvent(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "affectedInstruments": [FDXInstrumentDescriptor.from_dict(_item) for _item in obj["affectedInstruments"]] if obj.get("affectedInstruments") is not None else None,
             "affectedLegs": obj.get("affectedLegs"),
             "confidence": obj.get("confidence"),

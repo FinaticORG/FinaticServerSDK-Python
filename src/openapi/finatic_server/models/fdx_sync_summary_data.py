@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from finatic_server.models.changecounts import Changecounts
+from finatic_server.models.fdx_sync_completion_evidence import FDXSyncCompletionEvidence
 from finatic_server.models.fdx_sync_summary_result import FDXSyncSummaryResult
 from typing import Optional, Set
 from typing_extensions import Self
@@ -33,11 +34,12 @@ class FDXSyncSummaryData(BaseModel):
     batch_id: UUID = Field(alias="batchId")
     change_counts: Changecounts = Field(alias="changeCounts")
     completed_at: datetime = Field(alias="completedAt")
+    completion_evidence: Optional[FDXSyncCompletionEvidence] = Field(default=None, alias="completionEvidence")
     contract_version: Optional[StrictStr] = Field(default='account.resource.sync-summary.v1', alias="contractVersion")
     origin: StrictStr
     result: FDXSyncSummaryResult
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["batchId", "changeCounts", "completedAt", "contractVersion", "origin", "result"]
+    __properties: ClassVar[List[str]] = ["batchId", "changeCounts", "completedAt", "completionEvidence", "contractVersion", "origin", "result"]
 
     @field_validator('contract_version')
     def contract_version_validate_enum(cls, value):
@@ -100,6 +102,9 @@ class FDXSyncSummaryData(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of change_counts
         if self.change_counts:
             _dict['changeCounts'] = self.change_counts.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of completion_evidence
+        if self.completion_evidence:
+            _dict['completionEvidence'] = self.completion_evidence.to_dict()
         # override the default output from pydantic by calling `to_dict()` of result
         if self.result:
             _dict['result'] = self.result.to_dict()
@@ -107,6 +112,11 @@ class FDXSyncSummaryData(BaseModel):
         if self.additional_properties is not None:
             for _key, _value in self.additional_properties.items():
                 _dict[_key] = _value
+
+        # set to None if completion_evidence (nullable) is None
+        # and model_fields_set contains the field
+        if self.completion_evidence is None and "completion_evidence" in self.model_fields_set:
+            _dict['completionEvidence'] = None
 
         return _dict
 
@@ -123,6 +133,7 @@ class FDXSyncSummaryData(BaseModel):
             "batchId": obj.get("batchId"),
             "changeCounts": Changecounts.from_dict(obj["changeCounts"]) if obj.get("changeCounts") is not None else None,
             "completedAt": obj.get("completedAt"),
+            "completionEvidence": FDXSyncCompletionEvidence.from_dict(obj["completionEvidence"]) if obj.get("completionEvidence") is not None else None,
             "contractVersion": obj.get("contractVersion") if obj.get("contractVersion") is not None else 'account.resource.sync-summary.v1',
             "origin": obj.get("origin"),
             "result": FDXSyncSummaryResult.from_dict(obj["result"]) if obj.get("result") is not None else None
