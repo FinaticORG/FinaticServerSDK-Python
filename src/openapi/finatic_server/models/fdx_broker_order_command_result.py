@@ -27,7 +27,6 @@ class FDXBrokerOrderCommandResult(BaseModel):
     """
     Result of an account-scoped order command (place, modify, or cancel).  The ``order`` field uses the same FDX public shape as ``GET /accounts/{id}/orders``.  Notes ----- CamelCase fields that differ from the Python name must use ``alias=`` (not only ``serialization_alias``). Account-grant handlers often return a camelCase public dict that ``FinaticResponse[FDXBrokerOrderCommandResult]`` re-validates; serialization-only aliases are dropped on that pass.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     accepted: StrictBool = Field(description="Whether the broker accepted the command.")
     action: StrictStr = Field(description="Command that was executed.")
     client_order_id: Optional[StrictStr] = Field(default=None, alias="clientOrderId")
@@ -35,7 +34,7 @@ class FDXBrokerOrderCommandResult(BaseModel):
     message: Optional[StrictStr] = None
     order: FDXBrokerOrder = Field(description="Persisted order snapshot from integration.orders.")
     superseded_order_id: Optional[StrictStr] = Field(default=None, alias="supersededOrderId")
-    __properties: ClassVar[List[str]] = ["_id", "accepted", "action", "clientOrderId", "executionStrategy", "message", "order", "supersededOrderId"]
+    __properties: ClassVar[List[str]] = ["accepted", "action", "clientOrderId", "executionStrategy", "message", "order", "supersededOrderId"]
 
     @field_validator('action')
     def action_validate_enum(cls, value):
@@ -128,7 +127,6 @@ class FDXBrokerOrderCommandResult(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "accepted": obj.get("accepted"),
             "action": obj.get("action"),
             "clientOrderId": obj.get("clientOrderId"),

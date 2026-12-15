@@ -29,7 +29,6 @@ class FDXBrokerOrderGroup(BaseModel):
     """
     FDX-style order group schema for multi-order workflows.  Represents groups of related orders (OCO, OTO, Bracket, etc.).
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     completed_at: Optional[datetime] = Field(default=None, alias="completedAt")
     connection_id: StrictStr = Field(description="User-broker connection identifier", alias="connectionId")
     created_at: Optional[datetime] = Field(default=None, alias="createdAt")
@@ -39,7 +38,7 @@ class FDXBrokerOrderGroup(BaseModel):
     order_group_id: StrictStr = Field(description="Group identifier", alias="orderGroupId")
     orders: Optional[List[FDXOrderGroupOrder]] = Field(default=None, description="Orders in this group")
     updated_at: Optional[datetime] = Field(default=None, alias="updatedAt")
-    __properties: ClassVar[List[str]] = ["_id", "completedAt", "connectionId", "createdAt", "groupStatus", "groupType", "metadata", "orderGroupId", "orders", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["completedAt", "connectionId", "createdAt", "groupStatus", "groupType", "metadata", "orderGroupId", "orders", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -132,7 +131,6 @@ class FDXBrokerOrderGroup(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "completedAt": obj.get("completedAt"),
             "connectionId": obj.get("connectionId"),
             "createdAt": obj.get("createdAt"),

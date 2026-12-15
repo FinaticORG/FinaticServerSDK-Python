@@ -28,6 +28,7 @@ class BrokerDataOrderSideEnum(str, Enum):
     """
     BUY = 'buy'
     SELL = 'sell'
+    UNKNOWN = 'unknown'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

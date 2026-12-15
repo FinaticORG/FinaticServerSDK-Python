@@ -59,7 +59,7 @@ Use `sdk_config={"environment": "sandbox"}` for Finatic synthetic data (`fntc_sa
 
 ## Embed Connect
 
-Connect UI lives in **FinaticConnect**. This SDK does not open an iframe.
+Connect UI is the hosted flow at `finatic.dev/connect` (FinaticWeb). This SDK does not open an iframe.
 
 1. `v1.get_token()` → pass the token to `@finatic/client` `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
 2. Or `v1.start_session()` then `v1.get_portal_url(...)` → redirect. Treat the full URL as secret.
@@ -132,11 +132,7 @@ Subscribe to `account.orders.updated` and `account.transactions.updated` for
 one summary per completed resource sync batch (including fills in order counts):
 
 ```python
-from finatic_server_python import (
-    FDXSyncSummaryData,
-    FDXWebhookPayload,
-    FDXWebhookSubscriptionCreateDict,
-)
+from finatic_server_python import FDXWebhookSubscriptionCreateDict, verify_webhook
 
 subscription: FDXWebhookSubscriptionCreateDict = {
     "url": "https://partner.example/webhooks",
@@ -147,19 +143,21 @@ result = await finatic.v1.create_webhook_subscription(subscription)
 if result.get("errors"):
     raise RuntimeError(result["errors"])
 
-# In your webhook handler, after verifying the delivery's authenticity:
-event = FDXWebhookPayload.from_json(request_body)
+# In your webhook handler (see "Verify webhook deliveries" below):
+event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
 if event.event_type in {"account.orders.updated", "account.transactions.updated"}:
-    summary = FDXSyncSummaryData.from_dict(event.data.to_dict())
+    summary = event.data.actual_instance  # FDXSyncSummaryData, already validated
     batch_id = summary.batch_id
     counts = summary.change_counts.actual_instance
     resource_url = summary.result.resource_url
     cursor = summary.result.cursor
+    evidence = summary.completion_evidence  # None or FDXSyncCompletionEvidence
 ```
 
 The summary contract is `account.resource.sync-summary.v1`: `batchId`,
 `origin` (`initialSync` or `poll`), `completedAt`, `changeCounts`, and
-`result` (`resourceUrl`, opaque `cursor`). Both count types expose `created`,
+`result` (`resourceUrl`, opaque `cursor`), plus `completionEvidence` (`null` or
+`historyCoverage` + `persistenceAudit` receipts). Both count types expose `created`,
 `updated`, `deleted`, and `unchanged`; order counts also expose `fillsCreated`.
 Use the result locator to retrieve the batch result; summaries are not row data.
 
@@ -167,10 +165,75 @@ Use the result locator to retrieve the batch result; summaries are not row data.
 `FDXSyncSummaryResultDict`, `FDXSyncSummaryChangeCountsDict`,
 `FDXOrdersSyncSummaryChangeCountsDict`, and subscription create/update
 models and TypedDicts are available from `finatic_server_python`.
-TypedDicts describe raw mappings without runtime validation. The generated
-webhook envelope retains generic data for legacy events; explicitly decode
-`FDXSyncSummaryData` as above to validate grouped summary fields. Decoding
-models does not authenticate deliveries or enforce event-specific count variants.
+TypedDicts describe raw mappings without runtime validation.
+`verify_webhook` decodes grouped summaries for you; for an already-parsed event,
+`decode_grouped_sync_webhook(event)` returns the `FDXSyncSummaryData` (it checks
+the event type, resource scope and count variant but does not authenticate the
+delivery). Fields added to the contract after this SDK was generated are kept
+in `additional_properties` rather than rejected.
+
+## Verify webhook deliveries
+
+Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
+`X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
+your endpoint's signing secret as given (do not hex-decode it).
+`verify_webhook` checks it in constant time, checks the signed `createdAt`
+against a replay window (default 300 seconds), and returns a validated
+`WebhookEvent` (an `FDXWebhookPayload`):
+
+```python
+from finatic_server_python import WebhookVerificationError, verify_webhook
+
+try:
+    event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
+except WebhookVerificationError as error:
+    return 400, error.reason  # e.g. signature_mismatch, timestamp_outside_tolerance
+if already_processed(event.event_id):
+    return 200, "duplicate"
+print(event.event_type, event.event_id)
+```
+
+- Pass the raw body (`bytes` or `str`), never a parsed dict: re-serializing
+  cannot reproduce the signed bytes.
+- **Deduplicate on `eventId`.** Delivery is at-least-once: retries and
+  redeliveries send the same `eventId` and the same `createdAt`.
+- **Replay window.** The `Finatic-Timestamp` header is not signed, so the
+  window is measured from the signed body's `createdAt`, which is when the
+  event was created, not when it was sent. A delivery delayed past the window
+  is rejected with `timestamp_outside_tolerance`. Pass
+  `tolerance_seconds=None` (or `0`) when processing a manual redelivery or an
+  old event, and rely on `eventId` deduplication instead.
+- An `eventType` newer than this SDK is accepted: `event.is_known_event_type`
+  is then `False` and the other fields are still validated. A signed body that
+  does not match the model fails with `invalid_payload`.
+- A v2 signing scheme that also signs the delivery timestamp is a planned
+  follow-up; this SDK verifies the current scheme.
+
+## Retries and pagination
+
+Idempotent requests are retried on 429/502/503/504 and connection errors:
+GETs always, writes only when they carry an `Idempotency-Key` (order commands
+require one). Backoff is exponential with full jitter (0.5 s base, 8 s cap),
+and `Retry-After` is honored up to 60 seconds. Set `max_retries` in
+`sdk_config` or `FINATIC_MAX_RETRIES` (default 3; `0` disables).
+
+List helpers page for you:
+
+```python
+async for order in finatic.v1.iterate_orders("acct_123"):
+    ...
+async for fill in finatic.v1.iterate_order_fills("acct_123", "ord_456"):
+    ...
+```
+
+`iterate_positions`, `iterate_balances`, `iterate_transactions`, and
+`iterate_account_resource` follow `meta.next_page_token`; `iterate_order_fills`
+follows `meta.next_offset`.
+
+## SDK identification
+
+Each request sends `X-Finatic-SDK: finatic-server-python/<version>` so Finatic
+can tell which SDK versions are in use. It carries no user data.
 
 ## Package layout
 
@@ -187,6 +250,132 @@ models does not authenticate deliveries or enforce event-specific count variants
 |------|---------|
 | Test | `pytest` |
 | Type check | `mypy` |
+
+## Supported brokers
+
+Which integrations can read data, place orders, and for which asset classes. Generated from the live Finatic catalog
+by [`broker_matrix.py`](https://github.com/FinaticORG/finatic-skills/blob/main/scripts/broker_matrix.py); a scheduled
+workflow opens a pull request when it changes.
+
+<!-- broker-matrix:start -->
+<!-- Generated by scripts/broker_matrix.py from the live Finatic catalog. Do not edit by hand. -->
+
+107 integrations, generated from the public catalog at [`https://api.finatic.dev/api/v1/integrations`](https://api.finatic.dev/api/v1/integrations). Each name links to its page on [finatic.dev/integrations](https://finatic.dev/integrations).
+
+**Read**: account data (accounts, balances, positions, orders, transactions; exact resources vary by integration). **Trade**: placing orders through Finatic. In the asset columns, *Trade* means orders can be placed for that asset class and *Read* means holdings and orders sync but cannot be placed through Finatic. **Status**: Stable, Beta, or Alpha release stage.
+
+| Broker | Type | Read | Trade | Stocks | Options | Futures | Forex/CFD | Crypto | Auth | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [Alpaca](https://finatic.dev/integrations/alpaca) | Broker | Yes | Yes | Trade | Trade | — | — | Trade | OAuth | Stable |
+| [eToro](https://finatic.dev/integrations/etoro) | Broker | Yes | Yes | Trade | — | — | Trade | Trade | OAuth | Stable |
+| [Interactive Brokers](https://finatic.dev/integrations/interactive_brokers) | Broker | Yes | — | Read | Read | — | Read | — | API key | Stable |
+| [MetaTrader 4](https://finatic.dev/integrations/mt4) | Broker | Yes | Yes | — | — | — | Trade | — | Terminal EA | Stable |
+| [MetaTrader 5](https://finatic.dev/integrations/mt5) | Broker | Yes | Yes | Trade | — | Trade | Trade | Trade | Terminal EA | Stable |
+| [NinjaTrader](https://finatic.dev/integrations/ninja_trader) | Broker | Yes | Yes | — | Read | Trade | Trade | — | OAuth | Stable |
+| [Public](https://finatic.dev/integrations/public) | Broker | Yes | Yes | Trade | Trade | — | — | Trade | OAuth | Stable |
+| [Rithmic](https://finatic.dev/integrations/rithmic) | Broker | Yes | Yes | — | — | Trade | — | — | Login | Stable |
+| [Robinhood](https://finatic.dev/integrations/robinhood) | Broker | Yes | Yes | Trade | Trade | — | — | Trade | Login | Stable |
+| [tastytrade](https://finatic.dev/integrations/tasty_trade) | Broker | Yes | Yes | Trade | Trade | Trade | — | Read | OAuth | Stable |
+| [TradeLocker](https://finatic.dev/integrations/tradelocker) | Broker | Yes | Yes | — | — | — | Trade | — | Login | Stable |
+| [TradeStation](https://finatic.dev/integrations/tradestation) | Broker | Yes | Yes | Trade | Trade | Trade | — | — | OAuth | Stable |
+| [Webull](https://finatic.dev/integrations/webull) | Broker | Yes | Yes | Trade | Trade | — | — | — | OAuth | Stable |
+| [Aark Digital](https://finatic.dev/integrations/aark_digital) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [Aries](https://finatic.dev/integrations/aries) | Broker | Yes | Yes | Trade | Trade | — | — | — | OAuth | Beta |
+| [Capital.com](https://finatic.dev/integrations/capital_com) | Broker | Yes | Yes | — | — | — | Trade | — | API key | Beta |
+| [cTrader](https://finatic.dev/integrations/ctrader) | Broker | Yes | Partial | — | — | — | Trade | — | OAuth | Beta |
+| [Gains Network gTrade](https://finatic.dev/integrations/gains_network_gtrade) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [GMX](https://finatic.dev/integrations/gmx_synthetics) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [Hyperliquid](https://finatic.dev/integrations/hyperliquid) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [OANDA](https://finatic.dev/integrations/oanda) | Broker | Yes | Yes | — | — | — | Trade | — | API key | Beta |
+| [Storm Trade](https://finatic.dev/integrations/storm_trade) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [Trading 212](https://finatic.dev/integrations/trading212) | Broker | Yes | Yes | Trade | — | — | — | — | API key | Beta |
+| [Veranta (formerly Avantis)](https://finatic.dev/integrations/avantis) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Beta |
+| [Alp](https://finatic.dev/integrations/alp) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [ApeX Omni](https://finatic.dev/integrations/apex_omni) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Arkham](https://finatic.dev/integrations/arkham) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Ascendex](https://finatic.dev/integrations/ascendex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Aster (Perpetuals DEX)](https://finatic.dev/integrations/aster) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Backpack](https://finatic.dev/integrations/backpack) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bequant](https://finatic.dev/integrations/bequant) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bigone](https://finatic.dev/integrations/bigone) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Binance COIN-M Futures](https://finatic.dev/integrations/binancecoinm) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Binance Spot](https://finatic.dev/integrations/binance) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Binance USD-M Futures](https://finatic.dev/integrations/binanceusdm) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Binance.US](https://finatic.dev/integrations/binanceus) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Bingx](https://finatic.dev/integrations/bingx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitbns](https://finatic.dev/integrations/bitbns) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitfinex](https://finatic.dev/integrations/bitfinex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitflyer](https://finatic.dev/integrations/bitflyer) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitget](https://finatic.dev/integrations/bitget) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [BitMEX](https://finatic.dev/integrations/bitmex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitopro](https://finatic.dev/integrations/bitopro) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitrue](https://finatic.dev/integrations/bitrue) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitso](https://finatic.dev/integrations/bitso) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitstamp](https://finatic.dev/integrations/bitstamp) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitteam](https://finatic.dev/integrations/bitteam) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bittrade](https://finatic.dev/integrations/bittrade) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Bitvavo](https://finatic.dev/integrations/bitvavo) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Blockchaincom](https://finatic.dev/integrations/blockchaincom) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Blofin](https://finatic.dev/integrations/blofin) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Brex](https://finatic.dev/integrations/brex) | Bank | Yes | — | — | — | — | — | — | API key | Alpha |
+| [BTC Markets](https://finatic.dev/integrations/btcmarkets) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Bydfi](https://finatic.dev/integrations/bydfi) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [CEX.IO](https://finatic.dev/integrations/cex) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Coinbase Exchange (Pro API)](https://finatic.dev/integrations/coinbaseexchange) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Coinbase International](https://finatic.dev/integrations/coinbaseinternational) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Coincatch](https://finatic.dev/integrations/coincatch) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Coincheck](https://finatic.dev/integrations/coincheck) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Coinmate](https://finatic.dev/integrations/coinmate) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Coinsph](https://finatic.dev/integrations/coinsph) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Crypto.com Exchange](https://finatic.dev/integrations/cryptocom) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Currencycloud](https://finatic.dev/integrations/currencycloud) | Bank | Yes | — | — | — | — | — | — | API key | Alpha |
+| [Deepcoin](https://finatic.dev/integrations/deepcoin) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Defx (Perps DEX)](https://finatic.dev/integrations/defx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Delta Exchange](https://finatic.dev/integrations/delta) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Deribit](https://finatic.dev/integrations/deribit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Derive (Options & Perps)](https://finatic.dev/integrations/derive) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [DigiFinex](https://finatic.dev/integrations/digifinex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [dYdX](https://finatic.dev/integrations/dydx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Exmo](https://finatic.dev/integrations/exmo) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Fmfwio](https://finatic.dev/integrations/fmfwio) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Foxbit](https://finatic.dev/integrations/foxbit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Gate](https://finatic.dev/integrations/gate) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [HashKey Global](https://finatic.dev/integrations/hashkey) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Hibachi](https://finatic.dev/integrations/hibachi) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Hitbtc](https://finatic.dev/integrations/hitbtc) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Hollaex](https://finatic.dev/integrations/hollaex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [HTX (Huobi)](https://finatic.dev/integrations/htx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Increase](https://finatic.dev/integrations/increase_api) | Bank | Yes | — | — | — | — | — | — | API key | Alpha |
+| [INDODAX](https://finatic.dev/integrations/indodax) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Korbit](https://finatic.dev/integrations/korbit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Kucoin](https://finatic.dev/integrations/kucoin) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Kucoinfutures](https://finatic.dev/integrations/kucoinfutures) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Latoken](https://finatic.dev/integrations/latoken) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Luno](https://finatic.dev/integrations/luno) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Mexc](https://finatic.dev/integrations/mexc) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Mode Trade (L2 Perps)](https://finatic.dev/integrations/modetrade) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Myokx](https://finatic.dev/integrations/myokx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [NDAX](https://finatic.dev/integrations/ndax) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [Novadax](https://finatic.dev/integrations/novadax) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Okx](https://finatic.dev/integrations/okx) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Okxus](https://finatic.dev/integrations/okxus) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Oxfun](https://finatic.dev/integrations/oxfun) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Paradex](https://finatic.dev/integrations/paradex) | Crypto exchange | Yes | Yes | — | — | — | — | Trade | API key | Alpha |
+| [PayPal](https://finatic.dev/integrations/paypal_rest_api) | Bank | Yes | — | — | — | — | — | — | API key | Alpha |
+| [Phemex](https://finatic.dev/integrations/phemex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Poloniex](https://finatic.dev/integrations/poloniex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Timex](https://finatic.dev/integrations/timex) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Tokocrypto](https://finatic.dev/integrations/tokocrypto) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Toobit](https://finatic.dev/integrations/toobit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Upbit](https://finatic.dev/integrations/upbit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Whitebit](https://finatic.dev/integrations/whitebit) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [WOO X](https://finatic.dev/integrations/woo) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [WOO X Pro](https://finatic.dev/integrations/woofipro) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [XT.com](https://finatic.dev/integrations/xt) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+| [Zonda](https://finatic.dev/integrations/zonda) | Crypto exchange | Yes | — | — | — | — | — | Read | API key | Alpha |
+
+Plus 434 broker-branded entries that reuse a connector listed above, such as MetaTrader brokers. They are listed on [finatic.dev/integrations](https://finatic.dev/integrations).
+<!-- broker-matrix:end -->
 
 ## Documentation
 

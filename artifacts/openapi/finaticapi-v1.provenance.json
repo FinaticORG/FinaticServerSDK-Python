@@ -1,10 +1,10 @@
 {
   "source_repo": "FinaticORG/FinaticAPI",
-  "source_pr": 972,
-  "source_branch": "feat/971-grouped-sync-api-contract",
-  "source_sha": "5798dc3b3891001946de553c59521b882958e3ea",
+  "source_pr": 2117,
+  "source_branch": "main",
+  "source_sha": "6e52f6044d794d360d8738dfd66026676cb401e5",
   "artifact_path": "artifacts/openapi/finaticapi-v1.json",
-  "sha256": "3e214865c34bfdf7735561fe8a4d0989feeba664901f59b7525614e601d11470",
+  "sha256": "954d54485f449b349792954b1a95f014dea377b02bf8e431f3f94019cf202be2",
   "generator": "@openapitools/openapi-generator-cli",
   "generator_version": "7.18.0",
   "generator_library": "asyncio"

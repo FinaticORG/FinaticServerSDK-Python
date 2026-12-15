@@ -102,18 +102,25 @@ jobs:
               pyproject.write_text(
                   text[: match.start(1)] + next_version + text[match.end(1) :]
               )
-              changelog = Path("CHANGELOG.md")
-              existing = changelog.read_text() if changelog.exists() else "# Changelog\n\n"
-              entry = (
-                  f"## {next_version}\n\n"
-                  f"- Release from {os.environ.get('GITHUB_SHA', 'unknown commit')}.\n\n"
+              lock = Path("uv.lock")
+              if lock.exists():
+                  lock.write_text(
+                      re.sub(
+                          r'(name = "finatic-server-python"\nversion = )"[^"]+"',
+                          rf'\1"{next_version}"',
+                          lock.read_text(),
+                          count=1,
+                      )
+                  )
+              # Conventional-commit sections since the previous vX.Y.Z tag;
+              # folds a leading "## Unreleased" section into the entry.
+              import subprocess
+              import sys
+
+              subprocess.run(
+                  [sys.executable, "scripts/release_changelog.py", "--version", next_version],
+                  check=True,
               )
-              if f"## {next_version}" not in existing:
-                  if existing.startswith("# Changelog\n\n"):
-                      existing = "# Changelog\n\n" + entry + existing[len("# Changelog\n\n") :]
-                  else:
-                      existing = "# Changelog\n\n" + entry + existing
-                  changelog.write_text(existing)
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"version={next_version}\n")
@@ -156,7 +163,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add pyproject.toml CHANGELOG.md
+          git add pyproject.toml CHANGELOG.md uv.lock
           if git diff --cached --quiet; then
             echo "No version/changelog changes to commit (already at release version)."
             exit 0
@@ -188,4 +195,78 @@ jobs:
             echo "Opened version bump PR for v${VERSION}."
           else
             echo "::warning::PyPI publish of v${VERSION} succeeded, but could not open the version bump PR (org may block Actions from creating PRs)."
+          fi
+
+      - name: Open develop version sync pull request
+        # The bump above targets main. Without the same bump on develop the
+        # next release (and the X-Finatic-SDK header) starts from a stale
+        # version, so carry the version and the released changelog entry to
+        # develop too. Both branches then hold the same version line and entry,
+        # so the next develop -> staging -> main promotion merges cleanly.
+        if: steps.mode.outputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="chore/release-v${VERSION}-develop"
+          cp CHANGELOG.md "${RUNNER_TEMP}/released-CHANGELOG.md"
+          cp scripts/release_changelog.py "${RUNNER_TEMP}/release_changelog.py"
+          git fetch origin develop
+          git checkout -B "$BRANCH" origin/develop
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          pyproject = Path("pyproject.toml")
+          text = pyproject.read_text()
+          pyproject.write_text(
+              re.sub(
+                  r'^version = "[^"]+"$',
+                  f'version = "{os.environ["VERSION"]}"',
+                  text,
+                  count=1,
+                  flags=re.MULTILINE,
+              )
+          )
+          lock = Path("uv.lock")
+          if lock.exists():
+              lock.write_text(
+                  re.sub(
+                      r'(name = "finatic-server-python"\nversion = )"[^"]+"',
+                      rf'\1"{os.environ["VERSION"]}"',
+                      lock.read_text(),
+                      count=1,
+                  )
+              )
+          PY
+          python "${RUNNER_TEMP}/release_changelog.py" --version "$VERSION" \
+            --sync-from "${RUNNER_TEMP}/released-CHANGELOG.md"
+          git add pyproject.toml CHANGELOG.md uv.lock
+          if git diff --cached --quiet; then
+            echo "develop already carries v${VERSION}."
+            exit 0
+          fi
+          git commit -m "chore(release): sync v${VERSION} to develop"
+          if ! git push -u origin "HEAD:${BRANCH}"; then
+            echo "::warning::Could not push the develop version sync branch for v${VERSION}."
+            exit 0
+          fi
+          if gh pr create \
+            --base develop \
+            --head "$BRANCH" \
+            --title "chore(release): sync v${VERSION} to develop" \
+            --body "$(cat <<EOF
+          ## Summary
+          - \`finatic-server-python==${VERSION}\` was published from main; this sets develop's \`pyproject.toml\` to ${VERSION} and copies the released changelog entry, dropping Unreleased bullets the entry already lists.
+
+          ## Test plan
+          - [ ] CI green
+          EOF
+          )"; then
+            echo "Opened develop version sync PR for v${VERSION}."
+          else
+            echo "::warning::Could not open the develop version sync PR for v${VERSION}."
           fi
