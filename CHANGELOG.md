@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+### Features
+
+- **sdk:** helper-layer parity (realtime, typed errors, generic paginate)
+
 ## 1.3.0
 
 ### Features
