@@ -28,7 +28,7 @@ TOTALREALIZEDPNL_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Totalrealizedpnl(BaseModel):
     """
-    Total realized PnL
+    Totalrealizedpnl
     """
 
     # data type: str

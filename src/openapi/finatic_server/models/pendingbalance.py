@@ -28,7 +28,7 @@ PENDINGBALANCE_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Pendingbalance(BaseModel):
     """
-    Pending balance
+    Pendingbalance
     """
 
     # data type: str

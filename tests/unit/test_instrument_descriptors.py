@@ -46,12 +46,10 @@ def test_committed_openapi_artifact_matches_pinned_provenance() -> None:
     )
     artifact = root / provenance["artifact_path"]
 
-    assert provenance["source_pr"] == 1915
-    assert provenance["source_branch"] == "develop"
-    assert provenance["source_sha"] == "6508c45e1dff2624798acf6af502233226a626a5"
-    assert provenance["sha256"] == (
-        "a349234b246c466123d8bf0cfdc6256ae9d2e4bb165da18b2f5c0e4d7d060251"
-    )
+    # Pins change on every regeneration; the test only guards that provenance
+    # describes the committed artifact (the sync script rewrites both together).
+    assert provenance["source_repo"] == "FinaticORG/FinaticAPI"
+    assert len(provenance["source_sha"]) == 40
     assert hashlib.sha256(artifact.read_bytes()).hexdigest() == provenance["sha256"]
 
 

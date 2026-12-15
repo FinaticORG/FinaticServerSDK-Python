@@ -10,6 +10,7 @@ import inspect
 import json
 from collections.abc import AsyncIterator, Mapping
 from dataclasses import dataclass
+from datetime import date
 from typing import Any, Literal, TypedDict, cast
 from urllib.parse import parse_qs, quote, urlencode, urlparse, urlunparse
 
@@ -577,6 +578,125 @@ class V1Client:
 
     async def get_account(self, account_id: str) -> FinaticResponse:
         return await self._request("GET", f"/api/v1/accounts/{account_id}")
+
+    async def get_accounts_allocation(
+        self, *, as_of: str | date | None = None
+    ) -> FinaticResponse:
+        """Allocation across every granted account (optionally as of a date)."""
+        return await self._request(
+            "GET",
+            "/api/v1/accounts/allocation",
+            query=self._compact_query({"asOf": self._date_param(as_of)}),
+        )
+
+    async def get_account_allocation(
+        self, account_id: str, *, as_of: str | date | None = None
+    ) -> FinaticResponse:
+        """Allocation for one account (optionally as of a date)."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/allocation",
+            query=self._compact_query({"asOf": self._date_param(as_of)}),
+        )
+
+    async def get_accounts_value_history(
+        self,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+        group_by: str | None = None,
+    ) -> FinaticResponse:
+        """Value history across every granted account."""
+        return await self._request(
+            "GET",
+            "/api/v1/accounts/history",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                    "groupBy": group_by,
+                }
+            ),
+        )
+
+    async def get_account_value_history(
+        self,
+        account_id: str,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+    ) -> FinaticResponse:
+        """Value history for one account."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/history",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                }
+            ),
+        )
+
+    async def get_accounts_realized_pnl(
+        self,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+    ) -> FinaticResponse:
+        """Realized P&L across every granted account."""
+        return await self._request(
+            "GET",
+            "/api/v1/accounts/realized-pnl",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                }
+            ),
+        )
+
+    async def get_account_realized_pnl(
+        self,
+        account_id: str,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+    ) -> FinaticResponse:
+        """Realized P&L for one account."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/realized-pnl",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                }
+            ),
+        )
+
+    async def list_account_fills(
+        self,
+        account_id: str,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+        limit: int | None = None,
+        page_token: str | None = None,
+    ) -> FinaticResponse:
+        """Fills for one account, newest page first; follow ``page_token``."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/fills",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                    "limit": limit,
+                    "pageToken": page_token,
+                }
+            ),
+        )
 
     async def get_account_risk_status(
         self, account_id: str
@@ -1266,6 +1386,10 @@ class V1Client:
         if not idempotency_key:
             raise ValueError("idempotency_key is required")
         return idempotency_key
+
+    @staticmethod
+    def _date_param(value: str | date | None) -> str | None:
+        return value.isoformat() if isinstance(value, date) else value
 
     def _compact_query(self, query: dict[str, Any]) -> dict[str, Any]:
         return {key: value for key, value in query.items() if value is not None}

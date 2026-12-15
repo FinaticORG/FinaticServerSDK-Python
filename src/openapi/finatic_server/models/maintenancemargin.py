@@ -28,7 +28,7 @@ MAINTENANCEMARGIN_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Maintenancemargin(BaseModel):
     """
-    Maintenance margin
+    Maintenancemargin
     """
 
     # data type: str
