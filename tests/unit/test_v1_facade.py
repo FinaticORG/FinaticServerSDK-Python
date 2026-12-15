@@ -164,6 +164,21 @@ V1_DATA_OPERATION_METHODS = {
     ("GET", "/api/v1/accounts/{accountId}/history"): "get_account_value_history",
     ("GET", "/api/v1/accounts/{accountId}/realized-pnl"): "get_account_realized_pnl",
     ("GET", "/api/v1/accounts/{accountId}/{resource}"): "list_account_resource",
+    (
+        "POST",
+        "/api/v1/account-grants/batch-revoke",
+    ): "batch_revoke_account_grants",
+    ("POST", "/api/v1/users/{userId}/offboarding"): "offboard_user",
+    ("GET", "/api/v1/integrations"): "list_integrations",
+    (
+        "GET",
+        "/api/v1/integrations/{broker}/order-schema",
+    ): "get_public_order_schema",
+    ("POST", "/api/v1/realtime/ticket"): "create_realtime_ticket",
+    ("PUT", "/api/v1/company/mt-ingest-host"): "set_mt_ingest_host",
+    ("DELETE", "/api/v1/company/mt-ingest-host"): "remove_mt_ingest_host",
+    ("GET", "/api/v1/company/mt-ingest-host/status"): "get_mt_ingest_host_status",
+    ("POST", "/api/v1/company/mt-ingest-host/verify"): "verify_mt_ingest_host",
     ("GET", "/api/v1/webhooks/catalog"): "get_webhook_catalog",
     ("GET", "/api/v1/webhooks/payload-schema"): "get_webhook_payload_schema",
     ("GET", "/api/v1/webhooks/subscriptions"): "list_webhook_subscriptions",
@@ -208,9 +223,16 @@ def _data_openapi_operations() -> set[tuple[str, str]]:
                     "/api/v1/account-grants",
                     "/api/v1/accounts",
                     "/api/v1/webhooks",
+                    "/api/v1/integrations",
+                    "/api/v1/company/mt-ingest-host",
                 )
             )
-            or operation[1] == "/api/v1/users/{userId}/broker-connections/offboarding"
+            or operation[1]
+            in {
+                "/api/v1/users/{userId}/broker-connections/offboarding",
+                "/api/v1/users/{userId}/offboarding",
+                "/api/v1/realtime/ticket",
+            }
         )
     }
 
@@ -218,14 +240,7 @@ def _data_openapi_operations() -> set[tuple[str, str]]:
 def test_v1_facade_covers_data_openapi_sdk_audience_operations() -> None:
     openapi_operations = _data_openapi_operations()
 
-    # The exact #972 artifact also includes a newer destructive batch-revoke
-    # endpoint. It is deliberately not added by the grouped-webhook SDK train.
-    # Keep this exception exact so any further uncovered operation still fails.
-    unsupported_operations = {("POST", "/api/v1/account-grants/batch-revoke")}
-    assert unsupported_operations <= openapi_operations
-    assert set(V1_DATA_OPERATION_METHODS) == (
-        openapi_operations - unsupported_operations
-    )
+    assert set(V1_DATA_OPERATION_METHODS) == openapi_operations
 
     for method_name in V1_DATA_OPERATION_METHODS.values():
         assert hasattr(V1Client, method_name)
@@ -1233,3 +1248,68 @@ async def test_value_history_and_fills_build_expected_requests() -> None:
         ("GET", "/api/v1/accounts/acct_1/fills", {"limit": 5, "pageToken": "tok"}),
         ("GET", "/api/v1/accounts/allocation", {}),
     ]
+
+
+@pytest.mark.asyncio
+async def test_batch_revoke_catalog_and_company_methods_send_the_documented_requests() -> (
+    None
+):
+    sdk = FinaticServer(
+        api_key="fntc_live_key", sdk_config={"base_url": "https://api.test"}
+    )
+    calls: list[dict[str, Any]] = []
+
+    async def fake_request(method: str, path: str, **kwargs: Any) -> dict[str, Any]:
+        calls.append({"method": method, "path": path, **kwargs})
+        return {"data": None, "errors": []}
+
+    sdk.v1._request = fake_request  # type: ignore[method-assign]
+    await sdk.v1.batch_revoke_account_grants(
+        ["g1"], declared_count=1, confirmation="REVOKE 1 GRANTS", idempotency_key="k1"
+    )
+    await sdk.v1.offboard_user("u/1", idempotency_key="k2")
+    await sdk.v1.list_integrations(environment="sandbox")
+    await sdk.v1.get_public_order_schema("alpaca", action="place", asset_type="equity")
+    await sdk.v1.create_realtime_ticket()
+    await sdk.v1.set_mt_ingest_host("mt.example.com")
+    await sdk.v1.get_mt_ingest_host_status()
+    await sdk.v1.verify_mt_ingest_host()
+    await sdk.v1.remove_mt_ingest_host()
+    assert calls == [
+        {
+            "method": "POST",
+            "path": "/api/v1/account-grants/batch-revoke",
+            "body": {
+                "grantIds": ["g1"],
+                "declaredCount": 1,
+                "confirmation": "REVOKE 1 GRANTS",
+            },
+            "headers": {"Idempotency-Key": "k1"},
+        },
+        {
+            "method": "POST",
+            "path": "/api/v1/users/u%2F1/offboarding",
+            "headers": {"Idempotency-Key": "k2"},
+        },
+        {
+            "method": "GET",
+            "path": "/api/v1/integrations",
+            "query": {"environment": "sandbox"},
+        },
+        {
+            "method": "GET",
+            "path": "/api/v1/integrations/alpaca/order-schema",
+            "query": {"action": "place", "assetType": "equity"},
+        },
+        {"method": "POST", "path": "/api/v1/realtime/ticket"},
+        {
+            "method": "PUT",
+            "path": "/api/v1/company/mt-ingest-host",
+            "body": {"hostname": "mt.example.com"},
+        },
+        {"method": "GET", "path": "/api/v1/company/mt-ingest-host/status"},
+        {"method": "POST", "path": "/api/v1/company/mt-ingest-host/verify"},
+        {"method": "DELETE", "path": "/api/v1/company/mt-ingest-host"},
+    ]
+    with pytest.raises(ValueError):
+        await sdk.v1.offboard_user("u1", idempotency_key="")

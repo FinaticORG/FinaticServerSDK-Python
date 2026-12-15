@@ -1052,6 +1052,82 @@ class V1Client:
             headers={"Idempotency-Key": self._require_idempotency_key(idempotency_key)},
         )
 
+    async def batch_revoke_account_grants(
+        self,
+        grant_ids: list[str],
+        *,
+        declared_count: int,
+        confirmation: str,
+        idempotency_key: str,
+    ) -> FinaticResponse:
+        """Revoke several grants at once; the API requires the declared count and confirmation text."""
+        return await self._request(
+            "POST",
+            "/api/v1/account-grants/batch-revoke",
+            body={
+                "grantIds": list(grant_ids),
+                "declaredCount": declared_count,
+                "confirmation": confirmation,
+            },
+            headers={"Idempotency-Key": self._require_idempotency_key(idempotency_key)},
+        )
+
+    async def offboard_user(
+        self, user_id: str, *, idempotency_key: str
+    ) -> FinaticResponse:
+        """Remove a user's data from the company (``POST /users/{userId}/offboarding``)."""
+        return await self._request(
+            "POST",
+            f"/api/v1/users/{quote(str(user_id), safe='')}/offboarding",
+            headers={"Idempotency-Key": self._require_idempotency_key(idempotency_key)},
+        )
+
+    async def list_integrations(
+        self, *, environment: Literal["live", "sandbox"] | None = None
+    ) -> FinaticResponse:
+        """Public integration catalog with capabilities and health (no session needed)."""
+        return await self._request(
+            "GET",
+            "/api/v1/integrations",
+            query=self._compact_query({"environment": environment}),
+        )
+
+    async def get_public_order_schema(
+        self,
+        broker: str,
+        *,
+        action: Literal["place", "modify", "cancel"] | None = None,
+        asset_type: str | None = None,
+    ) -> FinaticResponse:
+        """A broker's order schema from the public catalog (``GET /integrations/{broker}/order-schema``)."""
+        return await self._request(
+            "GET",
+            f"/api/v1/integrations/{quote(str(broker), safe='')}/order-schema",
+            query=self._compact_query({"action": action, "assetType": asset_type}),
+        )
+
+    async def create_realtime_ticket(self) -> FinaticResponse:
+        """One-time WebSocket ticket for the current session (valid 30 seconds)."""
+        return await self._request("POST", "/api/v1/realtime/ticket")
+
+    async def set_mt_ingest_host(self, hostname: str) -> FinaticResponse:
+        """Request a custom MetaTrader ingest hostname (enterprise; live company key)."""
+        return await self._request(
+            "PUT", "/api/v1/company/mt-ingest-host", body={"hostname": hostname}
+        )
+
+    async def remove_mt_ingest_host(self) -> FinaticResponse:
+        """Fall back to the shared ingress."""
+        return await self._request("DELETE", "/api/v1/company/mt-ingest-host")
+
+    async def get_mt_ingest_host_status(self) -> FinaticResponse:
+        """Lifecycle status and the exact DNS records to create."""
+        return await self._request("GET", "/api/v1/company/mt-ingest-host/status")
+
+    async def verify_mt_ingest_host(self) -> FinaticResponse:
+        """Schedule a DNS/TLS check now (throttled server-side)."""
+        return await self._request("POST", "/api/v1/company/mt-ingest-host/verify")
+
     async def get_webhook_catalog(self) -> FinaticResponse:
         return await self._request("GET", "/api/v1/webhooks/catalog")
 
