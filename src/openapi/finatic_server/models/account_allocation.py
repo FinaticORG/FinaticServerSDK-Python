@@ -18,9 +18,10 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.currency_allocation import CurrencyAllocation
+from finatic_server.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,7 +33,10 @@ class AccountAllocation(BaseModel):
     currencies: List[CurrencyAllocation]
     oldest_snapshot_date: Optional[date] = Field(alias="oldestSnapshotDate")
     scope: StrictStr
-    __properties: ClassVar[List[str]] = ["asOfDate", "currencies", "oldestSnapshotDate", "scope"]
+    total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
+    total_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="totalValue")
+    total_value_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.", alias="totalValueByCurrency")
+    __properties: ClassVar[List[str]] = ["asOfDate", "currencies", "oldestSnapshotDate", "scope", "totalCurrency", "totalValue", "totalValueByCurrency"]
 
     @field_validator('scope')
     def scope_validate_enum(cls, value):
@@ -87,10 +91,27 @@ class AccountAllocation(BaseModel):
                 if _item_currencies:
                     _items.append(_item_currencies.to_dict())
             _dict['currencies'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each value in total_value_by_currency (dict)
+        _field_dict = {}
+        if self.total_value_by_currency:
+            for _key_total_value_by_currency in self.total_value_by_currency:
+                if self.total_value_by_currency[_key_total_value_by_currency]:
+                    _field_dict[_key_total_value_by_currency] = self.total_value_by_currency[_key_total_value_by_currency].to_dict()
+            _dict['totalValueByCurrency'] = _field_dict
         # set to None if oldest_snapshot_date (nullable) is None
         # and model_fields_set contains the field
         if self.oldest_snapshot_date is None and "oldest_snapshot_date" in self.model_fields_set:
             _dict['oldestSnapshotDate'] = None
+
+        # set to None if total_currency (nullable) is None
+        # and model_fields_set contains the field
+        if self.total_currency is None and "total_currency" in self.model_fields_set:
+            _dict['totalCurrency'] = None
+
+        # set to None if total_value (nullable) is None
+        # and model_fields_set contains the field
+        if self.total_value is None and "total_value" in self.model_fields_set:
+            _dict['totalValue'] = None
 
         return _dict
 
@@ -107,6 +128,14 @@ class AccountAllocation(BaseModel):
             "asOfDate": obj.get("asOfDate"),
             "currencies": [CurrencyAllocation.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "oldestSnapshotDate": obj.get("oldestSnapshotDate"),
-            "scope": obj.get("scope")
+            "scope": obj.get("scope"),
+            "totalCurrency": obj.get("totalCurrency"),
+            "totalValue": obj.get("totalValue"),
+            "totalValueByCurrency": dict(
+                (_k, TotalvaluebycurrencyValue.from_dict(_v))
+                for _k, _v in obj["totalValueByCurrency"].items()
+            )
+            if obj.get("totalValueByCurrency") is not None
+            else None
         })
         return _obj

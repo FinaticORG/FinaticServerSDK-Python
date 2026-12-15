@@ -34,7 +34,7 @@ class CurrencyAllocation(BaseModel):
     by_broker: List[AllocationBucket] = Field(alias="byBroker")
     by_symbol: List[AllocationBucket] = Field(alias="bySymbol")
     by_user: Optional[List[AllocationBucket]] = Field(alias="byUser")
-    cash: Union[StrictFloat, StrictInt] = Field(description="Sum of cash.")
+    cash: Optional[Union[StrictFloat, StrictInt]]
     concentration: Concentration
     currency: Optional[StrictStr]
     missing_account_ids: Optional[List[StrictStr]] = Field(default=None, description="Ids of the missing accounts.", alias="missingAccountIds")
@@ -44,7 +44,7 @@ class CurrencyAllocation(BaseModel):
     partial: Optional[StrictBool] = Field(default=False, description="True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.")
     positions_value: Union[StrictFloat, StrictInt] = Field(description="Sum of valued positions.", alias="positionsValue")
     total_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="totalValue")
-    unattributed_value: Union[StrictFloat, StrictInt] = Field(description="totalValue - cash - positionsValue.", alias="unattributedValue")
+    unattributed_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="unattributedValue")
     __properties: ClassVar[List[str]] = ["accounts", "byAccount", "byAssetClass", "byBroker", "bySymbol", "byUser", "cash", "concentration", "currency", "missingAccountIds", "missingAccounts", "notionalExposure", "observedTotalValue", "partial", "positionsValue", "totalValue", "unattributedValue"]
 
     model_config = ConfigDict(
@@ -136,6 +136,11 @@ class CurrencyAllocation(BaseModel):
         if self.by_user is None and "by_user" in self.model_fields_set:
             _dict['byUser'] = None
 
+        # set to None if cash (nullable) is None
+        # and model_fields_set contains the field
+        if self.cash is None and "cash" in self.model_fields_set:
+            _dict['cash'] = None
+
         # set to None if currency (nullable) is None
         # and model_fields_set contains the field
         if self.currency is None and "currency" in self.model_fields_set:
@@ -145,6 +150,11 @@ class CurrencyAllocation(BaseModel):
         # and model_fields_set contains the field
         if self.total_value is None and "total_value" in self.model_fields_set:
             _dict['totalValue'] = None
+
+        # set to None if unattributed_value (nullable) is None
+        # and model_fields_set contains the field
+        if self.unattributed_value is None and "unattributed_value" in self.model_fields_set:
+            _dict['unattributedValue'] = None
 
         return _dict
 

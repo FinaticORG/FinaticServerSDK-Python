@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.period_realized_pnl import PeriodRealizedPnl
+from finatic_server.models.realized_pnl_coverage import RealizedPnlCoverage
 from finatic_server.models.realized_trade import RealizedTrade
 from finatic_server.models.symbol_realized_pnl import SymbolRealizedPnl
 from finatic_server.models.trade_stats import TradeStats
@@ -32,14 +33,15 @@ class CurrencyRealizedPnl(BaseModel):
     """ # noqa: E501
     by_period: List[PeriodRealizedPnl] = Field(alias="byPeriod")
     by_symbol: List[SymbolRealizedPnl] = Field(alias="bySymbol")
+    coverage: Optional[RealizedPnlCoverage] = None
     currency: Optional[StrictStr]
-    fees: Union[StrictFloat, StrictInt]
-    gross_realized_pnl: Union[StrictFloat, StrictInt] = Field(alias="grossRealizedPnl")
+    fees: Optional[Union[StrictFloat, StrictInt]]
+    gross_realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="grossRealizedPnl")
     partial_realized_pnl: Union[StrictFloat, StrictInt] = Field(description="Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.", alias="partialRealizedPnl")
-    realized_pnl: Union[StrictFloat, StrictInt] = Field(description="Net realized P&L of reconciled instruments in the period.", alias="realizedPnl")
+    realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="realizedPnl")
     stats: TradeStats
     trades: List[RealizedTrade] = Field(description="Most recent closing trades in the period (at most 500).")
-    __properties: ClassVar[List[str]] = ["byPeriod", "bySymbol", "currency", "fees", "grossRealizedPnl", "partialRealizedPnl", "realizedPnl", "stats", "trades"]
+    __properties: ClassVar[List[str]] = ["byPeriod", "bySymbol", "coverage", "currency", "fees", "grossRealizedPnl", "partialRealizedPnl", "realizedPnl", "stats", "trades"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +96,9 @@ class CurrencyRealizedPnl(BaseModel):
                 if _item_by_symbol:
                     _items.append(_item_by_symbol.to_dict())
             _dict['bySymbol'] = _items
+        # override the default output from pydantic by calling `to_dict()` of coverage
+        if self.coverage:
+            _dict['coverage'] = self.coverage.to_dict()
         # override the default output from pydantic by calling `to_dict()` of stats
         if self.stats:
             _dict['stats'] = self.stats.to_dict()
@@ -104,10 +109,30 @@ class CurrencyRealizedPnl(BaseModel):
                 if _item_trades:
                     _items.append(_item_trades.to_dict())
             _dict['trades'] = _items
+        # set to None if coverage (nullable) is None
+        # and model_fields_set contains the field
+        if self.coverage is None and "coverage" in self.model_fields_set:
+            _dict['coverage'] = None
+
         # set to None if currency (nullable) is None
         # and model_fields_set contains the field
         if self.currency is None and "currency" in self.model_fields_set:
             _dict['currency'] = None
+
+        # set to None if fees (nullable) is None
+        # and model_fields_set contains the field
+        if self.fees is None and "fees" in self.model_fields_set:
+            _dict['fees'] = None
+
+        # set to None if gross_realized_pnl (nullable) is None
+        # and model_fields_set contains the field
+        if self.gross_realized_pnl is None and "gross_realized_pnl" in self.model_fields_set:
+            _dict['grossRealizedPnl'] = None
+
+        # set to None if realized_pnl (nullable) is None
+        # and model_fields_set contains the field
+        if self.realized_pnl is None and "realized_pnl" in self.model_fields_set:
+            _dict['realizedPnl'] = None
 
         return _dict
 
@@ -123,6 +148,7 @@ class CurrencyRealizedPnl(BaseModel):
         _obj = cls.model_validate({
             "byPeriod": [PeriodRealizedPnl.from_dict(_item) for _item in obj["byPeriod"]] if obj.get("byPeriod") is not None else None,
             "bySymbol": [SymbolRealizedPnl.from_dict(_item) for _item in obj["bySymbol"]] if obj.get("bySymbol") is not None else None,
+            "coverage": RealizedPnlCoverage.from_dict(obj["coverage"]) if obj.get("coverage") is not None else None,
             "currency": obj.get("currency"),
             "fees": obj.get("fees"),
             "grossRealizedPnl": obj.get("grossRealizedPnl"),
