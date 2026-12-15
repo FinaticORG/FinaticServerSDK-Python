@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+### Features
+
+- **facade:** new v1 methods `batch_revoke_account_grants`, `offboard_user`, `list_integrations`, `get_public_order_schema`, `create_realtime_ticket`, `set_mt_ingest_host`, `remove_mt_ingest_host`, `get_mt_ingest_host_status` and `verify_mt_ingest_host` (#175)
+
 ## 1.1.0
 
 ### Features
