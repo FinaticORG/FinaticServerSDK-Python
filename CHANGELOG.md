@@ -8,6 +8,12 @@
 - `field` is also read from the first `error.details.errors[].loc` (where the API puts validation failures); the README order sample uses the valid order body.
 - A failed websocket open (handshake timeout, reset) now backs off and reconnects with a new ticket instead of ending the realtime stream with an error.
 
+## 1.4.1
+
+### Fixes
+
+- **sdk:** read validation field from details.errors, retry failed websocket opens, keep iterator error text
+
 ## 1.4.0
 
 ### Features
