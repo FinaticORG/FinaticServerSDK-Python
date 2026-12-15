@@ -787,6 +787,7 @@ class V1Client:
                 account_id, resource, limit=limit, page_token=token
             ),
             start=page_token,
+            label=resource,
         ):
             yield row
 
@@ -929,6 +930,7 @@ class V1Client:
                 account_id, order_id, limit=limit, offset=offset or None
             ),
             mode="offset",
+            label="fills",
         ):
             yield row
 
