@@ -265,3 +265,25 @@ def test_server_invalid_subscription_unsubscribes() -> None:
         await h.client.close()
 
     asyncio.run(scenario())
+
+
+def test_failed_socket_open_is_retried_not_fatal() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        real_factory = h.client._socket_factory
+        calls = {"n": 0}
+
+        async def flaky(url: str) -> Any:
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise TimeoutError("timed out during opening handshake")
+            return await real_factory(url)
+
+        h.client._socket_factory = flaky
+        h.client.subscribe(lambda m: None)
+        await settle(60)
+        assert h.client.status != "error"
+        assert h.tickets == 2 and len(h.sockets) == 1
+        await h.client.close()
+
+    asyncio.run(scenario())
