@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- No user-facing changes.
+
 ## 1.1.0
 
 ### Features
