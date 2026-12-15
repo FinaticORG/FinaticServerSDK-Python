@@ -73,9 +73,26 @@ the server-authoritative `user_id`. The result also exposes `status`,
 `provided_user_id_rejected`, and `portal_connection_management_pending` for
 portal-flow handling.
 
-## Trading
+## Create a client
 
-Fetch the broker schema, then send an idempotent command:
+```python
+finatic = FinaticServer(
+    os.environ["FINATIC_API_KEY"],
+    sdk_config={"base_url": "https://api.finatic.dev", "max_retries": 3, "timeout": 30},
+)
+await finatic.v1.start_session()  # sessions are needed for most reads and for realtime
+```
+
+## Sandbox vs live
+
+The environment is chosen in this order: the `environment` option, then the
+`FINATIC_API_ENVIRONMENT` variable, then the key prefix (`fntc_sandbox_` means
+sandbox), then `live`. It is sent as `X-Finatic-Environment`; read it back with
+`finatic.environment()`.
+
+## Place an order (idempotency key)
+
+Fetch the broker schema, then send an idempotent command: the broker schema, then send an idempotent command:
 
 ```python
 schema = await finatic.v1.get_account_order_schema(account_id, "place")
@@ -143,7 +160,7 @@ result = await finatic.v1.create_webhook_subscription(subscription)
 if result.get("errors"):
     raise RuntimeError(result["errors"])
 
-# In your webhook handler (see "Verify webhook deliveries" below):
+# In your webhook handler (see "Verify a webhook" below):
 event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
 if event.event_type in {"account.orders.updated", "account.transactions.updated"}:
     summary = event.data.actual_instance  # FDXSyncSummaryData, already validated
@@ -172,7 +189,7 @@ the event type, resource scope and count variant but does not authenticate the
 delivery). Fields added to the contract after this SDK was generated are kept
 in `additional_properties` rather than rejected.
 
-## Verify webhook deliveries
+## Verify a webhook
 
 Every delivery carries `Finatic-Signature: sha256=<hex>` (also sent as
 `X-Finatic-Signature`): HMAC-SHA256 of the exact raw request body, keyed with
@@ -209,26 +226,73 @@ print(event.event_type, event.event_id)
 - A v2 signing scheme that also signs the delivery timestamp is a planned
   follow-up; this SDK verifies the current scheme.
 
-## Retries and pagination
+## Errors and retries
 
-Idempotent requests are retried on 429/502/503/504 and connection errors:
-GETs always, writes only when they carry an `Idempotency-Key` (order commands
-require one). Backoff is exponential with full jitter (0.5 s base, 8 s cap),
-and `Retry-After` is honored up to 60 seconds. Set `max_retries` in
-`sdk_config` or `FINATIC_MAX_RETRIES` (default 3; `0` disables).
+Every request is retried on 429/502/503/504 and connection errors: GETs always,
+writes only when they carry an `Idempotency-Key` (order commands require one,
+so they are safe to retry). Backoff is exponential with full jitter (0.5 s base,
+8 s cap) and `Retry-After` (seconds or HTTP date) is honored up to 60 seconds.
+Set `max_retries` in `sdk_config` or `FINATIC_MAX_RETRIES` (default 3; `0`
+disables).
 
-List helpers page for you:
+Failures come back in the `errors` list of the response. Turn one into a typed
+`ApiError` (also a `ValueError`) when you prefer exceptions; it carries `status`,
+`code`, `message`, `field`, `trace_id`, `details` and `category`:
 
 ```python
-async for order in finatic.v1.iterate_orders("acct_123"):
+from finatic_server_python import ApiError
+
+result = await finatic.v1.get_account(account_id)
+error = ApiError.from_envelope(result)
+if error:
+    print(error.status, error.code, error.field, error.trace_id)
+```
+
+## Paginate
+
+`paginate(fetch_page)` turns any list call into a lazy async iterator. The
+callback receives the cursor (the page token, or the offset with
+`mode="offset"`) and returns one page; an error page raises `ApiError`.
+
+```python
+from finatic_server_python import paginate
+
+async for order in paginate(lambda token: finatic.v1.list_orders(account_id, page_token=token)):
     ...
-async for fill in finatic.v1.iterate_order_fills("acct_123", "ord_456"):
+async for fill in paginate(
+    lambda offset: finatic.v1.get_account_order_fills(account_id, order_id, offset=offset or None),
+    mode="offset",
+):
     ...
 ```
 
-`iterate_positions`, `iterate_balances`, `iterate_transactions`, and
-`iterate_account_resource` follow `meta.next_page_token`; `iterate_order_fills`
-follows `meta.next_offset`.
+`iterate_orders`, `iterate_positions`, `iterate_balances`,
+`iterate_transactions`, `iterate_account_resource` and `iterate_order_fills`
+are shortcuts built on it.
+
+## Realtime (beta)
+
+Live events over a WebSocket, for live screens (keep webhooks for your backend
+and REST for first load and recovery). Needs a started session and the optional
+`websockets` package: `pip install "finatic-server-python[realtime]"`.
+
+```python
+realtime = finatic.realtime()
+realtime.on_error(lambda err: print(err.code, err.message))
+realtime.on_resume_gap(lambda gap: print("reload state through REST", gap))
+subscription = realtime.subscribe(
+    lambda message: print(message["sequence"], message["event"]),
+    events=["account.orders.updated"],
+    accounts=[account_id],
+)
+# later
+subscription.unsubscribe()  # the socket closes with the last subscription
+await realtime.close()
+```
+
+It fetches a fresh ticket on every connect, reconnects with backoff, resumes
+from the last sequence, and drops duplicate events. Pass `socket_factory` to
+use a different WebSocket library.
 
 ## SDK identification
 

@@ -13,6 +13,13 @@ except ModuleNotFoundError:
     pass
 
 try:
+    from .realtime import RealtimeClient, RealtimeError  # noqa: F401
+    from .utils.error_handling import ApiError, FinaticError  # noqa: F401
+    from .utils.pagination import paginate  # noqa: F401
+except ModuleNotFoundError:
+    pass
+
+try:
     from .version import SDK_HEADER_VALUE, SDK_VERSION  # noqa: F401
     from .webhooks import (  # noqa: F401
         KNOWN_WEBHOOK_EVENT_TYPES,
