@@ -48,6 +48,8 @@ dev = [
     "types-python-dateutil>=2.9.0.20260807",
 ]
 integration = ["psycopg[binary]>=3.3.4"]
+# Optional default socket for client.realtime() (beta).
+realtime = ["websockets>=13.0"]
 
 [project.urls]
 Homepage = "https://github.com/FinaticORG/FinaticServerSDK-Python"

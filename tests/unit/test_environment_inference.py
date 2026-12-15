@@ -40,3 +40,10 @@ def test_client_explicit_config_overrides_key():
 def test_env_var_overrides_key(monkeypatch):
     monkeypatch.setenv("FINATIC_API_ENVIRONMENT", "live")
     assert FinaticServer("fntc_sandbox_abc").v1.environment == "live"
+
+
+def test_environment_accessor_and_header():
+    client = FinaticServer("fntc_sandbox_abc")
+    assert client.environment() == "sandbox"
+    assert client.v1._headers()["X-Finatic-Environment"] == "sandbox"
+    assert FinaticServer("fntc_live_abc").environment() == "live"
