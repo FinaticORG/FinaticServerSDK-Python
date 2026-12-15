@@ -29,6 +29,9 @@ from .finatic_fdx_types import (
     FDXWebhookSubscriptionUpdateDict,
 )
 from .types import FinaticResponse
+from .realtime import RealtimeClient, RealtimeTicket
+from .utils.error_handling import ApiError, extract_error_field
+from .utils.pagination import paginate
 from .utils.retry import (
     DEFAULT_MAX_RETRIES,
     MAX_RETRY_AFTER_SECONDS,
@@ -290,8 +293,11 @@ class V1Client:
         api_key: str,
         environment: Environment = "live",
         max_retries: int = DEFAULT_MAX_RETRIES,
+        timeout: float | None = None,
     ) -> None:
         self.api_client = api_client
+        self.timeout = timeout
+        self._realtime: RealtimeClient | None = None
         self.max_retries = max(0, int(max_retries))
         # Indirection so tests (and callers) can replace the backoff sleep.
         self._sleep = asyncio.sleep
@@ -767,7 +773,7 @@ class V1Client:
     ) -> AsyncIterator[Any]:
         """Yield every row of an account resource using keyset pagination.
 
-        Raises ``ValueError`` if any page returns an API error.
+        Raises ``ApiError`` (a ``ValueError``) if any page returns an API error.
 
         @example
         ```python
@@ -775,30 +781,14 @@ class V1Client:
             print(order)
         ```
         """
-        token = page_token
-        while True:
-            page = await self.list_account_resource(
+        self._validate_resource(resource)
+        async for row in paginate(
+            lambda token: self.list_account_resource(
                 account_id, resource, limit=limit, page_token=token
-            )
-            errors = page.get("errors") or []
-            if errors:
-                raise ValueError(
-                    f"Listing {resource} failed: {errors[0].get('code')}: "
-                    f"{errors[0].get('message')}"
-                )
-            for row in page.get("data") or []:
-                yield row
-            meta = page.get("meta") or {}
-            next_token = meta.get("next_page_token")
-            if (
-                not meta.get("has_more")
-                or not isinstance(next_token, str)
-                or not next_token
-                # A repeated token would loop forever; stop instead.
-                or next_token == token
-            ):
-                return
-            token = next_token
+            ),
+            start=page_token,
+        ):
+            yield row
 
     async def list_balances(
         self,
@@ -926,7 +916,7 @@ class V1Client:
     ) -> AsyncIterator[FDXBrokerOrderFillDict]:
         """Yield every fill of an order, following ``meta.next_offset``.
 
-        Raises ``ValueError`` if any page returns an API error.
+        Raises ``ApiError`` (a ``ValueError``) if any page returns an API error.
 
         @example
         ```python
@@ -934,29 +924,13 @@ class V1Client:
             print(fill)
         ```
         """
-        offset = 0
-        while True:
-            page = await self.get_account_order_fills(
+        async for row in paginate(
+            lambda offset: self.get_account_order_fills(
                 account_id, order_id, limit=limit, offset=offset or None
-            )
-            errors = page.get("errors") or []
-            if errors:
-                raise ValueError(
-                    f"Listing fills failed: {errors[0].get('code')}: "
-                    f"{errors[0].get('message')}"
-                )
-            for row in page.get("data") or []:
-                yield row
-            meta = page.get("meta") or {}
-            next_offset = meta.get("next_offset")
-            if (
-                not meta.get("has_more")
-                or not isinstance(next_offset, int)
-                # A non-advancing offset would loop forever; stop instead.
-                or next_offset <= offset
-            ):
-                return
-            offset = next_offset
+            ),
+            mode="offset",
+        ):
+            yield row
 
     async def get_account_order_events(
         self, account_id: str, order_id: str
@@ -1110,6 +1084,29 @@ class V1Client:
         """One-time WebSocket ticket for the current session (valid 30 seconds)."""
         return await self._request("POST", "/api/v1/realtime/ticket")
 
+    def realtime(self, **options: Any) -> RealtimeClient:
+        """Realtime (beta) client for the current session; needs ``start_session``.
+
+        The same client is returned on every call. Options are passed to
+        :class:`RealtimeClient` on first use (``socket_factory``,
+        ``heartbeat_seconds``, ...).
+        """
+        self._require_session_id()
+        if self._realtime is None:
+            self._realtime = RealtimeClient(self._fetch_realtime_ticket, **options)
+        return self._realtime
+
+    async def _fetch_realtime_ticket(self) -> RealtimeTicket:
+        response = await self.create_realtime_ticket()
+        error = ApiError.from_envelope(response)
+        if error is not None:
+            raise error
+        data = self._extract_data(response) or {}
+        ticket, url = data.get("ticket"), data.get("url")
+        if not ticket or not url:
+            raise ApiError("Realtime ticket response is missing ticket or url", 502)
+        return RealtimeTicket(ticket=ticket, url=url, expires_at=data.get("expires_at"))
+
     async def set_mt_ingest_host(self, hostname: str) -> FinaticResponse:
         """Request a custom MetaTrader ingest hostname (enterprise; live company key)."""
         return await self._request(
@@ -1238,12 +1235,19 @@ class V1Client:
         body: dict[str, Any] | None,
     ) -> Any:
         call_api = self.api_client.call_api
+        extra: dict[str, Any] = {}
+        if (
+            self.timeout
+            and "_request_timeout" in inspect.signature(call_api).parameters
+        ):
+            extra["_request_timeout"] = self.timeout
         if inspect.iscoroutinefunction(call_api):
             response = await call_api(
                 method,
                 url,
                 header_params=header_params,
                 body=body,
+                **extra,
             )
         else:
             response = await asyncio.to_thread(
@@ -1252,6 +1256,7 @@ class V1Client:
                 url,
                 header_params=header_params,
                 body=body,
+                **extra,
             )
         read = getattr(response, "read", None)
         if read is not None:
@@ -1290,14 +1295,22 @@ class V1Client:
         status = getattr(response, "status", None)
         data = getattr(response, "data", None)
         headers = self._response_headers(response)
-        if isinstance(data, bytes):
-            payload: Any = json.loads(data.decode("utf-8")) if data else {}
-        elif isinstance(data, str):
-            payload = json.loads(data) if data else {}
-        else:
-            payload = data if data is not None else {}
+        failed = isinstance(status, int) and not 200 <= status <= 299
+        try:
+            if isinstance(data, bytes):
+                payload: Any = json.loads(data.decode("utf-8")) if data else {}
+            elif isinstance(data, str):
+                payload = json.loads(data) if data else {}
+            else:
+                payload = data if data is not None else {}
+        except ValueError:
+            if not failed:
+                raise
+            # Non-envelope failure (HTML/plain text): keep status and message.
+            text = data.decode("utf-8", "replace") if isinstance(data, bytes) else data
+            payload = {"message": str(text).strip()[:500]}
 
-        if isinstance(status, int) and not 200 <= status <= 299:
+        if failed and isinstance(status, int):
             return self._error_envelope(
                 payload=payload,
                 status=status,
@@ -1367,6 +1380,9 @@ class V1Client:
                     or payload
                 )
                 error = {"message": str(message)}
+                field_path = extract_error_field(payload)
+                if field_path:
+                    error["field"] = field_path
             warnings = payload.get("warnings", payload.get("warning")) or []
         else:
             error = {"message": str(payload)}
@@ -1409,6 +1425,9 @@ class V1Client:
         if not isinstance(code, str) or not code:
             normalized["code"] = str(category)
         normalized.setdefault("message", "")
+        field_path = extract_error_field(normalized)
+        if field_path:
+            normalized["field"] = field_path
         return normalized
 
     def _error_category_for_status(
