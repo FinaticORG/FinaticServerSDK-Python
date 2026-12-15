@@ -1,10 +1,18 @@
 # Changelog
 
-## 1.2.0
+## 1.2.1
 
 ### Features
 
 - **facade:** new v1 methods `batch_revoke_account_grants`, `offboard_user`, `list_integrations`, `get_public_order_schema`, `create_realtime_ticket`, `set_mt_ingest_host`, `remove_mt_ingest_host`, `get_mt_ingest_host_status` and `verify_mt_ingest_host` (#175)
+
+### Notes
+
+- 1.2.0 was published from `main` before these facade methods were promoted and does not contain them; use 1.2.1.
+
+## 1.2.0
+
+- No user-facing changes.
 
 ## 1.1.0
 
@@ -115,6 +123,10 @@
 - Run CI on develop/staging pushes for release-lane evidence.
 - Repin grouped sync/webhook API provenance to the merged API head.
 - **deps:** bump virtualenv to 21.14.9 (#132) and black to 26.10.1 (#131).
+
+## 1.0.11
+
+- Release from 6a71beea1c0893f33f3cca2217f2aa3e2fca7ea4.
 
 ## 1.0.10
 
