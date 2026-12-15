@@ -4544,7 +4544,7 @@ class AccountsApi:
     ) -> FinaticResponseAccountRealizedPnl:
         """Get Account Realized Pnl
 
-        One account's realized P&L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        One account's ESTIMATED realized P&L and trade statistics (FIFO).  Computed from the fills Finatic holds (``basis: estimated_from_fills``), with ``coverage`` and ``unreconciledInstruments`` as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
 
         :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
@@ -4632,7 +4632,7 @@ class AccountsApi:
     ) -> ApiResponse[FinaticResponseAccountRealizedPnl]:
         """Get Account Realized Pnl
 
-        One account's realized P&L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        One account's ESTIMATED realized P&L and trade statistics (FIFO).  Computed from the fills Finatic holds (``basis: estimated_from_fills``), with ``coverage`` and ``unreconciledInstruments`` as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
 
         :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
@@ -4720,7 +4720,7 @@ class AccountsApi:
     ) -> RESTResponseType:
         """Get Account Realized Pnl
 
-        One account's realized P&L and trade statistics (FIFO over its fills).  Needs the ORDERS and POSITIONS data clusters.
+        One account's ESTIMATED realized P&L and trade statistics (FIFO).  Computed from the fills Finatic holds (``basis: estimated_from_fills``), with ``coverage`` and ``unreconciledInstruments`` as on the aggregate route. Needs the ORDERS and POSITIONS data clusters.
 
         :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
@@ -5945,6 +5945,7 @@ class AccountsApi:
     async def finatic_v1_get_accounts_allocation(
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -5961,10 +5962,12 @@ class AccountsApi:
     ) -> FinaticResponseAccountAllocation:
         """Get Accounts Allocation
 
-        Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
 
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -5991,6 +5994,7 @@ class AccountsApi:
 
         _param = self._finatic_v1_get_accounts_allocation_serialize(
             as_of=as_of,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6025,6 +6029,7 @@ class AccountsApi:
     async def finatic_v1_get_accounts_allocation_with_http_info(
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6041,10 +6046,12 @@ class AccountsApi:
     ) -> ApiResponse[FinaticResponseAccountAllocation]:
         """Get Accounts Allocation
 
-        Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
 
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6071,6 +6078,7 @@ class AccountsApi:
 
         _param = self._finatic_v1_get_accounts_allocation_serialize(
             as_of=as_of,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6105,6 +6113,7 @@ class AccountsApi:
     async def finatic_v1_get_accounts_allocation_without_preload_content(
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6121,10 +6130,12 @@ class AccountsApi:
     ) -> RESTResponseType:
         """Get Accounts Allocation
 
-        Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX. Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
+        Allocation and concentration of every account the session can read.  From the daily snapshots of synced balances and positions (broker values, no market data), per currency with no FX (``totalValueByCurrency``; ``totalValue`` only when one currency is involved; ``cash`` is null when an account reports none, never zero). Breakdowns by asset class (cash and unattributed value included), broker, account and symbol, as shares of total value, plus concentration (largest position, top 5, Herfindahl). Needs the BALANCES and POSITIONS data clusters.
 
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6151,6 +6162,7 @@ class AccountsApi:
 
         _param = self._finatic_v1_get_accounts_allocation_serialize(
             as_of=as_of,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6180,6 +6192,7 @@ class AccountsApi:
     def _finatic_v1_get_accounts_allocation_serialize(
         self,
         as_of,
+        account_mode,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -6215,6 +6228,10 @@ class AccountsApi:
                 )
             else:
                 _query_params.append(('asOf', as_of))
+
+        if account_mode is not None:
+
+            _query_params.append(('accountMode', account_mode))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -6262,6 +6279,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6278,7 +6296,7 @@ class AccountsApi:
     ) -> FinaticResponseAccountValueHistory:
         """Get Accounts Value History
 
-        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Needs the BALANCES data cluster on each account's grant.
+        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
 
         :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
         :type start_date: date
@@ -6286,6 +6304,8 @@ class AccountsApi:
         :type end_date: date
         :param group_by: Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.
         :type group_by: str
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6314,6 +6334,7 @@ class AccountsApi:
             start_date=start_date,
             end_date=end_date,
             group_by=group_by,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6350,6 +6371,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6366,7 +6388,7 @@ class AccountsApi:
     ) -> ApiResponse[FinaticResponseAccountValueHistory]:
         """Get Accounts Value History
 
-        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Needs the BALANCES data cluster on each account's grant.
+        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
 
         :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
         :type start_date: date
@@ -6374,6 +6396,8 @@ class AccountsApi:
         :type end_date: date
         :param group_by: Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.
         :type group_by: str
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6402,6 +6426,7 @@ class AccountsApi:
             start_date=start_date,
             end_date=end_date,
             group_by=group_by,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6438,6 +6463,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6454,7 +6480,7 @@ class AccountsApi:
     ) -> RESTResponseType:
         """Get Accounts Value History
 
-        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency). Days without a snapshot are null, never filled. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Needs the BALANCES data cluster on each account's grant.
+        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
 
         :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
         :type start_date: date
@@ -6462,6 +6488,8 @@ class AccountsApi:
         :type end_date: date
         :param group_by: Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.
         :type group_by: str
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6490,6 +6518,7 @@ class AccountsApi:
             start_date=start_date,
             end_date=end_date,
             group_by=group_by,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6521,6 +6550,7 @@ class AccountsApi:
         start_date,
         end_date,
         group_by,
+        account_mode,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -6574,6 +6604,10 @@ class AccountsApi:
 
             _query_params.append(('groupBy', group_by))
 
+        if account_mode is not None:
+
+            _query_params.append(('accountMode', account_mode))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -6619,6 +6653,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6635,12 +6670,14 @@ class AccountsApi:
     ) -> FinaticResponseAccountRealizedPnl:
         """Get Accounts Realized Pnl
 
-        Realized P&L and trade statistics of every account the session can read.  FIFO over each account's stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        Realized P&L and trade statistics of every account the session can read.  An ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's stored fills of equities, crypto and equity options, per currency, never converted. ``coverage`` says how many fills and instruments are included, the date range covered, whether coverage is ``sufficient`` for a headline, and lists ``unreconciledInstruments`` (fills-derived quantity or cost basis does not match the broker's): they are excluded from the totals and reported separately. ``realizedPnl`` is set only for a single currency, otherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
 
         :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6668,6 +6705,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_realized_pnl_serialize(
             start_date=start_date,
             end_date=end_date,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6703,6 +6741,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6719,12 +6758,14 @@ class AccountsApi:
     ) -> ApiResponse[FinaticResponseAccountRealizedPnl]:
         """Get Accounts Realized Pnl
 
-        Realized P&L and trade statistics of every account the session can read.  FIFO over each account's stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        Realized P&L and trade statistics of every account the session can read.  An ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's stored fills of equities, crypto and equity options, per currency, never converted. ``coverage`` says how many fills and instruments are included, the date range covered, whether coverage is ``sufficient`` for a headline, and lists ``unreconciledInstruments`` (fills-derived quantity or cost basis does not match the broker's): they are excluded from the totals and reported separately. ``realizedPnl`` is set only for a single currency, otherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
 
         :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6752,6 +6793,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_realized_pnl_serialize(
             start_date=start_date,
             end_date=end_date,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6787,6 +6829,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6803,12 +6846,14 @@ class AccountsApi:
     ) -> RESTResponseType:
         """Get Accounts Realized Pnl
 
-        Realized P&L and trade statistics of every account the session can read.  FIFO over each account's stored fills of equities, crypto and equity options, per currency. An instrument whose fills do not reconcile with the quantity held now is reported separately (partialRealizedPnl), and futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
+        Realized P&L and trade statistics of every account the session can read.  An ESTIMATE (``basis: estimated_from_fills``): FIFO over each account's stored fills of equities, crypto and equity options, per currency, never converted. ``coverage`` says how many fills and instruments are included, the date range covered, whether coverage is ``sufficient`` for a headline, and lists ``unreconciledInstruments`` (fills-derived quantity or cost basis does not match the broker's): they are excluded from the totals and reported separately. ``realizedPnl`` is set only for a single currency, otherwise read ``realizedPnlByCurrency``. Futures, forex and CFDs are listed under notComputed. Needs the ORDERS and POSITIONS data clusters.
 
         :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6836,6 +6881,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_realized_pnl_serialize(
             start_date=start_date,
             end_date=end_date,
+            account_mode=account_mode,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6866,6 +6912,7 @@ class AccountsApi:
         self,
         start_date,
         end_date,
+        account_mode,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -6914,6 +6961,10 @@ class AccountsApi:
                 )
             else:
                 _query_params.append(('endDate', end_date))
+
+        if account_mode is not None:
+
+            _query_params.append(('accountMode', account_mode))
 
         # process the header parameters
         if x_finatic_environment is not None:

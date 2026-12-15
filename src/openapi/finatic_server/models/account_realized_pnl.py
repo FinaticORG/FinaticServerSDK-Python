@@ -18,10 +18,12 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.currency_realized_pnl import CurrencyRealizedPnl
 from finatic_server.models.not_computed import NotComputed
+from finatic_server.models.realized_pnl_coverage import RealizedPnlCoverage
+from finatic_server.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,17 +31,33 @@ class AccountRealizedPnl(BaseModel):
     """
     Realized P&L and trade statistics, per currency.
     """ # noqa: E501
+    basis: Optional[StrictStr] = Field(default='estimated_from_fills', description="Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.")
+    basis_notice: Optional[StrictStr] = Field(default='Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.', alias="basisNotice")
     complete: StrictBool = Field(description="True when every computed instrument reconciled.")
+    coverage: Optional[RealizedPnlCoverage] = None
     currencies: List[CurrencyRealizedPnl]
     end_date: Optional[date] = Field(alias="endDate")
     fills_coverage_start: Optional[date] = Field(alias="fillsCoverageStart")
     method: Optional[StrictStr] = 'fifo'
     not_computed: List[NotComputed] = Field(alias="notComputed")
+    realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="realizedPnl")
+    realized_pnl_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies.", alias="realizedPnlByCurrency")
     reconciled_instruments: StrictInt = Field(alias="reconciledInstruments")
     scope: StrictStr
     start_date: Optional[date] = Field(alias="startDate")
+    total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
     unreconciled_instruments: StrictInt = Field(alias="unreconciledInstruments")
-    __properties: ClassVar[List[str]] = ["complete", "currencies", "endDate", "fillsCoverageStart", "method", "notComputed", "reconciledInstruments", "scope", "startDate", "unreconciledInstruments"]
+    __properties: ClassVar[List[str]] = ["basis", "basisNotice", "complete", "coverage", "currencies", "endDate", "fillsCoverageStart", "method", "notComputed", "realizedPnl", "realizedPnlByCurrency", "reconciledInstruments", "scope", "startDate", "totalCurrency", "unreconciledInstruments"]
+
+    @field_validator('basis')
+    def basis_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['estimated_from_fills']):
+            raise ValueError("must be one of enum values ('estimated_from_fills')")
+        return value
 
     @field_validator('method')
     def method_validate_enum(cls, value):
@@ -97,6 +115,9 @@ class AccountRealizedPnl(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of coverage
+        if self.coverage:
+            _dict['coverage'] = self.coverage.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in currencies (list)
         _items = []
         if self.currencies:
@@ -111,6 +132,18 @@ class AccountRealizedPnl(BaseModel):
                 if _item_not_computed:
                     _items.append(_item_not_computed.to_dict())
             _dict['notComputed'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each value in realized_pnl_by_currency (dict)
+        _field_dict = {}
+        if self.realized_pnl_by_currency:
+            for _key_realized_pnl_by_currency in self.realized_pnl_by_currency:
+                if self.realized_pnl_by_currency[_key_realized_pnl_by_currency]:
+                    _field_dict[_key_realized_pnl_by_currency] = self.realized_pnl_by_currency[_key_realized_pnl_by_currency].to_dict()
+            _dict['realizedPnlByCurrency'] = _field_dict
+        # set to None if coverage (nullable) is None
+        # and model_fields_set contains the field
+        if self.coverage is None and "coverage" in self.model_fields_set:
+            _dict['coverage'] = None
+
         # set to None if end_date (nullable) is None
         # and model_fields_set contains the field
         if self.end_date is None and "end_date" in self.model_fields_set:
@@ -121,10 +154,20 @@ class AccountRealizedPnl(BaseModel):
         if self.fills_coverage_start is None and "fills_coverage_start" in self.model_fields_set:
             _dict['fillsCoverageStart'] = None
 
+        # set to None if realized_pnl (nullable) is None
+        # and model_fields_set contains the field
+        if self.realized_pnl is None and "realized_pnl" in self.model_fields_set:
+            _dict['realizedPnl'] = None
+
         # set to None if start_date (nullable) is None
         # and model_fields_set contains the field
         if self.start_date is None and "start_date" in self.model_fields_set:
             _dict['startDate'] = None
+
+        # set to None if total_currency (nullable) is None
+        # and model_fields_set contains the field
+        if self.total_currency is None and "total_currency" in self.model_fields_set:
+            _dict['totalCurrency'] = None
 
         return _dict
 
@@ -138,15 +181,26 @@ class AccountRealizedPnl(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "basis": obj.get("basis") if obj.get("basis") is not None else 'estimated_from_fills',
+            "basisNotice": obj.get("basisNotice") if obj.get("basisNotice") is not None else 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.',
             "complete": obj.get("complete"),
+            "coverage": RealizedPnlCoverage.from_dict(obj["coverage"]) if obj.get("coverage") is not None else None,
             "currencies": [CurrencyRealizedPnl.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "endDate": obj.get("endDate"),
             "fillsCoverageStart": obj.get("fillsCoverageStart"),
             "method": obj.get("method") if obj.get("method") is not None else 'fifo',
             "notComputed": [NotComputed.from_dict(_item) for _item in obj["notComputed"]] if obj.get("notComputed") is not None else None,
+            "realizedPnl": obj.get("realizedPnl"),
+            "realizedPnlByCurrency": dict(
+                (_k, TotalvaluebycurrencyValue.from_dict(_v))
+                for _k, _v in obj["realizedPnlByCurrency"].items()
+            )
+            if obj.get("realizedPnlByCurrency") is not None
+            else None,
             "reconciledInstruments": obj.get("reconciledInstruments"),
             "scope": obj.get("scope"),
             "startDate": obj.get("startDate"),
+            "totalCurrency": obj.get("totalCurrency"),
             "unreconciledInstruments": obj.get("unreconciledInstruments")
         })
         return _obj

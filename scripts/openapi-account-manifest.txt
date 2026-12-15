@@ -35,6 +35,7 @@ src/openapi/finatic_server/models/costbasis.py
 src/openapi/finatic_server/models/costbasis1.py
 src/openapi/finatic_server/models/costbasiswithcommission.py
 src/openapi/finatic_server/models/costbasiswithcommission1.py
+src/openapi/finatic_server/models/coverage_date_range.py
 src/openapi/finatic_server/models/currency_allocation.py
 src/openapi/finatic_server/models/currency_realized_pnl.py
 src/openapi/finatic_server/models/currency_value_history.py
@@ -129,6 +130,7 @@ src/openapi/finatic_server/models/price.py
 src/openapi/finatic_server/models/quantity.py
 src/openapi/finatic_server/models/quantity1.py
 src/openapi/finatic_server/models/quantity2.py
+src/openapi/finatic_server/models/realized_pnl_coverage.py
 src/openapi/finatic_server/models/realized_trade.py
 src/openapi/finatic_server/models/realizedprofitloss.py
 src/openapi/finatic_server/models/realizedprofitloss1.py
@@ -172,6 +174,7 @@ src/openapi/finatic_server/models/tickvalue1.py
 src/openapi/finatic_server/models/timeinforce1.py
 src/openapi/finatic_server/models/totalcashvalue.py
 src/openapi/finatic_server/models/totalrealizedpnl.py
+src/openapi/finatic_server/models/totalvaluebycurrency_value.py
 src/openapi/finatic_server/models/trade_stats.py
 src/openapi/finatic_server/models/transactionamount.py
 src/openapi/finatic_server/models/transactionamount1.py
@@ -179,6 +182,7 @@ src/openapi/finatic_server/models/units.py
 src/openapi/finatic_server/models/unrealizedprofitloss.py
 src/openapi/finatic_server/models/unrealizedprofitloss1.py
 src/openapi/finatic_server/models/unrealizedprofitlosspercent.py
+src/openapi/finatic_server/models/unreconciled_instrument.py
 src/openapi/finatic_server/models/value_history_group.py
 src/openapi/finatic_server/models/value_history_metrics.py
 src/openapi/finatic_server/models/value_history_point.py

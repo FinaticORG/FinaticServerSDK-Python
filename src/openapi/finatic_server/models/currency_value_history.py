@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.value_history_group import ValueHistoryGroup
 from finatic_server.models.value_history_metrics import ValueHistoryMetrics
@@ -36,8 +36,10 @@ class CurrencyValueHistory(BaseModel):
     currency: Optional[StrictStr]
     groups: Optional[List[ValueHistoryGroup]] = None
     metrics: ValueHistoryMetrics
+    reconstructed_days: Optional[StrictInt] = Field(default=0, description="Series days that include reconstructed values.", alias="reconstructedDays")
+    reconstructed_until: Optional[date] = Field(default=None, alias="reconstructedUntil")
     series: List[ValueHistoryPoint] = Field(description="Every day in the requested range within coverage.")
-    __properties: ClassVar[List[str]] = ["accountIds", "coverageEnd", "coverageStart", "currency", "groups", "metrics", "series"]
+    __properties: ClassVar[List[str]] = ["accountIds", "coverageEnd", "coverageStart", "currency", "groups", "metrics", "reconstructedDays", "reconstructedUntil", "series"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -105,6 +107,11 @@ class CurrencyValueHistory(BaseModel):
         if self.groups is None and "groups" in self.model_fields_set:
             _dict['groups'] = None
 
+        # set to None if reconstructed_until (nullable) is None
+        # and model_fields_set contains the field
+        if self.reconstructed_until is None and "reconstructed_until" in self.model_fields_set:
+            _dict['reconstructedUntil'] = None
+
         return _dict
 
     @classmethod
@@ -123,6 +130,8 @@ class CurrencyValueHistory(BaseModel):
             "currency": obj.get("currency"),
             "groups": [ValueHistoryGroup.from_dict(_item) for _item in obj["groups"]] if obj.get("groups") is not None else None,
             "metrics": ValueHistoryMetrics.from_dict(obj["metrics"]) if obj.get("metrics") is not None else None,
+            "reconstructedDays": obj.get("reconstructedDays") if obj.get("reconstructedDays") is not None else 0,
+            "reconstructedUntil": obj.get("reconstructedUntil"),
             "series": [ValueHistoryPoint.from_dict(_item) for _item in obj["series"]] if obj.get("series") is not None else None
         })
         return _obj
