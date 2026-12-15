@@ -9,6 +9,7 @@ from finatic_server.configuration import Configuration
 
 from .config import SdkConfig, get_config, resolve_environment
 from .utils.logger import get_logger
+from .realtime import RealtimeClient
 from .v1 import V1Client
 
 
@@ -52,12 +53,21 @@ class FinaticServer:
             api_key=api_key,
             environment=self.sdk_config.environment,
             max_retries=self.sdk_config.max_retries,
+            timeout=self.sdk_config.timeout,
         )
 
     @property
     def v1(self) -> V1Client:
         """Versioned v1 client for all API operations."""
         return self._v1
+
+    def environment(self) -> str:
+        """The environment in use (``live`` or ``sandbox``), after auto-detection."""
+        return self._v1.environment
+
+    def realtime(self, **options: Any) -> RealtimeClient:
+        """Realtime (beta) client; call after ``FinaticServer.init`` / ``start_session``."""
+        return self._v1.realtime(**options)
 
     @classmethod
     async def init(

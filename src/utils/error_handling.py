@@ -3,6 +3,9 @@
 Generated - do not edit directly.
 """
 
+from __future__ import annotations
+
+from collections.abc import Mapping
 from typing import Any, TypedDict
 
 
@@ -16,7 +19,11 @@ class ParsedFinaticError(TypedDict, total=False):
 
 
 class FinaticError(Exception):
-    """Base error class for Finatic SDK."""
+    """Base error class for Finatic SDK.
+
+    Carries the API error envelope: ``status``, ``code``, ``message``, ``field``,
+    ``trace_id``, ``details`` (raw), and optionally ``category`` / ``retry_after``.
+    """
 
     def __init__(
         self,
@@ -25,27 +32,83 @@ class FinaticError(Exception):
         request_id: str | None = None,
         original_error: Exception | None = None,
         finatic: ParsedFinaticError | None = None,
+        *,
+        code: str | None = None,
+        field: str | None = None,
+        trace_id: str | None = None,
+        details: Any = None,
+        category: str | None = None,
+        retry_after: float | None = None,
     ):
         super().__init__(message)
+        parsed = finatic or {}
         self.message = message
         self.status_code = status_code
         self.request_id = request_id
         self.original_error = original_error
         self.finatic = finatic
+        self.code = code or parsed.get("code")
+        self.details = details if details is not None else parsed.get("details")
+        self.field = field or extract_error_field(
+            {"details": self.details, "fields": parsed.get("fields")}
+        )
+        self.trace_id = trace_id or parsed.get("trace_id") or request_id
+        self.category = category
+        self.retry_after = retry_after
+
+    @property
+    def status(self) -> int | None:
+        """HTTP status (alias of ``status_code``)."""
+        return self.status_code
 
 
-class ApiError(FinaticError):
-    """Error for API call failures."""
+class ApiError(FinaticError, ValueError):
+    """Error for API call failures (the one typed error for API envelopes)."""
 
     def __init__(
         self,
         message: str,
-        status_code: int,
+        status_code: int | None = None,
         request_id: str | None = None,
         original_error: Exception | None = None,
         finatic: ParsedFinaticError | None = None,
+        **extra: Any,
     ):
-        super().__init__(message, status_code, request_id, original_error, finatic)
+        super().__init__(
+            message, status_code, request_id, original_error, finatic, **extra
+        )
+
+    @classmethod
+    def from_error(
+        cls,
+        error: Mapping[str, Any],
+        *,
+        status: int | None = None,
+        trace_id: str | None = None,
+        retry_after: float | None = None,
+    ) -> ApiError:
+        """Build from one normalized envelope error ``{code, message, status, ...}``."""
+        code = error.get("code")
+        message = str(error.get("message") or code or "Unknown error")
+        text = f"{code}: {message}" if code and code != message else message
+        return cls(
+            text,
+            status if status is not None else error.get("status"),
+            code=str(code) if code else None,
+            field=extract_error_field(error),
+            trace_id=trace_id or error.get("trace_id"),
+            details=error.get("details"),
+            category=error.get("category"),
+            retry_after=retry_after,
+        )
+
+    @classmethod
+    def from_envelope(cls, response: Mapping[str, Any]) -> ApiError | None:
+        """The error for a ``FinaticResponse`` envelope, or ``None`` when it has no errors."""
+        errors = response.get("errors") or []
+        if not errors:
+            return None
+        return cls.from_error(errors[0], trace_id=response.get("traceId"))
 
 
 class ValidationError(FinaticError):
@@ -59,6 +122,37 @@ class ValidationError(FinaticError):
         finatic: ParsedFinaticError | None = None,
     ):
         super().__init__(message, 422, request_id, original_error, finatic)
+
+
+def extract_error_field(error: Mapping[str, Any] | None) -> str | None:
+    """Field an error points at.
+
+    ``error.field``, else ``error.details.field``, else the first
+    ``error.fields[].path``, else the first 422 ``detail[].loc`` joined by ".".
+    """
+    if not isinstance(error, Mapping):
+        return None
+    value = error.get("field")
+    if isinstance(value, str) and value:
+        return value
+    details = error.get("details")
+    if isinstance(details, Mapping):
+        value = details.get("field")
+        if isinstance(value, str) and value:
+            return value
+    fields = error.get("fields")
+    if isinstance(fields, list):
+        for item in fields:
+            path = item.get("path") if isinstance(item, Mapping) else None
+            if isinstance(path, str) and path:
+                return path
+    detail = error.get("detail")
+    if isinstance(detail, list):
+        for item in detail:
+            loc = item.get("loc") if isinstance(item, Mapping) else None
+            if isinstance(loc, list) and loc:
+                return ".".join(str(part) for part in loc)
+    return None
 
 
 def _extract_finatic_error(error: Exception | Any) -> ParsedFinaticError | None:
