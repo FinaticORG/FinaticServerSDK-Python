@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+
+### Fixes
+
+- **sdk:** read validation field from details.errors, retry failed websocket opens, keep iterator error text
+
 ## 1.4.0
 
 ### Features
