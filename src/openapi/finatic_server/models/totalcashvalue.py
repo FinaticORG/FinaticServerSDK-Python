@@ -28,7 +28,7 @@ TOTALCASHVALUE_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Totalcashvalue(BaseModel):
     """
-    Total cash value
+    Totalcashvalue
     """
 
     # data type: str

@@ -28,7 +28,7 @@ AVAILABLEBALANCE_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Availablebalance(BaseModel):
     """
-    Available balance
+    Availablebalance
     """
 
     # data type: str

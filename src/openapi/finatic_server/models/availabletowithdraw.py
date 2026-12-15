@@ -28,7 +28,7 @@ AVAILABLETOWITHDRAW_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Availabletowithdraw(BaseModel):
     """
-    Available to withdraw
+    Availabletowithdraw
     """
 
     # data type: str

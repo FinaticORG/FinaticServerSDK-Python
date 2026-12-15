@@ -28,7 +28,7 @@ NETLIQUIDATIONVALUE_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Netliquidationvalue(BaseModel):
     """
-    Net liquidation value
+    Netliquidationvalue
     """
 
     # data type: str

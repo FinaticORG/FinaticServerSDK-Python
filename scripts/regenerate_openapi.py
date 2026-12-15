@@ -7,7 +7,9 @@ import argparse
 import difflib
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -231,17 +233,10 @@ def verify_built_distributions() -> None:
 
 
 def generate_clean(output: Path) -> None:
-    command = [
-        "npx",
-        "--yes",
-        "@openapitools/openapi-generator-cli",
+    generator_args = [
         "generate",
         "-g",
         "python",
-        "-i",
-        str(ARTIFACT.relative_to(ROOT)),
-        "-o",
-        str(output),
         "--library",
         "asyncio",
         "--additional-properties",
@@ -257,6 +252,36 @@ def generate_clean(output: Path) -> None:
         "--inline-schema-name-mappings",
         "Notional=Notional2,Timeinforce=Timeinforce1",
     ]
+    if shutil.which("docker") and not os.environ.get("FINATIC_OPENAPI_USE_NPX"):
+        # Docker needs no local Java; the image tag is the pinned generator version.
+        command = [
+            "docker",
+            "run",
+            "--rm",
+            "-u",
+            f"{os.getuid()}:{os.getgid()}",
+            "-v",
+            f"{ROOT}:/work:ro",
+            "-v",
+            f"{output}:/out",
+            f"openapitools/openapi-generator-cli:v{GENERATOR_VERSION}",
+            *generator_args,
+            "-i",
+            f"/work/{ARTIFACT.relative_to(ROOT).as_posix()}",
+            "-o",
+            "/out",
+        ]
+    else:
+        command = [
+            "npx",
+            "--yes",
+            "@openapitools/openapi-generator-cli",
+            *generator_args,
+            "-i",
+            str(ARTIFACT.relative_to(ROOT)),
+            "-o",
+            str(output),
+        ]
     result = subprocess.run(
         command,
         cwd=ROOT,

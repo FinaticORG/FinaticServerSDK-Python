@@ -23,8 +23,14 @@ class SdkConfig:
     max_retries: int = field(
         default_factory=lambda: int(os.getenv("FINATIC_MAX_RETRIES", "3"))
     )
-    environment: str = field(
-        default_factory=lambda: os.getenv("FINATIC_ENVIRONMENT", "live")
+    # ``None`` means "infer": FINATIC_API_ENVIRONMENT / FINATIC_ENVIRONMENT, then
+    # the API key prefix (``fntc_sandbox_`` is sandbox), then ``live``. See
+    # :func:`resolve_environment`.
+    environment: str | None = field(
+        default_factory=lambda: (
+            os.getenv("FINATIC_API_ENVIRONMENT") or os.getenv("FINATIC_ENVIRONMENT")
+        )
+        or None
     )
 
     log_level: str = field(
@@ -79,3 +85,20 @@ def get_config(overrides: dict[str, Any] | None = None) -> SdkConfig:
                 setattr(config, key, value)
 
     return config
+
+
+SANDBOX_KEY_PREFIX = "fntc_sandbox_"
+
+
+def resolve_environment(api_key: str | None, explicit: str | None = None) -> str:
+    """Environment for a client: explicit setting, else the key prefix, else live.
+
+    An explicit ``environment`` (SDK config or the ``FINATIC_API_ENVIRONMENT`` /
+    ``FINATIC_ENVIRONMENT`` variable, which populate the config default) always
+    wins, so moving between sandbox and live only needs a different key.
+    """
+    if explicit:
+        return explicit
+    if api_key and api_key.startswith(SANDBOX_KEY_PREFIX):
+        return "sandbox"
+    return "live"

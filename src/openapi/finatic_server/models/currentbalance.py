@@ -28,7 +28,7 @@ CURRENTBALANCE_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Currentbalance(BaseModel):
     """
-    Current balance
+    Currentbalance
     """
 
     # data type: str

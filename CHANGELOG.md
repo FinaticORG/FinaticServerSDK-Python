@@ -2,6 +2,20 @@
 
 ## Unreleased (breaking)
 
+- Regenerate the account surface from FinaticAPI 6e52f604 (standard error
+  envelope on every route, order-schema fixes, partial history fields).
+  `scripts/regenerate_openapi.py` now generates with the pinned
+  openapi-generator Docker image (7.18.0) when Docker is available, so no local
+  Java is needed.
+- Add `get_accounts_allocation`, `get_account_allocation`,
+  `get_accounts_value_history`, `get_account_value_history`,
+  `get_accounts_realized_pnl`, `get_account_realized_pnl` and
+  `list_account_fills`.
+- Infer the environment from the API key: `fntc_sandbox_` keys use the sandbox
+  without any other setting. An explicit `environment` (SDK config) or the
+  `FINATIC_API_ENVIRONMENT` / `FINATIC_ENVIRONMENT` variable still wins;
+  otherwise the default stays `live`. `SdkConfig.environment` is now
+  `str | None` (`None` = infer).
 - Licensed under the Apache License, Version 2.0 (was a proprietary license
   that forbade publishing to package registries). Adds a NOTICE file.
 - **BREAKING:** drop Python 3.10 support. `requires-python` is now `>=3.11`
