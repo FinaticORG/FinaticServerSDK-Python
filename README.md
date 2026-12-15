@@ -98,7 +98,7 @@ Fetch the broker schema, then send an idempotent command: the broker schema, the
 schema = await finatic.v1.get_account_order_schema(account_id, "place")
 created = await finatic.v1.create_account_order(
     account_id,
-    {"symbol": "AAPL", "quantity": 1, "side": "BUY", "type": "MARKET"},
+    {"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
     idempotency_key="partner-order-123",
 )
 ```

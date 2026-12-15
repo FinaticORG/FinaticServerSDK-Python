@@ -188,7 +188,7 @@ def test_iterate_order_fills_raises_on_error_and_stops_on_stuck_offset() -> None
     async def collect() -> list[Any]:
         return [f async for f in client.iterate_order_fills("a", "o")]
 
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Listing fills failed: VALIDATION"):
         asyncio.run(collect())
     client, _, _ = make_client(
         [Resp(200, {"data": [1], "meta": {"has_more": True, "next_offset": 0}})]
@@ -222,3 +222,21 @@ def test_resource_iterators_use_page_tokens() -> None:
 
         asyncio.run(drain())
         assert f"/accounts/acct/{resource}" in api.calls[0]["url"]
+
+
+def test_field_from_details_errors_loc() -> None:
+    from src.utils.error_handling import ApiError
+
+    error = ApiError.from_error(
+        {
+            "type": "VALIDATION",
+            "code": "VALIDATION_ERROR",
+            "message": "Invalid order payload for broker: assetType: Field required",
+            "status": 422,
+            "details": {"errors": [{"type": "missing", "loc": ["assetType"]}]},
+        },
+        trace_id="t1",
+    )
+    assert error.field == "assetType"
+    assert error.trace_id == "t1"
+    assert error.status == 422

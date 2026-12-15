@@ -15,6 +15,7 @@ async def paginate(
     *,
     mode: PageMode = "token",
     start: str | int | None = None,
+    label: str | None = None,
 ) -> AsyncIterator[Any]:
     """Yield every row of a paged list call, lazily.
 
@@ -24,7 +25,8 @@ async def paginate(
     ``"offset"`` mode it is an ``int`` offset (``0`` on the first call) taken
     from ``meta.next_offset``. Iteration stops when ``meta.has_more`` is false,
     the token is empty or repeated, or the offset does not advance. A page with
-    errors raises :class:`ApiError`.
+    errors raises :class:`ApiError` (also a ``ValueError``); with ``label`` the text
+    reads ``Listing <label> failed: <code>: <message>``.
 
     @example
     ```python
@@ -42,6 +44,10 @@ async def paginate(
         page = await fetch_page(cursor)
         error = ApiError.from_envelope(page)
         if error is not None:
+            if label:
+                text = f"Listing {label} failed: {error}"
+                error.args = (text,)
+                error.message = text
             raise error
         for row in page.get("data") or []:
             yield row

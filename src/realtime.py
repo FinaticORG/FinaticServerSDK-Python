@@ -322,9 +322,11 @@ class RealtimeClient:
             if generation == self._generation:
                 self._fail(exc)
             return
-        except Exception as exc:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
+            # A failed open (handshake timeout, reset, DNS) is transient: back off and retry
+            # with a fresh ticket instead of ending the stream.
             if generation == self._generation:
-                self._fail(RealtimeError(str(exc) or "WebSocket open failed"))
+                self._schedule_reconnect(False)
             return
         if generation != self._generation:
             await self._close_socket(socket)

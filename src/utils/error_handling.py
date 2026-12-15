@@ -128,7 +128,7 @@ def extract_error_field(error: Mapping[str, Any] | None) -> str | None:
     """Field an error points at.
 
     ``error.field``, else ``error.details.field``, else the first
-    ``error.fields[].path``, else the first 422 ``detail[].loc`` joined by ".".
+    ``error.fields[].path``, else the first ``error.details.errors[].loc``, else the first 422 ``detail[].loc`` joined by ".".
     """
     if not isinstance(error, Mapping):
         return None
@@ -146,6 +146,13 @@ def extract_error_field(error: Mapping[str, Any] | None) -> str | None:
             path = item.get("path") if isinstance(item, Mapping) else None
             if isinstance(path, str) and path:
                 return path
+    if isinstance(details, Mapping):
+        errors = details.get("errors")
+        if isinstance(errors, list):
+            for item in errors:
+                loc = item.get("loc") if isinstance(item, Mapping) else None
+                if isinstance(loc, list) and loc:
+                    return ".".join(str(part) for part in loc)
     detail = error.get("detail")
     if isinstance(detail, list):
         for item in detail:
