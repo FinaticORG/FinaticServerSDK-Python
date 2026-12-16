@@ -18,9 +18,8 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
-from finatic_server.models.commission import Commission
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.fdx_order_leg import FDXOrderLeg
 from finatic_server.models.orderclass import Orderclass
 from finatic_server.models.ordertype import Ordertype
@@ -36,7 +35,7 @@ class FDXBrokerOrder(BaseModel):
     account_id: StrictStr = Field(description="Broker account identifier", alias="accountId")
     broker_order_id: Optional[StrictStr] = Field(default=None, alias="brokerOrderId")
     client_order_id: Optional[StrictStr] = Field(default=None, alias="clientOrderId")
-    commission: Optional[Commission] = None
+    commission: Optional[Union[StrictFloat, StrictInt]] = None
     connection_id: Optional[StrictStr] = Field(default=None, alias="connectionId")
     internal_account_id: Optional[StrictStr] = Field(default=None, alias="internalAccountId")
     legs: Optional[List[FDXOrderLeg]] = Field(default=None, description="Multi-leg orders")
@@ -93,9 +92,6 @@ class FDXBrokerOrder(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of commission
-        if self.commission:
-            _dict['commission'] = self.commission.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in legs (list)
         _items = []
         if self.legs:
@@ -205,7 +201,7 @@ class FDXBrokerOrder(BaseModel):
             "accountId": obj.get("accountId"),
             "brokerOrderId": obj.get("brokerOrderId"),
             "clientOrderId": obj.get("clientOrderId"),
-            "commission": Commission.from_dict(obj["commission"]) if obj.get("commission") is not None else None,
+            "commission": obj.get("commission"),
             "connectionId": obj.get("connectionId"),
             "internalAccountId": obj.get("internalAccountId"),
             "legs": [FDXOrderLeg.from_dict(_item) for _item in obj["legs"]] if obj.get("legs") is not None else None,

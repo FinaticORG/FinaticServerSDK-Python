@@ -254,3 +254,47 @@ def test_distribution_guard_rejects_forbidden_archive_member(
 
     with pytest.raises(RuntimeError, match="built distributions"):
         generator.verify_built_distributions()
+
+
+def test_prune_removes_only_files_previously_generated_from_the_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    generator = _load_generator()
+    generated_root = tmp_path / "src" / "openapi"
+    models = generated_root / "finatic_server" / "models"
+    models.mkdir(parents=True)
+    kept = models / "still_generated.py"
+    superseded = models / "commission1.py"
+    legacy = models / "legacy.py"
+    unknown = models / "never_recorded.py"
+    for path in (kept, superseded, legacy, unknown):
+        path.write_bytes(b"x = 1\n")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(
+        json.dumps(
+            {
+                "files": [
+                    {"path": p.relative_to(generated_root).as_posix(), "provenance": prov}
+                    for p, prov in (
+                        (kept, "current_artifact"),
+                        (superseded, "current_artifact"),
+                        (legacy, "legacy_snapshot"),
+                    )
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(generator, "GENERATED_ROOT", generated_root)
+    monkeypatch.setattr(generator, "ROOT", tmp_path)
+    monkeypatch.setattr(generator, "COMPLETE_MANIFEST", manifest)
+
+    generator.prune_superseded_generated({kept.relative_to(generated_root)})
+
+    assert kept.exists() and legacy.exists() and unknown.exists()
+    assert not superseded.exists()
+    # The guard still rejects a file that was never recorded as generated.
+    monkeypatch.setattr(generator, "legacy_snapshot_content", lambda relative: None)
+    monkeypatch.setattr(generator, "PROVENANCE", manifest)
+    with pytest.raises(RuntimeError, match="neither current-artifact managed"):
+        generator.write_complete_manifest({kept.relative_to(generated_root)})

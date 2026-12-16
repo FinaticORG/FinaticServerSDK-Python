@@ -407,6 +407,29 @@ def legacy_snapshot_content(relative: Path) -> bytes | None:
     return None
 
 
+def prune_superseded_generated(current_files: set[Path]) -> None:
+    """Delete generated files the current artifact no longer produces.
+
+    Only files the committed complete manifest already records as
+    ``current_artifact`` are removed: the generator emitted them for an earlier
+    artifact (for example numeric-suffix inline-schema models such as
+    ``commission1.py`` that disappear when a schema changes shape) and nothing
+    emits them now.  Legacy-snapshot files and any file the manifest has never
+    seen are left alone, so ``write_complete_manifest`` still rejects them.
+    """
+    payload = json.loads(COMPLETE_MANIFEST.read_text(encoding="utf-8"))
+    previously_current = {
+        Path(item["path"])
+        for item in payload.get("files", [])
+        if item.get("provenance") == "current_artifact"
+    }
+    for relative in sorted(
+        (committed_generated_files() & previously_current) - current_files
+    ):
+        (GENERATED_ROOT / relative).unlink()
+        print(f"removed {(GENERATED_ROOT / relative).relative_to(ROOT)}")
+
+
 def write_complete_manifest(current_files: set[Path]) -> None:
     files = []
     for relative in sorted(committed_generated_files()):
@@ -558,6 +581,9 @@ def main() -> int:
                 return 1
             if not synchronize(output, actual, args.write):
                 return 1
+            if args.write:
+                prune_superseded_generated(actual)
+                write_complete_manifest(actual)
             verify_no_forbidden_mcp_public_surface()
             if not verify_complete_manifest(actual):
                 return 1

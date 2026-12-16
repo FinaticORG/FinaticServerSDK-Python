@@ -38,15 +38,15 @@ class UnreconciledInstrument(BaseModel):
     held_quantity: Optional[Union[StrictFloat, StrictInt]] = Field(alias="heldQuantity")
     last_fill_date: Optional[date] = Field(alias="lastFillDate")
     partial_realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="partialRealizedPnl")
-    reason: StrictStr = Field(description="quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.")
+    reason: StrictStr = Field(description="quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker's positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker's positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.")
     symbol: StrictStr
     __properties: ClassVar[List[str]] = ["accountId", "assetClass", "brokerCostBasis", "currency", "fills", "fillsCostBasis", "fillsQuantity", "firstFillDate", "heldQuantity", "lastFillDate", "partialRealizedPnl", "reason", "symbol"]
 
     @field_validator('reason')
     def reason_validate_enum(cls, value):
         """Validates the enum"""
-        if value not in set(['quantity_mismatch', 'cost_basis_mismatch', 'broker_cost_basis_unavailable', 'position_without_fills']):
-            raise ValueError("must be one of enum values ('quantity_mismatch', 'cost_basis_mismatch', 'broker_cost_basis_unavailable', 'position_without_fills')")
+        if value not in set(['quantity_mismatch', 'cost_basis_mismatch', 'broker_cost_basis_unavailable', 'position_without_fills', 'contract_size_unknown', 'expired_no_settlement']):
+            raise ValueError("must be one of enum values ('quantity_mismatch', 'cost_basis_mismatch', 'broker_cost_basis_unavailable', 'position_without_fills', 'contract_size_unknown', 'expired_no_settlement')")
         return value
 
     model_config = ConfigDict(

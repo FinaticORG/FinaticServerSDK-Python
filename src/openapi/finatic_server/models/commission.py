@@ -28,7 +28,7 @@ COMMISSION_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Commission(BaseModel):
     """
-    Total commission for this order (aggregated from fills)
+    Commission fee (can be negative for rebates)
     """
 
     # data type: str

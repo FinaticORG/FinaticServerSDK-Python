@@ -21,7 +21,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.assettype import Assettype
-from finatic_server.models.commission1 import Commission1
+from finatic_server.models.commission import Commission
 from finatic_server.models.contractmultiplier import Contractmultiplier
 from finatic_server.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
 from finatic_server.models.price import Price
@@ -38,7 +38,7 @@ class FDXBrokerOrderFill(BaseModel):
     FDX-style order fill/execution schema.  Represents individual order executions/fills.
     """ # noqa: E501
     asset_type: Assettype = Field(alias="assetType")
-    commission: Optional[Commission1] = None
+    commission: Optional[Commission] = None
     contract_multiplier: Optional[Contractmultiplier] = Field(default=None, alias="contractMultiplier")
     executed_at: datetime = Field(description="Broker execution timestamp", alias="executedAt")
     execution_id: Optional[StrictStr] = Field(default=None, alias="executionId")
@@ -196,7 +196,7 @@ class FDXBrokerOrderFill(BaseModel):
 
         _obj = cls.model_validate({
             "assetType": Assettype.from_dict(obj["assetType"]) if obj.get("assetType") is not None else None,
-            "commission": Commission1.from_dict(obj["commission"]) if obj.get("commission") is not None else None,
+            "commission": Commission.from_dict(obj["commission"]) if obj.get("commission") is not None else None,
             "contractMultiplier": Contractmultiplier.from_dict(obj["contractMultiplier"]) if obj.get("contractMultiplier") is not None else None,
             "executedAt": obj.get("executedAt"),
             "executionId": obj.get("executionId"),

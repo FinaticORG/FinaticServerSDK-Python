@@ -18,6 +18,7 @@ class AccountOrderSchemaResponseDict(TypedDict, total=False):
     brokerId: str
     brokerWireSchema: dict[str, Any] | None
     eventContract: EventContractCapabilityResponseDict
+    orderFeaturesByAssetClass: dict[str, dict[str, Any]]
     orderSchema: dict[str, Any]
     supportedOrderTypesByAssetClass: dict[str, list[str]]
 
@@ -37,7 +38,7 @@ class FDXBrokerOrderDict(TypedDict, total=False):
     accountId: str
     brokerOrderId: str | None
     clientOrderId: str | None
-    commission: str | float | None
+    commission: float | None
     connectionId: str | None
     internalAccountId: str | None
     legs: list[FDXOrderLegDict]
@@ -189,31 +190,31 @@ class FDXOptionInstrumentDetailsDict(TypedDict, total=False):
 
 class FDXOrderLegDict(TypedDict, total=False):
     assetType: Literal['EQUITY', 'OPTION', 'CRYPTO', 'FOREX', 'FUTURE', 'FUTURE_OPTION', 'BOND', 'CFD', 'EVENT_CONTRACT'] | str
-    averageFillPrice: str | float | None
+    averageFillPrice: float | None
     brokerProvidedSymbol: str | None
     contractCode: str | None
-    contractMultiplier: str | float | None
+    contractMultiplier: float | None
     cryptoBaseSymbol: str | None
     cryptoQuoteSymbol: str | None
     expirationDate: str | None
-    filledQuantity: str | float | None
+    filledQuantity: float | None
     futureUnderlyingAssetType: Literal['EQUITY', 'OPTION', 'CRYPTO', 'FOREX', 'FUTURE', 'FUTURE_OPTION', 'BOND', 'CFD', 'EVENT_CONTRACT'] | str | None
     instrument: FDXInstrumentDescriptorDict | None
     legIndex: int
-    limitPrice: str | float | None
-    notional: str | float | None
+    limitPrice: float | None
+    notional: float | None
     optionType: str | None
     positionIntent: Literal['BUY_TO_OPEN', 'BUY_TO_CLOSE', 'SELL_TO_OPEN', 'SELL_TO_CLOSE'] | str | None
-    quantity: str | float
+    quantity: float
     quoteCurrency: str | None
-    remainingQuantity: str | float | None
+    remainingQuantity: float | None
     securityId: str
     securityIdType: Literal['SYMBOL', 'CUSIP', 'ISIN', 'CONTRACT_CODE'] | str
     side: Literal['BUY', 'SELL', 'UNKNOWN'] | str
-    stopPrice: str | float | None
-    strikePrice: str | float | None
-    tickSize: str | float | None
-    tickValue: str | float | None
+    stopPrice: float | None
+    strikePrice: float | None
+    tickSize: float | None
+    tickValue: float | None
     underlyingSymbol: str | None
 
 

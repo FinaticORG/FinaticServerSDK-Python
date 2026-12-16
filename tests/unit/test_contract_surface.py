@@ -90,6 +90,7 @@ def test_event_contract_models_are_public_and_fail_closed() -> None:
             "orderSchema": {"type": "object"},
             "brokerWireSchema": None,
             "supportedOrderTypesByAssetClass": {"EVENT_CONTRACT": ["MARKET"]},
+            "orderFeaturesByAssetClass": {"EVENT_CONTRACT": {"fractional": False}},
             "eventContract": capability.to_dict(),
         }
     )
