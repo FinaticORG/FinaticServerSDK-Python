@@ -21,6 +21,7 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.currency_allocation import CurrencyAllocation
+from finatic_server.models.out_of_date_account import OutOfDateAccount
 from finatic_server.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,11 +33,12 @@ class AccountAllocation(BaseModel):
     as_of_date: date = Field(description="Requested day; each account uses its latest snapshot day.", alias="asOfDate")
     currencies: List[CurrencyAllocation]
     oldest_snapshot_date: Optional[date] = Field(alias="oldestSnapshotDate")
+    out_of_date_accounts: Optional[List[OutOfDateAccount]] = Field(default=None, description="Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.", alias="outOfDateAccounts")
     scope: StrictStr
     total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
     total_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="totalValue")
     total_value_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.", alias="totalValueByCurrency")
-    __properties: ClassVar[List[str]] = ["asOfDate", "currencies", "oldestSnapshotDate", "scope", "totalCurrency", "totalValue", "totalValueByCurrency"]
+    __properties: ClassVar[List[str]] = ["asOfDate", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "totalCurrency", "totalValue", "totalValueByCurrency"]
 
     @field_validator('scope')
     def scope_validate_enum(cls, value):
@@ -91,6 +93,13 @@ class AccountAllocation(BaseModel):
                 if _item_currencies:
                     _items.append(_item_currencies.to_dict())
             _dict['currencies'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in out_of_date_accounts (list)
+        _items = []
+        if self.out_of_date_accounts:
+            for _item_out_of_date_accounts in self.out_of_date_accounts:
+                if _item_out_of_date_accounts:
+                    _items.append(_item_out_of_date_accounts.to_dict())
+            _dict['outOfDateAccounts'] = _items
         # override the default output from pydantic by calling `to_dict()` of each value in total_value_by_currency (dict)
         _field_dict = {}
         if self.total_value_by_currency:
@@ -128,6 +137,7 @@ class AccountAllocation(BaseModel):
             "asOfDate": obj.get("asOfDate"),
             "currencies": [CurrencyAllocation.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "oldestSnapshotDate": obj.get("oldestSnapshotDate"),
+            "outOfDateAccounts": [OutOfDateAccount.from_dict(_item) for _item in obj["outOfDateAccounts"]] if obj.get("outOfDateAccounts") is not None else None,
             "scope": obj.get("scope"),
             "totalCurrency": obj.get("totalCurrency"),
             "totalValue": obj.get("totalValue"),

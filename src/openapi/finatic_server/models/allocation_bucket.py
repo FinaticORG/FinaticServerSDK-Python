@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,8 +32,19 @@ class AllocationBucket(BaseModel):
     key: StrictStr = Field(description="Asset class, broker id, account id, symbol or user id, by breakdown. 'cash' and 'unattributed' are their own slices.")
     positions: StrictInt = Field(description="Positions in the slice.")
     value: Union[StrictFloat, StrictInt] = Field(description="Broker-reported value of the slice.")
+    value_source: Optional[StrictStr] = Field(default=None, alias="valueSource")
     weight: Optional[Union[StrictFloat, StrictInt]]
-    __properties: ClassVar[List[str]] = ["assetClass", "broker", "instrumentId", "key", "positions", "value", "weight"]
+    __properties: ClassVar[List[str]] = ["assetClass", "broker", "instrumentId", "key", "positions", "value", "valueSource", "weight"]
+
+    @field_validator('value_source')
+    def value_source_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['broker', 'calculated']):
+            raise ValueError("must be one of enum values ('broker', 'calculated')")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -89,6 +100,11 @@ class AllocationBucket(BaseModel):
         if self.instrument_id is None and "instrument_id" in self.model_fields_set:
             _dict['instrumentId'] = None
 
+        # set to None if value_source (nullable) is None
+        # and model_fields_set contains the field
+        if self.value_source is None and "value_source" in self.model_fields_set:
+            _dict['valueSource'] = None
+
         # set to None if weight (nullable) is None
         # and model_fields_set contains the field
         if self.weight is None and "weight" in self.model_fields_set:
@@ -112,6 +128,7 @@ class AllocationBucket(BaseModel):
             "key": obj.get("key"),
             "positions": obj.get("positions"),
             "value": obj.get("value"),
+            "valueSource": obj.get("valueSource"),
             "weight": obj.get("weight")
         })
         return _obj

@@ -17,8 +17,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,7 +29,18 @@ class NotComputed(BaseModel):
     asset_class: StrictStr = Field(alias="assetClass")
     fills: StrictInt
     reason: StrictStr
-    __properties: ClassVar[List[str]] = ["assetClass", "fills", "reason"]
+    reason_code: Optional[StrictStr] = Field(default='asset_type_not_supported', alias="reasonCode")
+    __properties: ClassVar[List[str]] = ["assetClass", "fills", "reason", "reasonCode"]
+
+    @field_validator('reason_code')
+    def reason_code_validate_enum(cls, value):
+        """Validates the enum"""
+        if value is None:
+            return value
+
+        if value not in set(['asset_type_not_supported', 'side_not_buy_or_sell']):
+            raise ValueError("must be one of enum values ('asset_type_not_supported', 'side_not_buy_or_sell')")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -84,6 +95,7 @@ class NotComputed(BaseModel):
         _obj = cls.model_validate({
             "assetClass": obj.get("assetClass"),
             "fills": obj.get("fills"),
-            "reason": obj.get("reason")
+            "reason": obj.get("reason"),
+            "reasonCode": obj.get("reasonCode") if obj.get("reasonCode") is not None else 'asset_type_not_supported'
         })
         return _obj

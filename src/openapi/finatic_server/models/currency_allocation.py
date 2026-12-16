@@ -21,6 +21,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, Stri
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.allocation_bucket import AllocationBucket
 from finatic_server.models.concentration import Concentration
+from finatic_server.models.open_position import OpenPosition
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -41,11 +42,13 @@ class CurrencyAllocation(BaseModel):
     missing_accounts: Optional[StrictInt] = Field(default=0, description="Accounts without a recent snapshot.", alias="missingAccounts")
     notional_exposure: List[AllocationBucket] = Field(description="Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices.", alias="notionalExposure")
     observed_total_value: Union[StrictFloat, StrictInt] = Field(description="Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.", alias="observedTotalValue")
+    open_positions: Optional[List[OpenPosition]] = Field(default=None, description="Every open position (up to 500): valued ones first by absolute value, then the ones without a value.", alias="openPositions")
+    open_positions_total: Optional[StrictInt] = Field(default=0, description="Open positions before the row cap.", alias="openPositionsTotal")
     partial: Optional[StrictBool] = Field(default=False, description="True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.")
     positions_value: Union[StrictFloat, StrictInt] = Field(description="Sum of valued positions.", alias="positionsValue")
     total_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="totalValue")
     unattributed_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="unattributedValue")
-    __properties: ClassVar[List[str]] = ["accounts", "byAccount", "byAssetClass", "byBroker", "bySymbol", "byUser", "cash", "concentration", "currency", "missingAccountIds", "missingAccounts", "notionalExposure", "observedTotalValue", "partial", "positionsValue", "totalValue", "unattributedValue"]
+    __properties: ClassVar[List[str]] = ["accounts", "byAccount", "byAssetClass", "byBroker", "bySymbol", "byUser", "cash", "concentration", "currency", "missingAccountIds", "missingAccounts", "notionalExposure", "observedTotalValue", "openPositions", "openPositionsTotal", "partial", "positionsValue", "totalValue", "unattributedValue"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -131,6 +134,13 @@ class CurrencyAllocation(BaseModel):
                 if _item_notional_exposure:
                     _items.append(_item_notional_exposure.to_dict())
             _dict['notionalExposure'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in open_positions (list)
+        _items = []
+        if self.open_positions:
+            for _item_open_positions in self.open_positions:
+                if _item_open_positions:
+                    _items.append(_item_open_positions.to_dict())
+            _dict['openPositions'] = _items
         # set to None if by_user (nullable) is None
         # and model_fields_set contains the field
         if self.by_user is None and "by_user" in self.model_fields_set:
@@ -181,6 +191,8 @@ class CurrencyAllocation(BaseModel):
             "missingAccounts": obj.get("missingAccounts") if obj.get("missingAccounts") is not None else 0,
             "notionalExposure": [AllocationBucket.from_dict(_item) for _item in obj["notionalExposure"]] if obj.get("notionalExposure") is not None else None,
             "observedTotalValue": obj.get("observedTotalValue"),
+            "openPositions": [OpenPosition.from_dict(_item) for _item in obj["openPositions"]] if obj.get("openPositions") is not None else None,
+            "openPositionsTotal": obj.get("openPositionsTotal") if obj.get("openPositionsTotal") is not None else 0,
             "partial": obj.get("partial") if obj.get("partial") is not None else False,
             "positionsValue": obj.get("positionsValue"),
             "totalValue": obj.get("totalValue"),

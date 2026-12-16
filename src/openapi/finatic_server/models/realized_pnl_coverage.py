@@ -19,7 +19,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from finatic_server.models.broker_realized_check import BrokerRealizedCheck
 from finatic_server.models.coverage_date_range import CoverageDateRange
+from finatic_server.models.coverage_exclusion import CoverageExclusion
 from finatic_server.models.unreconciled_instrument import UnreconciledInstrument
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,17 +30,21 @@ class RealizedPnlCoverage(BaseModel):
     """
     How much of the trading the estimate covers.
     """ # noqa: E501
+    broker_checks: Optional[List[BrokerRealizedCheck]] = Field(default=None, description="Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false.", alias="brokerChecks")
     coverage_ratio: Optional[Union[StrictFloat, StrictInt]] = Field(alias="coverageRatio")
     date_range: CoverageDateRange = Field(description="First and last fill of the included instruments.", alias="dateRange")
+    exclusions: Optional[List[CoverageExclusion]] = Field(default=None, description="Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.")
     fills_excluded: StrictInt = Field(alias="fillsExcluded")
+    fills_expired_unsettled: Optional[StrictInt] = Field(default=0, description="Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded.", alias="fillsExpiredUnsettled")
     fills_included: StrictInt = Field(alias="fillsIncluded")
-    fills_not_computed: StrictInt = Field(description="Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage.", alias="fillsNotComputed")
+    fills_not_computed: StrictInt = Field(description="Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported).", alias="fillsNotComputed")
+    fills_without_fee: Optional[StrictInt] = Field(default=0, description="Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).", alias="fillsWithoutFee")
     instruments_excluded: StrictInt = Field(alias="instrumentsExcluded")
     instruments_included: StrictInt = Field(alias="instrumentsIncluded")
     min_coverage_ratio: Union[StrictFloat, StrictInt] = Field(description="Ratio below which the headline figure is not shown.", alias="minCoverageRatio")
-    sufficient: StrictBool = Field(description="True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).")
+    sufficient: StrictBool = Field(description="True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).")
     unreconciled_instruments: List[UnreconciledInstrument] = Field(description="Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals.", alias="unreconciledInstruments")
-    __properties: ClassVar[List[str]] = ["coverageRatio", "dateRange", "fillsExcluded", "fillsIncluded", "fillsNotComputed", "instrumentsExcluded", "instrumentsIncluded", "minCoverageRatio", "sufficient", "unreconciledInstruments"]
+    __properties: ClassVar[List[str]] = ["brokerChecks", "coverageRatio", "dateRange", "exclusions", "fillsExcluded", "fillsExpiredUnsettled", "fillsIncluded", "fillsNotComputed", "fillsWithoutFee", "instrumentsExcluded", "instrumentsIncluded", "minCoverageRatio", "sufficient", "unreconciledInstruments"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -79,9 +85,23 @@ class RealizedPnlCoverage(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in broker_checks (list)
+        _items = []
+        if self.broker_checks:
+            for _item_broker_checks in self.broker_checks:
+                if _item_broker_checks:
+                    _items.append(_item_broker_checks.to_dict())
+            _dict['brokerChecks'] = _items
         # override the default output from pydantic by calling `to_dict()` of date_range
         if self.date_range:
             _dict['dateRange'] = self.date_range.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in exclusions (list)
+        _items = []
+        if self.exclusions:
+            for _item_exclusions in self.exclusions:
+                if _item_exclusions:
+                    _items.append(_item_exclusions.to_dict())
+            _dict['exclusions'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in unreconciled_instruments (list)
         _items = []
         if self.unreconciled_instruments:
@@ -106,11 +126,15 @@ class RealizedPnlCoverage(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "brokerChecks": [BrokerRealizedCheck.from_dict(_item) for _item in obj["brokerChecks"]] if obj.get("brokerChecks") is not None else None,
             "coverageRatio": obj.get("coverageRatio"),
             "dateRange": CoverageDateRange.from_dict(obj["dateRange"]) if obj.get("dateRange") is not None else None,
+            "exclusions": [CoverageExclusion.from_dict(_item) for _item in obj["exclusions"]] if obj.get("exclusions") is not None else None,
             "fillsExcluded": obj.get("fillsExcluded"),
+            "fillsExpiredUnsettled": obj.get("fillsExpiredUnsettled") if obj.get("fillsExpiredUnsettled") is not None else 0,
             "fillsIncluded": obj.get("fillsIncluded"),
             "fillsNotComputed": obj.get("fillsNotComputed"),
+            "fillsWithoutFee": obj.get("fillsWithoutFee") if obj.get("fillsWithoutFee") is not None else 0,
             "instrumentsExcluded": obj.get("instrumentsExcluded"),
             "instrumentsIncluded": obj.get("instrumentsIncluded"),
             "minCoverageRatio": obj.get("minCoverageRatio"),
