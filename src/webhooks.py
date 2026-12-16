@@ -20,7 +20,7 @@ import json
 import re
 from collections.abc import Mapping
 from datetime import datetime, timezone
-from typing import Any, get_args, get_type_hints
+from typing import Any, Literal, TypedDict, get_args, get_type_hints
 
 from pydantic import ValidationError, field_validator
 
@@ -40,10 +40,38 @@ KNOWN_WEBHOOK_EVENT_TYPES: frozenset[str] = frozenset(
     get_args(get_type_hints(FDXWebhookPayloadDict)["eventType"])
 )
 #: Grouped-sync events whose ``data`` is an ``FDXSyncSummaryData``.
+#: ``account.orders.updated`` is deprecated: it is no longer sent. Use the
+#: ``order.*`` events and the counts on ``account.sync.succeeded``
+#: (``SyncSucceededCountsDict``). It stays here so old stored events still decode.
 GROUPED_SYNC_EVENT_RESOURCES: dict[str, str] = {
     "account.orders.updated": "orders",
     "account.transactions.updated": "transactions",
 }
+
+
+class SyncResourceCountsDict(TypedDict, total=False):
+    """Counts for one resource on ``account.sync.succeeded``.
+
+    ``records`` is what this sync covered (rows received from the broker for
+    the account), not the account total. ``0`` means the broker returned none;
+    a missing key means unknown, never zero. The other counts appear only
+    where they are exact.
+    """
+
+    records: int
+    created: int
+    updated: int
+    deleted: int
+    unchanged: int
+    fillsCreated: int
+
+
+class SyncSucceededCountsDict(TypedDict, total=False):
+    """Additive fields in ``data`` of ``account.sync.succeeded``."""
+
+    syncType: Literal["initial", "poll", "reconcile", "orderRefresh"]
+    changeCounts: dict[str, SyncResourceCountsDict]
+    historyCoverage: dict[str, object]
 
 
 class WebhookEvent(FDXWebhookPayload):
@@ -286,6 +314,8 @@ __all__ = [
     "DEFAULT_TOLERANCE_SECONDS",
     "GROUPED_SYNC_EVENT_RESOURCES",
     "KNOWN_WEBHOOK_EVENT_TYPES",
+    "SyncResourceCountsDict",
+    "SyncSucceededCountsDict",
     "WebhookEvent",
     "WebhookVerificationError",
     "decode_grouped_sync_webhook",
