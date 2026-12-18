@@ -18,7 +18,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.fdx_history_coverage_receipt import FDXHistoryCoverageReceipt
 from finatic_server.models.fdx_persistence_audit_receipt import FDXPersistenceAuditReceipt
 from typing import Optional, Set
@@ -28,7 +28,7 @@ class FDXSyncCompletionEvidence(BaseModel):
     """
     Versioned, privacy-safe order completion evidence.
     """ # noqa: E501
-    history_coverage: FDXHistoryCoverageReceipt = Field(alias="historyCoverage")
+    history_coverage: Optional[FDXHistoryCoverageReceipt] = Field(alias="historyCoverage")
     persistence_audit: FDXPersistenceAuditReceipt = Field(alias="persistenceAudit")
     additional_properties: Dict[str, Any] = {}
     __properties: ClassVar[List[str]] = ["historyCoverage", "persistenceAudit"]
@@ -84,6 +84,11 @@ class FDXSyncCompletionEvidence(BaseModel):
         if self.additional_properties is not None:
             for _key, _value in self.additional_properties.items():
                 _dict[_key] = _value
+
+        # set to None if history_coverage (nullable) is None
+        # and model_fields_set contains the field
+        if self.history_coverage is None and "history_coverage" in self.model_fields_set:
+            _dict['historyCoverage'] = None
 
         return _dict
 

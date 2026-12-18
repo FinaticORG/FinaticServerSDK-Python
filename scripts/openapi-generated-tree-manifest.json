@@ -4,10 +4,10 @@
     "generator": "@openapitools/openapi-generator-cli",
     "generator_library": "asyncio",
     "generator_version": "7.18.0",
-    "sha256": "77ceec306287ede39dbd056b66205d8042f41fdf747229dbc43c9bf66ab57da2",
-    "source_ref": "331e51abaa99dcfc11e4fdc61c5d9ba9402965be",
+    "sha256": "601fee9731f7108a2525bd69a2648d5ef2055fb6e91d98c7568165ecc80c23ee",
+    "source_ref": "8924fc98946dab5fbfa5056fcac9a0a36cda8d16",
     "source_repo": "FinaticORG/FinaticAPI",
-    "source_sha": "331e51abaa99dcfc11e4fdc61c5d9ba9402965be"
+    "source_sha": "8924fc98946dab5fbfa5056fcac9a0a36cda8d16"
   },
   "files": [
     {
@@ -448,7 +448,7 @@
     {
       "path": "finatic_server/models/data.py",
       "provenance": "current_artifact",
-      "sha256": "2d655259c842961204d143ded1aa246ee43a72b524bbcad8fb9aa12649e8648c"
+      "sha256": "305b87a0890ffcc9a9ecd4b9ae116315148fb2dc3a91017679345b50b8ad8aa6"
     },
     {
       "path": "finatic_server/models/day_tif.py",
@@ -563,7 +563,7 @@
     {
       "path": "finatic_server/models/fdx_broker_transaction.py",
       "provenance": "current_artifact",
-      "sha256": "c31e6f5cd38469ebbc9e2432bff4a567b30fe12440314c2d81e7b32b13dc2cf9"
+      "sha256": "fa591b10ce805810067a9cd3ab006f259e6a6b33c1ddb691a604edc56b7ec7de"
     },
     {
       "path": "finatic_server/models/fdx_consent_grant.py",
@@ -671,9 +671,24 @@
       "sha256": "e7b1bb8d198e4f61889eb6e0cd4afa77a234a8310ffae91d5e7f96a95dcc31a9"
     },
     {
+      "path": "finatic_server/models/fdx_sync_change_counts.py",
+      "provenance": "current_artifact",
+      "sha256": "4cef37b4293040c258dd39822f9b0d83e3712340f3c69c74780c315ec0bf8aca"
+    },
+    {
       "path": "finatic_server/models/fdx_sync_completion_evidence.py",
       "provenance": "current_artifact",
-      "sha256": "d63e93aab6548ce35aff925990dd5cc1291cd1f3969474df3db174f3b31b2f4f"
+      "sha256": "88ff5662154f185869053e4363a259ff802235003a49c63ac8ecd40157c0f848"
+    },
+    {
+      "path": "finatic_server/models/fdx_sync_resource_counts.py",
+      "provenance": "current_artifact",
+      "sha256": "fd5f794376f6c0f1b995a63ef957877147615c36011c10624a8a18cc1eb63084"
+    },
+    {
+      "path": "finatic_server/models/fdx_sync_succeeded_data.py",
+      "provenance": "current_artifact",
+      "sha256": "8ae7c0eee28ec4d5bf2eb154e016c18ec5f76bc4aa0ee75f90ccd8c8520c7d1a"
     },
     {
       "path": "finatic_server/models/fdx_sync_summary_change_counts.py",

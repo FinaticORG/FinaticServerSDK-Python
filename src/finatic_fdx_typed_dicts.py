@@ -243,9 +243,31 @@ class FDXPersistenceAuditReceiptDict(TypedDict, total=False):
     version: Literal[1]
 
 
+class FDXSyncChangeCountsDict(TypedDict, total=False):
+    balances: FDXSyncResourceCountsDict | None
+    orders: FDXSyncResourceCountsDict | None
+    positions: FDXSyncResourceCountsDict | None
+    transactions: FDXSyncResourceCountsDict | None
+
+
 class FDXSyncCompletionEvidenceDict(TypedDict, total=False):
     historyCoverage: FDXHistoryCoverageReceiptDict
     persistenceAudit: FDXPersistenceAuditReceiptDict
+
+
+class FDXSyncResourceCountsDict(TypedDict, total=False):
+    created: int | None
+    deleted: int | None
+    fillsCreated: int | None
+    records: int | None
+    unchanged: int | None
+    updated: int | None
+
+
+class FDXSyncSucceededDataDict(TypedDict, total=False):
+    changeCounts: FDXSyncChangeCountsDict | None
+    historyCoverage: FDXHistoryCoverageReceiptDict | None
+    syncType: Literal['initial', 'poll', 'reconcile', 'orderRefresh'] | None
 
 
 class FDXSyncSummaryChangeCountsDict(TypedDict, total=False):
@@ -274,7 +296,7 @@ class FDXWebhookPayloadDict(TypedDict, total=False):
     accountId: str | None
     companyAccountId: str
     createdAt: str
-    data: dict[str, Any] | FDXSyncSummaryDataDict
+    data: dict[str, Any] | FDXSyncSummaryDataDict | FDXSyncSucceededDataDict
     environment: Literal['live', 'sandbox']
     eventId: str
     eventType: Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']
