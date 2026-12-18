@@ -20,6 +20,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from finatic_server.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
 from finatic_server.models.transactionamount import Transactionamount
 from typing import Optional, Set
 from typing_extensions import Self
@@ -32,6 +33,7 @@ class FDXBrokerTransaction(BaseModel):
     currency: Optional[StrictStr] = None
     description: Optional[StrictStr] = None
     id: StrictStr = Field(description="Unique transaction identifier (UUID)")
+    instrument: Optional[FDXInstrumentDescriptor] = None
     memo: Optional[StrictStr] = None
     metadata: Optional[Dict[str, Any]] = None
     posted_date: Optional[datetime] = Field(default=None, alias="postedDate")
@@ -41,7 +43,7 @@ class FDXBrokerTransaction(BaseModel):
     transaction_id: Optional[StrictStr] = Field(default=None, alias="transactionId")
     transaction_type: StrictStr = Field(description="Transaction type (DEPOSIT, WITHDRAWAL, DIVIDEND, etc.)", alias="transactionType")
     unit_code: StrictStr = Field(description="Canonical unit identifier (USD, EUR, BTC, ETH, etc.)", alias="unitCode")
-    __properties: ClassVar[List[str]] = ["accountId", "currency", "description", "id", "memo", "metadata", "postedDate", "status", "transactionAmount", "transactionDate", "transactionId", "transactionType", "unitCode"]
+    __properties: ClassVar[List[str]] = ["accountId", "currency", "description", "id", "instrument", "memo", "metadata", "postedDate", "status", "transactionAmount", "transactionDate", "transactionId", "transactionType", "unitCode"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -82,6 +84,9 @@ class FDXBrokerTransaction(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of instrument
+        if self.instrument:
+            _dict['instrument'] = self.instrument.to_dict()
         # override the default output from pydantic by calling `to_dict()` of transaction_amount
         if self.transaction_amount:
             _dict['transactionAmount'] = self.transaction_amount.to_dict()
@@ -94,6 +99,11 @@ class FDXBrokerTransaction(BaseModel):
         # and model_fields_set contains the field
         if self.description is None and "description" in self.model_fields_set:
             _dict['description'] = None
+
+        # set to None if instrument (nullable) is None
+        # and model_fields_set contains the field
+        if self.instrument is None and "instrument" in self.model_fields_set:
+            _dict['instrument'] = None
 
         # set to None if memo (nullable) is None
         # and model_fields_set contains the field
@@ -131,6 +141,7 @@ class FDXBrokerTransaction(BaseModel):
             "currency": obj.get("currency"),
             "description": obj.get("description"),
             "id": obj.get("id"),
+            "instrument": FDXInstrumentDescriptor.from_dict(obj["instrument"]) if obj.get("instrument") is not None else None,
             "memo": obj.get("memo"),
             "metadata": obj.get("metadata"),
             "postedDate": obj.get("postedDate"),

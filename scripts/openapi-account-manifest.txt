@@ -72,7 +72,10 @@ src/openapi/finatic_server/models/fdx_persistence_audit_receipt.py
 src/openapi/finatic_server/models/fdx_position_side.py
 src/openapi/finatic_server/models/fdx_position_status.py
 src/openapi/finatic_server/models/fdx_security_id_type.py
+src/openapi/finatic_server/models/fdx_sync_change_counts.py
 src/openapi/finatic_server/models/fdx_sync_completion_evidence.py
+src/openapi/finatic_server/models/fdx_sync_resource_counts.py
+src/openapi/finatic_server/models/fdx_sync_succeeded_data.py
 src/openapi/finatic_server/models/fdx_sync_summary_change_counts.py
 src/openapi/finatic_server/models/fdx_sync_summary_data.py
 src/openapi/finatic_server/models/fdx_sync_summary_result.py
