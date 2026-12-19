@@ -157,13 +157,31 @@ V1_DATA_OPERATION_METHODS = {
         "/api/v1/accounts/{accountId}/transactions",
     ): "list_transactions",
     ("GET", "/api/v1/accounts/analytics/behavior"): "get_accounts_behavior_analytics",
-    ("GET", "/api/v1/accounts/{accountId}/analytics/behavior"): "get_account_behavior_analytics",
-    ("GET", "/api/v1/accounts/analytics/concentration"): "get_accounts_concentration_analytics",
-    ("GET", "/api/v1/accounts/{accountId}/analytics/concentration"): "get_account_concentration_analytics",
-    ("GET", "/api/v1/accounts/analytics/risk-adjusted"): "get_accounts_risk_adjusted_analytics",
-    ("GET", "/api/v1/accounts/{accountId}/analytics/risk-adjusted"): "get_account_risk_adjusted_analytics",
+    (
+        "GET",
+        "/api/v1/accounts/{accountId}/analytics/behavior",
+    ): "get_account_behavior_analytics",
+    (
+        "GET",
+        "/api/v1/accounts/analytics/concentration",
+    ): "get_accounts_concentration_analytics",
+    (
+        "GET",
+        "/api/v1/accounts/{accountId}/analytics/concentration",
+    ): "get_account_concentration_analytics",
+    (
+        "GET",
+        "/api/v1/accounts/analytics/risk-adjusted",
+    ): "get_accounts_risk_adjusted_analytics",
+    (
+        "GET",
+        "/api/v1/accounts/{accountId}/analytics/risk-adjusted",
+    ): "get_account_risk_adjusted_analytics",
     ("GET", "/api/v1/accounts/{accountId}/holdings"): "list_account_holdings",
-    ("GET", "/api/v1/accounts/{accountId}/holdings/changes"): "list_account_holdings_changes",
+    (
+        "GET",
+        "/api/v1/accounts/{accountId}/holdings/changes",
+    ): "list_account_holdings_changes",
     ("GET", "/api/v1/accounts/allocation"): "get_accounts_allocation",
     ("GET", "/api/v1/accounts/history"): "get_accounts_value_history",
     ("GET", "/api/v1/accounts/realized-pnl"): "get_accounts_realized_pnl",
@@ -201,12 +219,7 @@ V1_DATA_OPERATION_METHODS = {
 
 
 def _v1_openapi_operations() -> set[tuple[str, str]]:
-    artifact_path = (
-        Path(__file__).resolve().parents[2]
-        / "artifacts"
-        / "openapi"
-        / "finaticapi-v1.json"
-    )
+    artifact_path = Path(__file__).resolve().parents[2] / "spec" / "finaticapi-v1.json"
     schema = json.loads(artifact_path.read_text(encoding="utf-8"))
     operations: set[tuple[str, str]] = set()
     for path, path_item in schema["paths"].items():

@@ -19,21 +19,20 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from uuid import UUID
 from typing import Optional, Set
 from typing_extensions import Self
-from pydantic_core import to_jsonable_python
 
 class CreateSessionRequest(BaseModel):
     """
     Create-session request.
     """ # noqa: E501
     device_info: Optional[Dict[str, StrictStr]] = Field(default=None, alias="deviceInfo")
-    additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["deviceInfo"]
+    user_id: Optional[UUID] = Field(default=None, alias="userId")
+    __properties: ClassVar[List[str]] = ["deviceInfo", "userId"]
 
     model_config = ConfigDict(
-        validate_by_name=True,
-        validate_by_alias=True,
+        populate_by_name=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -45,7 +44,8 @@ class CreateSessionRequest(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(to_jsonable_python(self.to_dict()))
+        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
+        return json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -61,10 +61,8 @@ class CreateSessionRequest(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
-        * Fields in `self.additional_properties` are added to the output dict.
         """
         excluded_fields: Set[str] = set([
-            "additional_properties",
         ])
 
         _dict = self.model_dump(
@@ -72,15 +70,15 @@ class CreateSessionRequest(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # puts key-value pairs in additional_properties in the top level
-        if self.additional_properties is not None:
-            for _key, _value in self.additional_properties.items():
-                _dict[_key] = _value
-
         # set to None if device_info (nullable) is None
         # and model_fields_set contains the field
         if self.device_info is None and "device_info" in self.model_fields_set:
             _dict['deviceInfo'] = None
+
+        # set to None if user_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.user_id is None and "user_id" in self.model_fields_set:
+            _dict['userId'] = None
 
         return _dict
 
@@ -94,13 +92,7 @@ class CreateSessionRequest(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "deviceInfo": obj.get("deviceInfo")
+            "deviceInfo": obj.get("deviceInfo"),
+            "userId": obj.get("userId")
         })
-        # store additional fields in additional_properties
-        for _key in obj.keys():
-            if _key not in cls.__properties:
-                _obj.additional_properties[_key] = obj.get(_key)
-
         return _obj
-
-

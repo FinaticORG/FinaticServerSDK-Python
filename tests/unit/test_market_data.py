@@ -18,7 +18,6 @@ def test_beta_generated_clients_not_shipped_in_current_surface() -> None:
 
     removed_api_modules = {
         "brokers_api.py",
-        "company_api.py",
         "core_api.py",
         "mcp_api.py",
         "mt_connectors_api.py",

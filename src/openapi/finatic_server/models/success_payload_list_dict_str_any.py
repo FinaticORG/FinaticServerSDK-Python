@@ -19,6 +19,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
+from finatic_server.models.fdxv1_account import FDXV1Account
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -26,7 +27,7 @@ class SuccessPayloadListDictStrAny(BaseModel):
     """
     SuccessPayloadListDictStrAny
     """ # noqa: E501
-    data: Optional[List[Dict[str, Any]]] = None
+    data: Optional[List[FDXV1Account]] = None
     meta: Optional[Dict[str, Any]] = None
     __properties: ClassVar[List[str]] = ["data", "meta"]
 
@@ -69,6 +70,13 @@ class SuccessPayloadListDictStrAny(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in data (list)
+        _items = []
+        if self.data:
+            for _item_data in self.data:
+                if _item_data:
+                    _items.append(_item_data.to_dict())
+            _dict['data'] = _items
         # set to None if data (nullable) is None
         # and model_fields_set contains the field
         if self.data is None and "data" in self.model_fields_set:
@@ -91,7 +99,7 @@ class SuccessPayloadListDictStrAny(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "data": obj.get("data"),
+            "data": [FDXV1Account.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
             "meta": obj.get("meta")
         })
         return _obj

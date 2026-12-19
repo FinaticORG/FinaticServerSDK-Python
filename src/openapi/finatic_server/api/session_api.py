@@ -19,11 +19,12 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictStr
 from typing import Optional
 from typing_extensions import Annotated
-from finatic_server.models.finatic_response_portal_url_response import FinaticResponsePortalUrlResponse
-from finatic_server.models.finatic_response_session_response_data import FinaticResponseSessionResponseData
-from finatic_server.models.finatic_response_session_user_response import FinaticResponseSessionUserResponse
-from finatic_server.models.finatic_response_token_response_data import FinaticResponseTokenResponseData
+from finatic_server.models.finatic_environment import FinaticEnvironment
+from finatic_server.models.portal_url_response_envelope import PortalUrlResponseEnvelope
+from finatic_server.models.session_response_data_envelope import SessionResponseDataEnvelope
 from finatic_server.models.session_start_request import SessionStartRequest
+from finatic_server.models.session_user_response_envelope import SessionUserResponseEnvelope
+from finatic_server.models.token_response_data_envelope import TokenResponseDataEnvelope
 
 from finatic_server.api_client import ApiClient, RequestSerialized
 from finatic_server.api_response import ApiResponse
@@ -44,9 +45,10 @@ class SessionApi:
 
 
     @validate_call
-    async def get_portal_url_api_v1_session_portal_get(
+    async def get_portal_url(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -59,13 +61,15 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponsePortalUrlResponse:
+    ) -> PortalUrlResponseEnvelope:
         """Get Portal Url
 
         Get a portal URL with token for a session.  The session must be in ACTIVE or AUTHENTICATING state and the request must come from the same device that initiated the session. Device info is automatically validated from the request.
 
         :param session_id: Session ID (required)
         :type session_id: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -88,8 +92,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_portal_url_api_v1_session_portal_get_serialize(
+        _param = self._get_portal_url_serialize(
             session_id=session_id,
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -97,7 +102,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponsePortalUrlResponse",
+            '200': "PortalUrlResponseEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -120,9 +125,10 @@ class SessionApi:
 
 
     @validate_call
-    async def get_portal_url_api_v1_session_portal_get_with_http_info(
+    async def get_portal_url_with_http_info(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -135,13 +141,15 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponsePortalUrlResponse]:
+    ) -> ApiResponse[PortalUrlResponseEnvelope]:
         """Get Portal Url
 
         Get a portal URL with token for a session.  The session must be in ACTIVE or AUTHENTICATING state and the request must come from the same device that initiated the session. Device info is automatically validated from the request.
 
         :param session_id: Session ID (required)
         :type session_id: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -164,8 +172,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_portal_url_api_v1_session_portal_get_serialize(
+        _param = self._get_portal_url_serialize(
             session_id=session_id,
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -173,7 +182,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponsePortalUrlResponse",
+            '200': "PortalUrlResponseEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -196,9 +205,10 @@ class SessionApi:
 
 
     @validate_call
-    async def get_portal_url_api_v1_session_portal_get_without_preload_content(
+    async def get_portal_url_without_preload_content(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -218,6 +228,8 @@ class SessionApi:
 
         :param session_id: Session ID (required)
         :type session_id: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -240,8 +252,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_portal_url_api_v1_session_portal_get_serialize(
+        _param = self._get_portal_url_serialize(
             session_id=session_id,
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -249,7 +262,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponsePortalUrlResponse",
+            '200': "PortalUrlResponseEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -267,9 +280,10 @@ class SessionApi:
         return response_data.response
 
 
-    def _get_portal_url_api_v1_session_portal_get_serialize(
+    def _get_portal_url_serialize(
         self,
         session_id,
+        x_finatic_environment,
         _request_auth,
         _content_type,
         _headers,
@@ -295,6 +309,8 @@ class SessionApi:
         # process the header parameters
         if session_id is not None:
             _header_params['session-id'] = session_id
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
         # process the form parameters
         # process the body parameter
 
@@ -310,6 +326,8 @@ class SessionApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
         ]
 
         return self.api_client.param_serialize(
@@ -331,10 +349,10 @@ class SessionApi:
 
 
     @validate_call
-    async def get_session_user_api_v1_session_session_id_user_get(
+    async def get_session_user(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
-        x_session_id: Annotated[StrictStr, Field(description="Session ID from header (must match path parameter)")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -347,15 +365,15 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseSessionUserResponse:
+    ) -> SessionUserResponseEnvelope:
         """Get Session User
 
         Get user information for a completed session.  This endpoint is designed for server SDKs to retrieve user information after successful OTP verification.   Security: - Requires valid session in ACTIVE state - Validates device fingerprint binding - Only accessible to authenticated sessions with user_id - Validates that header session_id matches path session_id
 
         :param session_id: Session ID (required)
         :type session_id: str
-        :param x_session_id: Session ID from header (must match path parameter) (required)
-        :type x_session_id: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -378,9 +396,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_session_user_api_v1_session_session_id_user_get_serialize(
+        _param = self._get_session_user_serialize(
             session_id=session_id,
-            x_session_id=x_session_id,
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -388,7 +406,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseSessionUserResponse",
+            '200': "SessionUserResponseEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -411,10 +429,10 @@ class SessionApi:
 
 
     @validate_call
-    async def get_session_user_api_v1_session_session_id_user_get_with_http_info(
+    async def get_session_user_with_http_info(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
-        x_session_id: Annotated[StrictStr, Field(description="Session ID from header (must match path parameter)")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -427,15 +445,15 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseSessionUserResponse]:
+    ) -> ApiResponse[SessionUserResponseEnvelope]:
         """Get Session User
 
         Get user information for a completed session.  This endpoint is designed for server SDKs to retrieve user information after successful OTP verification.   Security: - Requires valid session in ACTIVE state - Validates device fingerprint binding - Only accessible to authenticated sessions with user_id - Validates that header session_id matches path session_id
 
         :param session_id: Session ID (required)
         :type session_id: str
-        :param x_session_id: Session ID from header (must match path parameter) (required)
-        :type x_session_id: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -458,9 +476,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_session_user_api_v1_session_session_id_user_get_serialize(
+        _param = self._get_session_user_serialize(
             session_id=session_id,
-            x_session_id=x_session_id,
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -468,7 +486,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseSessionUserResponse",
+            '200': "SessionUserResponseEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -491,10 +509,10 @@ class SessionApi:
 
 
     @validate_call
-    async def get_session_user_api_v1_session_session_id_user_get_without_preload_content(
+    async def get_session_user_without_preload_content(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
-        x_session_id: Annotated[StrictStr, Field(description="Session ID from header (must match path parameter)")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -514,8 +532,8 @@ class SessionApi:
 
         :param session_id: Session ID (required)
         :type session_id: str
-        :param x_session_id: Session ID from header (must match path parameter) (required)
-        :type x_session_id: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -538,9 +556,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_session_user_api_v1_session_session_id_user_get_serialize(
+        _param = self._get_session_user_serialize(
             session_id=session_id,
-            x_session_id=x_session_id,
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -548,7 +566,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseSessionUserResponse",
+            '200': "SessionUserResponseEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -566,10 +584,10 @@ class SessionApi:
         return response_data.response
 
 
-    def _get_session_user_api_v1_session_session_id_user_get_serialize(
+    def _get_session_user_serialize(
         self,
         session_id,
-        x_session_id,
+        x_finatic_environment,
         _request_auth,
         _content_type,
         _headers,
@@ -592,11 +610,11 @@ class SessionApi:
 
         # process the path parameters
         if session_id is not None:
-            _path_params['session_id'] = session_id
+            _path_params['sessionId'] = session_id
         # process the query parameters
         # process the header parameters
-        if x_session_id is not None:
-            _header_params['x-session-id'] = x_session_id
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
         # process the form parameters
         # process the body parameter
 
@@ -612,11 +630,13 @@ class SessionApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
         ]
 
         return self.api_client.param_serialize(
             method='GET',
-            resource_path='/api/v1/session/{session_id}/user',
+            resource_path='/api/v1/session/{sessionId}/user',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -633,9 +653,9 @@ class SessionApi:
 
 
     @validate_call
-    async def init_session_api_v1_session_init_post(
+    async def init_session(
         self,
-        x_api_key: Annotated[StrictStr, Field(description="Company API key")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -648,13 +668,13 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseTokenResponseData:
+    ) -> TokenResponseDataEnvelope:
         """Init Session
 
         Initialize a new session with company API key.
 
-        :param x_api_key: Company API key (required)
-        :type x_api_key: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -677,8 +697,8 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._init_session_api_v1_session_init_post_serialize(
-            x_api_key=x_api_key,
+        _param = self._init_session_serialize(
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -686,7 +706,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseTokenResponseData",
+            '200': "TokenResponseDataEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -709,9 +729,9 @@ class SessionApi:
 
 
     @validate_call
-    async def init_session_api_v1_session_init_post_with_http_info(
+    async def init_session_with_http_info(
         self,
-        x_api_key: Annotated[StrictStr, Field(description="Company API key")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -724,13 +744,13 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseTokenResponseData]:
+    ) -> ApiResponse[TokenResponseDataEnvelope]:
         """Init Session
 
         Initialize a new session with company API key.
 
-        :param x_api_key: Company API key (required)
-        :type x_api_key: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -753,8 +773,8 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._init_session_api_v1_session_init_post_serialize(
-            x_api_key=x_api_key,
+        _param = self._init_session_serialize(
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -762,7 +782,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseTokenResponseData",
+            '200': "TokenResponseDataEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -785,9 +805,9 @@ class SessionApi:
 
 
     @validate_call
-    async def init_session_api_v1_session_init_post_without_preload_content(
+    async def init_session_without_preload_content(
         self,
-        x_api_key: Annotated[StrictStr, Field(description="Company API key")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -805,8 +825,8 @@ class SessionApi:
 
         Initialize a new session with company API key.
 
-        :param x_api_key: Company API key (required)
-        :type x_api_key: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -829,8 +849,8 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._init_session_api_v1_session_init_post_serialize(
-            x_api_key=x_api_key,
+        _param = self._init_session_serialize(
+            x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -838,7 +858,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseTokenResponseData",
+            '200': "TokenResponseDataEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -856,9 +876,9 @@ class SessionApi:
         return response_data.response
 
 
-    def _init_session_api_v1_session_init_post_serialize(
+    def _init_session_serialize(
         self,
-        x_api_key,
+        x_finatic_environment,
         _request_auth,
         _content_type,
         _headers,
@@ -882,8 +902,8 @@ class SessionApi:
         # process the path parameters
         # process the query parameters
         # process the header parameters
-        if x_api_key is not None:
-            _header_params['x-api-key'] = x_api_key
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
         # process the form parameters
         # process the body parameter
 
@@ -899,6 +919,7 @@ class SessionApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticCompanyApiKey'
         ]
 
         return self.api_client.param_serialize(
@@ -920,9 +941,10 @@ class SessionApi:
 
 
     @validate_call
-    async def start_session_api_v1_session_start_post(
+    async def start_session(
         self,
         one_time_token: Annotated[StrictStr, Field(description="One-time use token obtained from init_session endpoint to authenticate and start the session")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         session_start_request: Annotated[Optional[SessionStartRequest], Field(description="Session start request containing optional user ID to associate with the session")] = None,
         _request_timeout: Union[
             None,
@@ -936,13 +958,15 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseSessionResponseData:
+    ) -> SessionResponseDataEnvelope:
         """Start Session
 
         Start a session with a one-time token.
 
         :param one_time_token: One-time use token obtained from init_session endpoint to authenticate and start the session (required)
         :type one_time_token: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param session_start_request: Session start request containing optional user ID to associate with the session
         :type session_start_request: SessionStartRequest
         :param _request_timeout: timeout setting for this request. If one
@@ -967,8 +991,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._start_session_api_v1_session_start_post_serialize(
+        _param = self._start_session_serialize(
             one_time_token=one_time_token,
+            x_finatic_environment=x_finatic_environment,
             session_start_request=session_start_request,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -977,7 +1002,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseSessionResponseData",
+            '200': "SessionResponseDataEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1000,9 +1025,10 @@ class SessionApi:
 
 
     @validate_call
-    async def start_session_api_v1_session_start_post_with_http_info(
+    async def start_session_with_http_info(
         self,
         one_time_token: Annotated[StrictStr, Field(description="One-time use token obtained from init_session endpoint to authenticate and start the session")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         session_start_request: Annotated[Optional[SessionStartRequest], Field(description="Session start request containing optional user ID to associate with the session")] = None,
         _request_timeout: Union[
             None,
@@ -1016,13 +1042,15 @@ class SessionApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseSessionResponseData]:
+    ) -> ApiResponse[SessionResponseDataEnvelope]:
         """Start Session
 
         Start a session with a one-time token.
 
         :param one_time_token: One-time use token obtained from init_session endpoint to authenticate and start the session (required)
         :type one_time_token: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param session_start_request: Session start request containing optional user ID to associate with the session
         :type session_start_request: SessionStartRequest
         :param _request_timeout: timeout setting for this request. If one
@@ -1047,8 +1075,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._start_session_api_v1_session_start_post_serialize(
+        _param = self._start_session_serialize(
             one_time_token=one_time_token,
+            x_finatic_environment=x_finatic_environment,
             session_start_request=session_start_request,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1057,7 +1086,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseSessionResponseData",
+            '200': "SessionResponseDataEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1080,9 +1109,10 @@ class SessionApi:
 
 
     @validate_call
-    async def start_session_api_v1_session_start_post_without_preload_content(
+    async def start_session_without_preload_content(
         self,
         one_time_token: Annotated[StrictStr, Field(description="One-time use token obtained from init_session endpoint to authenticate and start the session")],
+        x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         session_start_request: Annotated[Optional[SessionStartRequest], Field(description="Session start request containing optional user ID to associate with the session")] = None,
         _request_timeout: Union[
             None,
@@ -1103,6 +1133,8 @@ class SessionApi:
 
         :param one_time_token: One-time use token obtained from init_session endpoint to authenticate and start the session (required)
         :type one_time_token: str
+        :param x_finatic_environment: Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.
+        :type x_finatic_environment: FinaticEnvironment
         :param session_start_request: Session start request containing optional user ID to associate with the session
         :type session_start_request: SessionStartRequest
         :param _request_timeout: timeout setting for this request. If one
@@ -1127,8 +1159,9 @@ class SessionApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._start_session_api_v1_session_start_post_serialize(
+        _param = self._start_session_serialize(
             one_time_token=one_time_token,
+            x_finatic_environment=x_finatic_environment,
             session_start_request=session_start_request,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1137,7 +1170,7 @@ class SessionApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseSessionResponseData",
+            '200': "SessionResponseDataEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1155,9 +1188,10 @@ class SessionApi:
         return response_data.response
 
 
-    def _start_session_api_v1_session_start_post_serialize(
+    def _start_session_serialize(
         self,
         one_time_token,
+        x_finatic_environment,
         session_start_request,
         _request_auth,
         _content_type,
@@ -1184,6 +1218,8 @@ class SessionApi:
         # process the header parameters
         if one_time_token is not None:
             _header_params['One-Time-Token'] = one_time_token
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
         # process the form parameters
         # process the body parameter
         if session_start_request is not None:
@@ -1230,5 +1266,3 @@ class SessionApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-

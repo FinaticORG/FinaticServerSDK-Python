@@ -21,19 +21,16 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
-from pydantic_core import to_jsonable_python
 
 class FDXWebhookEventDefinition(BaseModel):
     """
     Public webhook event catalog entry.
     """ # noqa: E501
-    id: Optional[StrictStr] = Field(default=None, alias="_id")
     category: StrictStr
     description: StrictStr
     environments: Optional[List[StrictStr]] = None
     event_type: StrictStr = Field(alias="eventType")
-    additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["_id", "category", "description", "environments", "eventType"]
+    __properties: ClassVar[List[str]] = ["category", "description", "environments", "eventType"]
 
     @field_validator('environments')
     def environments_validate_enum(cls, value):
@@ -47,8 +44,7 @@ class FDXWebhookEventDefinition(BaseModel):
         return value
 
     model_config = ConfigDict(
-        validate_by_name=True,
-        validate_by_alias=True,
+        populate_by_name=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -60,7 +56,8 @@ class FDXWebhookEventDefinition(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(to_jsonable_python(self.to_dict()))
+        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
+        return json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -76,10 +73,8 @@ class FDXWebhookEventDefinition(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
-        * Fields in `self.additional_properties` are added to the output dict.
         """
         excluded_fields: Set[str] = set([
-            "additional_properties",
         ])
 
         _dict = self.model_dump(
@@ -87,11 +82,6 @@ class FDXWebhookEventDefinition(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # puts key-value pairs in additional_properties in the top level
-        if self.additional_properties is not None:
-            for _key, _value in self.additional_properties.items():
-                _dict[_key] = _value
-
         return _dict
 
     @classmethod
@@ -104,17 +94,9 @@ class FDXWebhookEventDefinition(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "_id": obj.get("_id"),
             "category": obj.get("category"),
             "description": obj.get("description"),
             "environments": obj.get("environments"),
             "eventType": obj.get("eventType")
         })
-        # store additional fields in additional_properties
-        for _key in obj.keys():
-            if _key not in cls.__properties:
-                _obj.additional_properties[_key] = obj.get(_key)
-
         return _obj
-
-

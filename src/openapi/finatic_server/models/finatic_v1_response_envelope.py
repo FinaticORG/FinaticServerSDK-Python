@@ -19,26 +19,22 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from finatic_server.models.finatic_v1_error import FinaticV1Error
-from finatic_server.models.finatic_v1_warning import FinaticV1Warning
 from typing import Optional, Set
 from typing_extensions import Self
-from pydantic_core import to_jsonable_python
 
 class FinaticV1ResponseEnvelope(BaseModel):
     """
     FinaticV1ResponseEnvelope
     """ # noqa: E501
-    data: Optional[Any]
-    errors: List[FinaticV1Error]
-    trace_id: Optional[StrictStr] = Field(description="Filter by broker ID", alias="traceId")
-    warnings: List[FinaticV1Warning]
+    error: Optional[Dict[str, Any]] = None
+    success: Optional[Dict[str, Any]] = None
+    trace_id: StrictStr = Field(description="Request id for this call. Always equals the X-Request-Id response header; quote it to support.")
+    warning: Optional[List[Dict[str, Any]]] = None
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["data", "errors", "traceId", "warnings"]
+    __properties: ClassVar[List[str]] = ["error", "success", "trace_id", "warning"]
 
     model_config = ConfigDict(
-        validate_by_name=True,
-        validate_by_alias=True,
+        populate_by_name=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -50,7 +46,8 @@ class FinaticV1ResponseEnvelope(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(to_jsonable_python(self.to_dict()))
+        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
+        return json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -77,34 +74,25 @@ class FinaticV1ResponseEnvelope(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in errors (list)
-        _items = []
-        if self.errors:
-            for _item_errors in self.errors:
-                if _item_errors:
-                    _items.append(_item_errors.to_dict())
-            _dict['errors'] = _items
-        # override the default output from pydantic by calling `to_dict()` of each item in warnings (list)
-        _items = []
-        if self.warnings:
-            for _item_warnings in self.warnings:
-                if _item_warnings:
-                    _items.append(_item_warnings.to_dict())
-            _dict['warnings'] = _items
         # puts key-value pairs in additional_properties in the top level
         if self.additional_properties is not None:
             for _key, _value in self.additional_properties.items():
                 _dict[_key] = _value
 
-        # set to None if data (nullable) is None
+        # set to None if error (nullable) is None
         # and model_fields_set contains the field
-        if self.data is None and "data" in self.model_fields_set:
-            _dict['data'] = None
+        if self.error is None and "error" in self.model_fields_set:
+            _dict['error'] = None
 
-        # set to None if trace_id (nullable) is None
+        # set to None if success (nullable) is None
         # and model_fields_set contains the field
-        if self.trace_id is None and "trace_id" in self.model_fields_set:
-            _dict['traceId'] = None
+        if self.success is None and "success" in self.model_fields_set:
+            _dict['success'] = None
+
+        # set to None if warning (nullable) is None
+        # and model_fields_set contains the field
+        if self.warning is None and "warning" in self.model_fields_set:
+            _dict['warning'] = None
 
         return _dict
 
@@ -118,10 +106,10 @@ class FinaticV1ResponseEnvelope(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "data": obj.get("data"),
-            "errors": [FinaticV1Error.from_dict(_item) for _item in obj["errors"]] if obj.get("errors") is not None else None,
-            "traceId": obj.get("traceId"),
-            "warnings": [FinaticV1Warning.from_dict(_item) for _item in obj["warnings"]] if obj.get("warnings") is not None else None
+            "error": obj.get("error"),
+            "success": obj.get("success"),
+            "trace_id": obj.get("trace_id"),
+            "warning": obj.get("warning")
         })
         # store additional fields in additional_properties
         for _key in obj.keys():

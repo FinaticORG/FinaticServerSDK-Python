@@ -26,46 +26,33 @@
 
 ## OpenAPI provenance
 
-The committed v1 artifact comes from FinaticAPI PR #972 at
-`5798dc3b3891001946de553c59521b882958e3ea` and has SHA-256
-`3e214865c34bfdf7735561fe8a4d0989feeba664901f59b7525614e601d11470`.
-`artifacts/openapi/finaticapi-v1.provenance.json` is the machine-checked source
-record. The exact artifact also contains `/api/v1/account-grants/batch-revoke`;
-that destructive operation remains outside the hand-written Python facade in
-this grouped-webhook change. Its omission is explicitly inventoried in the
-facade coverage test, rather than mutating the pinned artifact.
+The committed v1 artifact is pinned in `spec/finaticapi-v1.json`;
+`spec/finaticapi-v1.provenance.json` is the machine-checked source record
+(FinaticAPI commit and SHA-256).
 
-The generated asyncio client uses OpenAPI Generator `7.18.0`, pinned in
-`openapitools.json`. Regeneration is deliberately limited to the Accounts API,
-its transitive generated model graph, the public FDX models (including grouped
-webhook subscription/payload models), and the generated
-runtime support files. This prevents unrelated broker/Core/MCP/telemetry
-surfaces from entering the packaged client.
+Every Finatic SDK follows one rule. `scripts/curate_spec.py` keeps only the
+operations whose `x-sdk-audiences` contains `sdk`, then prunes
+`components.schemas` to what those operations reference (transitively), and
+refuses to continue if a credential-accepting route or model survives
+(`BrokerConnectionRequest`, hosted-MT credentials, and similar). The result is
+`spec/curated/server.json`. `scripts/generate.sh` feeds it to OpenAPI Generator
+`7.18.0` (pinned in `openapitools.json`, run through Docker) and replaces the
+whole `src/openapi/finatic_server` package; nothing there is edited by hand.
 
 ```bash
-uv run python scripts/regenerate_openapi.py --write
-uv run python scripts/regenerate_openapi.py
+scripts/generate.sh        # curate + regenerate
+scripts/check_drift.sh     # what CI runs: regenerate and fail on any diff
 ```
 
-The wrapper always generates into a clean temporary directory, verifies the
-pinned artifact checksum and generator version, derives the selected model
-dependency graph, checks its committed file manifest, and byte-compares the
-curated output after deterministic whitespace normalization. CI runs the
-check-only form. Generated files are not edited by hand; rerun `--write` and
-commit the generated diff.
-
-`scripts/openapi-generated-tree-manifest.json` also inventories every shipped
-file under `src/openapi/finatic_server`. Files reproduced by the current
-artifact are classified as `current_artifact`; retained legacy surfaces are
-classified against the explicit `origin/develop@4451280...` snapshot and
-SHA-256 pinned. The check fails for an added, removed, or edited file in either
-class, so no generated package surface sits outside provenance enforcement.
-Only an intentional provenance migration should run
-`scripts/regenerate_openapi.py --write-complete-manifest`.
+The only schemas kept beyond the operations' closure are the public type
+re-exports in `src/finatic_fdx_types.py` (see `HELPER_SCHEMAS` in
+`curate_spec.py`). `scripts/verify_surface.py` additionally scans the shipped
+tree and the built wheel/sdist for MCP bootstrap/link and broker-credential
+surface.
 
 The public v1 facade intentionally returns ordinary dictionaries. Static
 mapping types in `src/finatic_fdx_typed_dicts.py` are generated directly from
-the same pinned artifact by `scripts/generate_fdx_typeddicts.py`; the OpenAPI
+the same pinned artifact by `scripts/generate_fdx_typeddicts.py`; the drift
 check verifies that output too. Generated Pydantic classes remain available
 for explicit construction and validation, but the raw facade does not claim to
 return those model instances. The hand-authored public facade and aliases live

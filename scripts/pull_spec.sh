@@ -3,7 +3,7 @@
 # Usage: scripts/pull_spec.sh [ref-or-sha]   (GH_TOKEN needs contents:read on FinaticORG/FinaticAPI)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; REF="${1:-develop}"
-SPEC_DIR="artifacts/openapi"
+SPEC_DIR="spec"
 SHA=$(gh api "repos/FinaticORG/FinaticAPI/commits/$REF" -q .sha)
 gh api -H "Accept: application/vnd.github.raw" \
   "repos/FinaticORG/FinaticAPI/contents/artifacts/openapi/finaticapi-v1.json?ref=$SHA" > "$ROOT/$SPEC_DIR/finaticapi-v1.json"
