@@ -31,6 +31,7 @@ class FDXOrderType(str, Enum):
     STOP = 'STOP'
     STOP_LIMIT = 'STOP_LIMIT'
     TRAILING_STOP = 'TRAILING_STOP'
+    MARKET_IF_TOUCHED = 'MARKET_IF_TOUCHED'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
