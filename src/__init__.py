@@ -36,7 +36,6 @@ try:
         KNOWN_WEBHOOK_EVENT_TYPES,
         WebhookEvent,
         WebhookVerificationError,
-        decode_grouped_sync_webhook,
         verify_webhook,
     )
 except ModuleNotFoundError:
@@ -67,14 +66,6 @@ try:
         FDXBrokerTransaction,
         FDXFutureInstrumentDetails,
         FDXInstrumentDescriptor,
-        FDXOrdersSyncSummaryChangeCounts,
-        FDXOrdersSyncSummaryChangeCountsDict,
-        FDXSyncSummaryChangeCounts,
-        FDXSyncSummaryChangeCountsDict,
-        FDXSyncSummaryData,
-        FDXSyncSummaryDataDict,
-        FDXSyncSummaryResult,
-        FDXSyncSummaryResultDict,
         FDXWebhookPayload,
         FDXWebhookPayloadDict,
         FDXWebhookPayloadResource,

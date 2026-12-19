@@ -1,15 +1,19 @@
-"""Verify Finatic webhook deliveries.
+"""Verify Finatic webhook deliveries (signature v2 with v1 fallback).
 
-Finatic signs each delivery with HMAC-SHA256 over the exact raw request body,
-keyed with the endpoint's signing secret (its UTF-8 bytes, used as-is), and
-sends ``Finatic-Signature: sha256=<hex>`` (mirrored as ``X-Finatic-Signature``).
-The ``Finatic-Timestamp`` header is not covered by the signature, so the replay
-window is checked against the signed body's ``createdAt``.
+v2 (current): ``Finatic-Signature-Timestamp`` is the Unix-seconds *send time* of
+the attempt and ``Finatic-Signature-V2`` is ``v2=<hex>``, HMAC-SHA256 of
+``<timestamp>.<raw body>`` keyed with the endpoint secret's UTF-8 bytes (used
+as-is). The replay window is measured on that signed send time, never on the
+event's ``createdAt``, so late deliveries (retries, backlog after an outage)
+still verify.
 
-Deliveries are at-least-once: retries and redeliveries reuse ``eventId`` and
-``createdAt``, so deduplicate on ``eventId``. A signing scheme that also signs
-a timestamp is planned as a v2 follow-up; this module verifies the current v1
-scheme.
+v1 (compatibility): ``Finatic-Signature: sha256=<hex>`` over the raw body. v1
+has no signed send time, so no freshness check applies to v1-only deliveries.
+
+During a secret rotation overlap Finatic sends one signature per active secret
+(comma-separated); pass every active secret to ``verify_webhook``.
+
+Deliveries are at-least-once: retries reuse ``eventId``, so deduplicate on it.
 """
 
 from __future__ import annotations
@@ -18,32 +22,31 @@ import hashlib
 import hmac
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from datetime import datetime, timezone
 from typing import Any, get_args, get_type_hints
 
-from pydantic import PrivateAttr, ValidationError, field_validator
+from pydantic import ValidationError, field_validator
 
-from finatic_server.models.data import Data
-from finatic_server.models.fdx_sync_summary_data import FDXSyncSummaryData
 from finatic_server.models.fdx_webhook_payload import FDXWebhookPayload
 
 from .finatic_fdx_typed_dicts import FDXWebhookPayloadDict
 
 SIGNATURE_HEADERS = ("finatic-signature", "x-finatic-signature")
-SIGNATURE_PREFIX = "sha256="
+SIGNATURE_V2_HEADERS = ("finatic-signature-v2", "x-finatic-signature-v2")
+SIGNATURE_TIMESTAMP_HEADERS = (
+    "finatic-signature-timestamp",
+    "x-finatic-signature-timestamp",
+)
 DEFAULT_TOLERANCE_SECONDS = 300
-_HEX_SHA256 = re.compile(r"^[0-9a-fA-F]{64}$")
+_V1_ENTRY = re.compile(r"^sha256=([0-9a-fA-F]{64})$")
+_V2_ENTRY = re.compile(r"^v2=([0-9a-fA-F]{64})$")
+_TIMESTAMP = re.compile(r"^[0-9]{1,12}$")
 
 #: Event types in the OpenAPI contract this SDK was generated from.
 KNOWN_WEBHOOK_EVENT_TYPES: frozenset[str] = frozenset(
     get_args(get_type_hints(FDXWebhookPayloadDict)["eventType"])
 )
-#: Grouped-sync events whose ``data`` is an ``FDXSyncSummaryData``.
-GROUPED_SYNC_EVENT_RESOURCES: dict[str, str] = {
-    "account.orders.updated": "orders",
-    "account.transactions.updated": "transactions",
-}
 
 
 class WebhookEvent(FDXWebhookPayload):
@@ -51,28 +54,13 @@ class WebhookEvent(FDXWebhookPayload):
 
     ``eventType`` may be newer than this SDK (``is_known_event_type`` is then
     ``False``); every other field is validated against the generated model.
-    Unknown JSON keys are kept in ``additional_properties``. For grouped-sync
-    events (``account.orders.updated`` / ``account.transactions.updated``)
-    ``data.actual_instance`` is an ``FDXSyncSummaryData``.
+    Unknown JSON keys are kept in ``additional_properties``.
     """
 
     @field_validator("event_type")
     def event_type_validate_enum(cls, value: str) -> str:  # noqa: N805
         """Accept event types added after this SDK was generated."""
         return value
-
-    _grouped_sync_decode_error: str | None = PrivateAttr(default=None)
-
-    @property
-    def grouped_sync_decode_error(self) -> str | None:
-        """Why a grouped-sync ``data`` could not be typed, else ``None``.
-
-        The signature was valid, so the event is authentic; when its ``data``
-        has a shape this SDK does not know, ``data`` keeps the generic
-        decoding (``event.to_dict()["data"]`` has the raw object) and this
-        explains why :func:`decode_grouped_sync_webhook` failed.
-        """
-        return self._grouped_sync_decode_error
 
     @property
     def is_known_event_type(self) -> bool:
@@ -84,8 +72,7 @@ class WebhookVerificationError(Exception):
     """A webhook delivery failed verification; ``reason`` is a stable code.
 
     Reasons: ``missing_signature``, ``invalid_signature_format``,
-    ``signature_mismatch``, ``invalid_payload``, ``missing_timestamp``,
-    ``timestamp_outside_tolerance``.
+    ``signature_mismatch``, ``invalid_payload``, ``timestamp_outside_tolerance``.
     """
 
     def __init__(self, reason: str, message: str | None = None) -> None:
@@ -108,84 +95,12 @@ def _header(headers: Mapping[str, Any], names: tuple[str, ...]) -> str | None:
     return None
 
 
-def _parse_instant(value: Any) -> datetime | None:
-    if not isinstance(value, str) or not value:
-        return None
-    text = value.strip()
-    if text.endswith(("Z", "z")):
-        text = text[:-1] + "+00:00"
-    try:
-        parsed = datetime.fromisoformat(text)
-    except ValueError:
-        return None
-    if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed
-
-
 def _now(now: datetime | float | int | None) -> datetime:
     if now is None:
         return datetime.now(timezone.utc)
     if isinstance(now, datetime):
         return now if now.tzinfo else now.replace(tzinfo=timezone.utc)
     return datetime.fromtimestamp(float(now), tz=timezone.utc)
-
-
-def decode_grouped_sync_webhook(
-    event: FDXWebhookPayload | Mapping[str, Any],
-) -> FDXSyncSummaryData:
-    """Return the typed sync summary of a grouped-sync webhook event.
-
-    Accepts a verified ``WebhookEvent`` / ``FDXWebhookPayload`` or the parsed
-    JSON body. Unknown keys (future fields) are kept in
-    ``additional_properties``; ``completionEvidence`` may be ``None`` or the
-    typed receipt. Raises ``ValueError`` for non-grouped or malformed events.
-    This does not authenticate the delivery; call ``verify_webhook`` first.
-    """
-    if isinstance(event, FDXWebhookPayload):
-        event_type = event.event_type
-        resource = event.resource
-        resource_type = resource.resource_type if resource else None
-        has_scope = bool(resource and resource.account_id and resource.grant_id)
-        raw_data: Any = event.data.actual_instance if event.data else None
-    elif isinstance(event, Mapping):
-        event_type = event.get("eventType")
-        resource_map = event.get("resource")
-        resource_map = resource_map if isinstance(resource_map, Mapping) else {}
-        resource_type = resource_map.get("resourceType")
-        has_scope = bool(resource_map.get("accountId") and resource_map.get("grantId"))
-        raw_data = event.get("data")
-    else:
-        raise TypeError("decode_grouped_sync_webhook needs an event or a dict")
-
-    expected_resource = GROUPED_SYNC_EVENT_RESOURCES.get(str(event_type))
-    if expected_resource is None:
-        raise ValueError(f"{event_type!r} is not a grouped-sync event")
-    if resource_type != expected_resource:
-        raise ValueError("grouped event resourceType does not match eventType")
-    if not has_scope:
-        raise ValueError("grouped event resource requires accountId and grantId")
-    if isinstance(raw_data, FDXSyncSummaryData):
-        summary = raw_data
-    elif isinstance(raw_data, Mapping):
-        try:
-            parsed = FDXSyncSummaryData.from_dict(dict(raw_data))
-        except ValidationError as error:
-            raise ValueError(f"invalid grouped-sync data: {error}") from error
-        if parsed is None:  # pragma: no cover - from_dict only returns None for None
-            raise ValueError("grouped-sync event has no data")
-        summary = parsed
-    else:
-        raise ValueError("grouped-sync event has no data object")
-    counts = summary.change_counts.actual_instance if summary.change_counts else None
-    has_fills = getattr(counts, "fills_created", None) is not None
-    if event_type == "account.orders.updated" and not has_fills:
-        raise ValueError("account.orders.updated requires changeCounts.fillsCreated")
-    if event_type == "account.transactions.updated" and has_fills:
-        raise ValueError(
-            "account.transactions.updated must not include changeCounts.fillsCreated"
-        )
-    return summary
 
 
 def _validated_event(event: dict[str, Any]) -> WebhookEvent:
@@ -198,22 +113,36 @@ def _validated_event(event: dict[str, Any]) -> WebhookEvent:
         ) from error
     if model is None:  # pragma: no cover - only for a None body
         raise WebhookVerificationError("invalid_payload", "webhook body is empty")
-    if model.event_type in GROUPED_SYNC_EVENT_RESOURCES:
-        try:
-            summary = decode_grouped_sync_webhook(model)
-        except ValueError as error:
-            # An authentic delivery must not be rejected (and retried for
-            # days) because its grouped data is newer than this SDK.
-            model._grouped_sync_decode_error = str(error)
-        else:
-            model.data = Data(summary)
     return model
+
+
+def _parse_entries(header: str, pattern: re.Pattern[str]) -> list[bytes] | None:
+    entries = [part.strip() for part in header.split(",") if part.strip()]
+    if not entries:
+        return None
+    out: list[bytes] = []
+    for entry in entries:
+        match = pattern.match(entry)
+        if match is None:
+            return None
+        out.append(bytes.fromhex(match.group(1)))
+    return out
+
+
+def _any_match(secrets: list[str], signed: bytes, received: list[bytes]) -> bool:
+    matched = False
+    for secret in secrets:
+        expected = hmac.new(secret.encode("utf-8"), signed, hashlib.sha256).digest()
+        for candidate in received:
+            if hmac.compare_digest(expected, candidate):
+                matched = True
+    return matched
 
 
 def verify_webhook(
     payload: str | bytes | bytearray,
     headers: Mapping[str, Any],
-    secret: str,
+    secret: str | Iterable[str],
     tolerance_seconds: float | None = DEFAULT_TOLERANCE_SECONDS,
     *,
     now: datetime | float | int | None = None,
@@ -222,18 +151,21 @@ def verify_webhook(
 
     ``payload`` must be the raw request body (``str`` or ``bytes``) exactly as
     received; a parsed dict cannot be re-serialized to the signed bytes.
-    ``tolerance_seconds`` bounds ``|now - createdAt|``; pass ``None`` or ``0``
-    to skip the replay window (for example when processing a manual
-    redelivery or an old event), and deduplicate on ``eventId`` either way:
-    retries and redeliveries reuse ``eventId`` and ``createdAt``.
+    ``secret`` is one endpoint secret or an iterable of secrets (pass both the
+    old and new secret during a rotation); any secret matching any signature
+    entry authenticates the delivery.
+
+    With the v2 headers present, ``tolerance_seconds`` bounds
+    ``|now - Finatic-Signature-Timestamp|`` (the signed send time, never the
+    body ``createdAt``); pass ``None`` or ``0`` to skip it. v1-only deliveries
+    have no signed send time and are not window-checked. Deduplicate on
+    ``eventId`` either way.
 
     Returns a ``WebhookEvent`` (an ``FDXWebhookPayload``). An ``eventType``
-    newer than this SDK is accepted with ``is_known_event_type == False``;
-    grouped-sync events carry an ``FDXSyncSummaryData`` in
-    ``data.actual_instance``, or, when that data does not decode, the generic
-    data with ``grouped_sync_decode_error`` set. Raises ``WebhookVerificationError`` (with
-    ``reason``) on any failure, including ``invalid_payload`` when the signed
-    body does not match the generated model.
+    newer than this SDK is accepted with ``is_known_event_type == False``.
+    Raises ``WebhookVerificationError`` (with ``reason``) on any failure,
+    including ``invalid_payload`` when the signed body does not match the
+    generated model.
 
     @example
     ```python
@@ -250,25 +182,58 @@ def verify_webhook(
             "verify_webhook needs the raw request body (str or bytes); "
             "a parsed object cannot reproduce the signed bytes"
         )
-    if not secret:
+    secrets = [secret] if isinstance(secret, str) else list(secret)
+    if not secrets or any(not isinstance(item, str) or not item for item in secrets):
         raise ValueError("verify_webhook needs the endpoint signing secret")
 
-    signature = _header(headers, SIGNATURE_HEADERS)
-    if not signature:
+    v1_header = _header(headers, SIGNATURE_HEADERS)
+    v2_header = _header(headers, SIGNATURE_V2_HEADERS)
+    stamp_header = _header(headers, SIGNATURE_TIMESTAMP_HEADERS)
+    if v1_header is None and v2_header is None and stamp_header is None:
         raise WebhookVerificationError(
             "missing_signature", "Finatic-Signature header is missing"
         )
-    if not signature.startswith(SIGNATURE_PREFIX) or not _HEX_SHA256.match(
-        signature[len(SIGNATURE_PREFIX) :]
-    ):
-        raise WebhookVerificationError(
-            "invalid_signature_format", "Finatic-Signature must be sha256=<hex>"
-        )
-    expected = hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, signature[len(SIGNATURE_PREFIX) :].lower()):
-        raise WebhookVerificationError(
-            "signature_mismatch", "webhook signature does not match"
-        )
+
+    if v2_header is not None or stamp_header is not None:
+        if v2_header is None or stamp_header is None:
+            raise WebhookVerificationError(
+                "invalid_signature_format",
+                "Finatic-Signature-V2 and Finatic-Signature-Timestamp must be sent together",
+            )
+        if not _TIMESTAMP.match(stamp_header):
+            raise WebhookVerificationError(
+                "invalid_signature_format",
+                "Finatic-Signature-Timestamp must be Unix seconds",
+            )
+        received = _parse_entries(v2_header, _V2_ENTRY)
+        if received is None:
+            raise WebhookVerificationError(
+                "invalid_signature_format",
+                "Finatic-Signature-V2 must be v2=<64 hex>[,v2=...]",
+            )
+        signed = stamp_header.encode("ascii") + b"." + body
+        if not _any_match(secrets, signed, received):
+            raise WebhookVerificationError(
+                "signature_mismatch", "webhook signature does not match"
+            )
+        if tolerance_seconds:
+            skew = abs(_now(now).timestamp() - int(stamp_header))
+            if skew > float(tolerance_seconds):
+                raise WebhookVerificationError(
+                    "timestamp_outside_tolerance",
+                    f"webhook send time is {skew:.0f}s from now "
+                    f"(tolerance {tolerance_seconds}s)",
+                )
+    else:
+        received = _parse_entries(v1_header or "", _V1_ENTRY)
+        if received is None:
+            raise WebhookVerificationError(
+                "invalid_signature_format", "Finatic-Signature must be sha256=<hex>"
+            )
+        if not _any_match(secrets, body, received):
+            raise WebhookVerificationError(
+                "signature_mismatch", "webhook signature does not match"
+            )
 
     try:
         event = json.loads(body.decode("utf-8"))
@@ -280,29 +245,13 @@ def verify_webhook(
         raise WebhookVerificationError(
             "invalid_payload", "webhook body must be a JSON object"
         )
-
-    if tolerance_seconds:
-        created_at = _parse_instant(event.get("createdAt"))
-        if created_at is None:
-            raise WebhookVerificationError(
-                "missing_timestamp", "webhook body has no valid createdAt"
-            )
-        skew = abs((_now(now) - created_at).total_seconds())
-        if skew > float(tolerance_seconds):
-            raise WebhookVerificationError(
-                "timestamp_outside_tolerance",
-                f"webhook createdAt is {skew:.0f}s from now "
-                f"(tolerance {tolerance_seconds}s)",
-            )
     return _validated_event(event)
 
 
 __all__ = [
     "DEFAULT_TOLERANCE_SECONDS",
-    "GROUPED_SYNC_EVENT_RESOURCES",
     "KNOWN_WEBHOOK_EVENT_TYPES",
     "WebhookEvent",
     "WebhookVerificationError",
-    "decode_grouped_sync_webhook",
     "verify_webhook",
 ]

@@ -40,8 +40,8 @@ class FDXWebhookSubscriptionUpdate(BaseModel):
             return value
 
         for i in value:
-            if i not in set(['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']):
-                raise ValueError("each list item must be one of ('account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.position.updated', 'account.transaction.created', 'account.orders.updated', 'account.transactions.updated', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged')")
+            if i not in set(['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']):
+                raise ValueError("each list item must be one of ('account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged')")
         return value
 
     @field_validator('status')
