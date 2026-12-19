@@ -11,7 +11,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 PROFILE=server
 IMAGE="openapitools/openapi-generator-cli:v7.18.0"
 python3 scripts/curate_spec.py --profile "$PROFILE" >/dev/null
-TMP="$(mktemp -d "${TMPDIR:-/home/claw/work-tmp}/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
+SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
+TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
 docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
   -g python --library asyncio \
   --additional-properties "packageName=finatic_server,projectName=finatic-server-python,packageVersion=0.1.0,generateSourceCodeOnly=true" \
