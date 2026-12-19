@@ -20,6 +20,7 @@ import json
 from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from finatic_server.models.converted_total import ConvertedTotal
 from finatic_server.models.currency_allocation import CurrencyAllocation
 from finatic_server.models.out_of_date_account import OutOfDateAccount
 from finatic_server.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue
@@ -31,6 +32,7 @@ class AccountAllocation(BaseModel):
     Allocation and concentration, per currency.
     """ # noqa: E501
     as_of_date: date = Field(description="Requested day; each account uses its latest snapshot day.", alias="asOfDate")
+    converted: Optional[ConvertedTotal] = None
     currencies: List[CurrencyAllocation]
     oldest_snapshot_date: Optional[date] = Field(alias="oldestSnapshotDate")
     out_of_date_accounts: Optional[List[OutOfDateAccount]] = Field(default=None, description="Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial.", alias="outOfDateAccounts")
@@ -38,7 +40,7 @@ class AccountAllocation(BaseModel):
     total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
     total_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="totalValue")
     total_value_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.", alias="totalValueByCurrency")
-    __properties: ClassVar[List[str]] = ["asOfDate", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "totalCurrency", "totalValue", "totalValueByCurrency"]
+    __properties: ClassVar[List[str]] = ["asOfDate", "converted", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "totalCurrency", "totalValue", "totalValueByCurrency"]
 
     @field_validator('scope')
     def scope_validate_enum(cls, value):
@@ -86,6 +88,9 @@ class AccountAllocation(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of converted
+        if self.converted:
+            _dict['converted'] = self.converted.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in currencies (list)
         _items = []
         if self.currencies:
@@ -107,6 +112,11 @@ class AccountAllocation(BaseModel):
                 if self.total_value_by_currency[_key_total_value_by_currency]:
                     _field_dict[_key_total_value_by_currency] = self.total_value_by_currency[_key_total_value_by_currency].to_dict()
             _dict['totalValueByCurrency'] = _field_dict
+        # set to None if converted (nullable) is None
+        # and model_fields_set contains the field
+        if self.converted is None and "converted" in self.model_fields_set:
+            _dict['converted'] = None
+
         # set to None if oldest_snapshot_date (nullable) is None
         # and model_fields_set contains the field
         if self.oldest_snapshot_date is None and "oldest_snapshot_date" in self.model_fields_set:
@@ -135,6 +145,7 @@ class AccountAllocation(BaseModel):
 
         _obj = cls.model_validate({
             "asOfDate": obj.get("asOfDate"),
+            "converted": ConvertedTotal.from_dict(obj["converted"]) if obj.get("converted") is not None else None,
             "currencies": [CurrencyAllocation.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "oldestSnapshotDate": obj.get("oldestSnapshotDate"),
             "outOfDateAccounts": [OutOfDateAccount.from_dict(_item) for _item in obj["outOfDateAccounts"]] if obj.get("outOfDateAccounts") is not None else None,
