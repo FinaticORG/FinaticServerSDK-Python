@@ -1,3 +1,5 @@
+# coding: utf-8
+
 """
     Finatic FastAPI Backend
 
@@ -9,7 +11,6 @@
     Do not edit the class manually.
 """  # noqa: E501
 
-
 import warnings
 from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -18,12 +19,12 @@ from typing_extensions import Annotated
 from pydantic import StrictStr
 from typing import Optional
 from uuid import UUID
+from finatic_server.models.dict_str_object_envelope import DictStrObjectEnvelope
+from finatic_server.models.fdx_webhook_event_definition_list_envelope import FDXWebhookEventDefinitionListEnvelope
 from finatic_server.models.fdx_webhook_subscription_create import FDXWebhookSubscriptionCreate
+from finatic_server.models.fdx_webhook_subscription_envelope import FDXWebhookSubscriptionEnvelope
+from finatic_server.models.fdx_webhook_subscription_list_envelope import FDXWebhookSubscriptionListEnvelope
 from finatic_server.models.fdx_webhook_subscription_update import FDXWebhookSubscriptionUpdate
-from finatic_server.models.finatic_response_dict_str_object import FinaticResponseDictStrObject
-from finatic_server.models.finatic_response_fdx_webhook_subscription import FinaticResponseFDXWebhookSubscription
-from finatic_server.models.finatic_response_list_fdx_webhook_event_definition import FinaticResponseListFDXWebhookEventDefinition
-from finatic_server.models.finatic_response_list_fdx_webhook_subscription import FinaticResponseListFDXWebhookSubscription
 
 from finatic_server.api_client import ApiClient, RequestSerialized
 from finatic_server.api_response import ApiResponse
@@ -44,8 +45,9 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_catalog(
+    async def create_webhook_subscription(
         self,
+        fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -59,11 +61,13 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseListFDXWebhookEventDefinition:
-        """Get Webhook Catalog
+    ) -> FDXWebhookSubscriptionEnvelope:
+        """Create Webhook Subscription
 
-        List supported outbound webhook event types.
+        Create a webhook subscription for the current company account.
 
+        :param fdx_webhook_subscription_create: (required)
+        :type fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -88,7 +92,8 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_catalog_serialize(
+        _param = self._create_webhook_subscription_serialize(
+            fdx_webhook_subscription_create=fdx_webhook_subscription_create,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -97,7 +102,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListFDXWebhookEventDefinition",
+            '200': "FDXWebhookSubscriptionEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -120,7 +125,244 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_catalog_with_http_info(
+    async def create_webhook_subscription_with_http_info(
+        self,
+        fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FDXWebhookSubscriptionEnvelope]:
+        """Create Webhook Subscription
+
+        Create a webhook subscription for the current company account.
+
+        :param fdx_webhook_subscription_create: (required)
+        :type fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_webhook_subscription_serialize(
+            fdx_webhook_subscription_create=fdx_webhook_subscription_create,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXWebhookSubscriptionEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def create_webhook_subscription_without_preload_content(
+        self,
+        fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Create Webhook Subscription
+
+        Create a webhook subscription for the current company account.
+
+        :param fdx_webhook_subscription_create: (required)
+        :type fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._create_webhook_subscription_serialize(
+            fdx_webhook_subscription_create=fdx_webhook_subscription_create,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXWebhookSubscriptionEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _create_webhook_subscription_serialize(
+        self,
+        fdx_webhook_subscription_create,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+        if fdx_webhook_subscription_create is not None:
+            _body_params = fdx_webhook_subscription_create
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/api/v1/webhooks/subscriptions',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def get_webhook_catalog(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -135,7 +377,7 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseListFDXWebhookEventDefinition]:
+    ) -> FDXWebhookEventDefinitionListEnvelope:
         """Get Webhook Catalog
 
         List supported outbound webhook event types.
@@ -164,7 +406,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_catalog_serialize(
+        _param = self._get_webhook_catalog_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -173,7 +415,83 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListFDXWebhookEventDefinition",
+            '200': "FDXWebhookEventDefinitionListEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def get_webhook_catalog_with_http_info(
+        self,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FDXWebhookEventDefinitionListEnvelope]:
+        """Get Webhook Catalog
+
+        List supported outbound webhook event types.
+
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_catalog_serialize(
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXWebhookEventDefinitionListEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -196,7 +514,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_catalog_without_preload_content(
+    async def get_webhook_catalog_without_preload_content(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -240,7 +558,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_catalog_serialize(
+        _param = self._get_webhook_catalog_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -249,7 +567,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListFDXWebhookEventDefinition",
+            '200': "FDXWebhookEventDefinitionListEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -267,7 +585,7 @@ class WebhooksApi:
         return response_data.response
 
 
-    def _finatic_v1_get_webhooks_catalog_serialize(
+    def _get_webhook_catalog_serialize(
         self,
         x_finatic_environment,
         _request_auth,
@@ -331,7 +649,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_payload_schema(
+    async def get_webhook_payload_schema(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -346,7 +664,7 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseDictStrObject:
+    ) -> DictStrObjectEnvelope:
         """Get Webhook Payload Schema
 
         Return the documented outbound webhook payload JSON schema.
@@ -375,7 +693,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_payload_schema_serialize(
+        _param = self._get_webhook_payload_schema_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -384,7 +702,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrObject",
+            '200': "DictStrObjectEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -407,7 +725,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_payload_schema_with_http_info(
+    async def get_webhook_payload_schema_with_http_info(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -422,7 +740,7 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseDictStrObject]:
+    ) -> ApiResponse[DictStrObjectEnvelope]:
         """Get Webhook Payload Schema
 
         Return the documented outbound webhook payload JSON schema.
@@ -451,7 +769,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_payload_schema_serialize(
+        _param = self._get_webhook_payload_schema_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -460,7 +778,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrObject",
+            '200': "DictStrObjectEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -483,7 +801,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_payload_schema_without_preload_content(
+    async def get_webhook_payload_schema_without_preload_content(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -527,7 +845,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_payload_schema_serialize(
+        _param = self._get_webhook_payload_schema_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -536,7 +854,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseDictStrObject",
+            '200': "DictStrObjectEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -554,7 +872,7 @@ class WebhooksApi:
         return response_data.response
 
 
-    def _finatic_v1_get_webhooks_payload_schema_serialize(
+    def _get_webhook_payload_schema_serialize(
         self,
         x_finatic_environment,
         _request_auth,
@@ -618,7 +936,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_subscriptions(
+    async def list_webhook_subscriptions(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -633,7 +951,7 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseListFDXWebhookSubscription:
+    ) -> FDXWebhookSubscriptionListEnvelope:
         """List Webhook Subscriptions
 
         List webhook subscriptions for the current company account.
@@ -662,7 +980,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_subscriptions_serialize(
+        _param = self._list_webhook_subscriptions_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -671,7 +989,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListFDXWebhookSubscription",
+            '200': "FDXWebhookSubscriptionListEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -694,7 +1012,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_subscriptions_with_http_info(
+    async def list_webhook_subscriptions_with_http_info(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -709,7 +1027,7 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseListFDXWebhookSubscription]:
+    ) -> ApiResponse[FDXWebhookSubscriptionListEnvelope]:
         """List Webhook Subscriptions
 
         List webhook subscriptions for the current company account.
@@ -738,7 +1056,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_subscriptions_serialize(
+        _param = self._list_webhook_subscriptions_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -747,7 +1065,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListFDXWebhookSubscription",
+            '200': "FDXWebhookSubscriptionListEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -770,7 +1088,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_get_webhooks_subscriptions_without_preload_content(
+    async def list_webhook_subscriptions_without_preload_content(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -814,7 +1132,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_get_webhooks_subscriptions_serialize(
+        _param = self._list_webhook_subscriptions_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -823,7 +1141,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseListFDXWebhookSubscription",
+            '200': "FDXWebhookSubscriptionListEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -841,7 +1159,7 @@ class WebhooksApi:
         return response_data.response
 
 
-    def _finatic_v1_get_webhooks_subscriptions_serialize(
+    def _list_webhook_subscriptions_serialize(
         self,
         x_finatic_environment,
         _request_auth,
@@ -884,6 +1202,8 @@ class WebhooksApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
         ]
 
         return self.api_client.param_serialize(
@@ -905,10 +1225,9 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_patch_webhooks_subscriptions_subscription_id(
+    async def revoke_webhook_subscription(
         self,
         subscription_id: UUID,
-        fdx_webhook_subscription_update: FDXWebhookSubscriptionUpdate,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -922,15 +1241,13 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseFDXWebhookSubscription:
-        """Update Webhook Subscription
+    ) -> FDXWebhookSubscriptionEnvelope:
+        """Revoke Webhook Subscription
 
-        Update a webhook subscription for the current company account.
+        Revoke a webhook subscription for the current company account.
 
         :param subscription_id: (required)
         :type subscription_id: UUID
-        :param fdx_webhook_subscription_update: (required)
-        :type fdx_webhook_subscription_update: FDXWebhookSubscriptionUpdate
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -955,9 +1272,8 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_patch_webhooks_subscriptions_subscription_id_serialize(
+        _param = self._revoke_webhook_subscription_serialize(
             subscription_id=subscription_id,
-            fdx_webhook_subscription_update=fdx_webhook_subscription_update,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -966,7 +1282,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
+            '200': "FDXWebhookSubscriptionEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -989,7 +1305,231 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_patch_webhooks_subscriptions_subscription_id_with_http_info(
+    async def revoke_webhook_subscription_with_http_info(
+        self,
+        subscription_id: UUID,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FDXWebhookSubscriptionEnvelope]:
+        """Revoke Webhook Subscription
+
+        Revoke a webhook subscription for the current company account.
+
+        :param subscription_id: (required)
+        :type subscription_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._revoke_webhook_subscription_serialize(
+            subscription_id=subscription_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXWebhookSubscriptionEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def revoke_webhook_subscription_without_preload_content(
+        self,
+        subscription_id: UUID,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Revoke Webhook Subscription
+
+        Revoke a webhook subscription for the current company account.
+
+        :param subscription_id: (required)
+        :type subscription_id: UUID
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._revoke_webhook_subscription_serialize(
+            subscription_id=subscription_id,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXWebhookSubscriptionEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _revoke_webhook_subscription_serialize(
+        self,
+        subscription_id,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if subscription_id is not None:
+            _path_params['subscriptionId'] = subscription_id
+        # process the query parameters
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/api/v1/webhooks/subscriptions/{subscriptionId}/revoke',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def update_webhook_subscription(
         self,
         subscription_id: UUID,
         fdx_webhook_subscription_update: FDXWebhookSubscriptionUpdate,
@@ -1006,7 +1546,7 @@ class WebhooksApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseFDXWebhookSubscription]:
+    ) -> FDXWebhookSubscriptionEnvelope:
         """Update Webhook Subscription
 
         Update a webhook subscription for the current company account.
@@ -1039,7 +1579,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_patch_webhooks_subscriptions_subscription_id_serialize(
+        _param = self._update_webhook_subscription_serialize(
             subscription_id=subscription_id,
             fdx_webhook_subscription_update=fdx_webhook_subscription_update,
             x_finatic_environment=x_finatic_environment,
@@ -1050,7 +1590,91 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
+            '200': "FDXWebhookSubscriptionEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def update_webhook_subscription_with_http_info(
+        self,
+        subscription_id: UUID,
+        fdx_webhook_subscription_update: FDXWebhookSubscriptionUpdate,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FDXWebhookSubscriptionEnvelope]:
+        """Update Webhook Subscription
+
+        Update a webhook subscription for the current company account.
+
+        :param subscription_id: (required)
+        :type subscription_id: UUID
+        :param fdx_webhook_subscription_update: (required)
+        :type fdx_webhook_subscription_update: FDXWebhookSubscriptionUpdate
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._update_webhook_subscription_serialize(
+            subscription_id=subscription_id,
+            fdx_webhook_subscription_update=fdx_webhook_subscription_update,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXWebhookSubscriptionEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1073,7 +1697,7 @@ class WebhooksApi:
 
 
     @validate_call
-    async def finatic_v1_patch_webhooks_subscriptions_subscription_id_without_preload_content(
+    async def update_webhook_subscription_without_preload_content(
         self,
         subscription_id: UUID,
         fdx_webhook_subscription_update: FDXWebhookSubscriptionUpdate,
@@ -1123,7 +1747,7 @@ class WebhooksApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._finatic_v1_patch_webhooks_subscriptions_subscription_id_serialize(
+        _param = self._update_webhook_subscription_serialize(
             subscription_id=subscription_id,
             fdx_webhook_subscription_update=fdx_webhook_subscription_update,
             x_finatic_environment=x_finatic_environment,
@@ -1134,7 +1758,7 @@ class WebhooksApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
+            '200': "FDXWebhookSubscriptionEnvelope",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1152,7 +1776,7 @@ class WebhooksApi:
         return response_data.response
 
 
-    def _finatic_v1_patch_webhooks_subscriptions_subscription_id_serialize(
+    def _update_webhook_subscription_serialize(
         self,
         subscription_id,
         fdx_webhook_subscription_update,
@@ -1214,6 +1838,8 @@ class WebhooksApi:
 
         # authentication setting
         _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
         ]
 
         return self.api_client.param_serialize(
@@ -1230,622 +1856,3 @@ class WebhooksApi:
             _host=_host,
             _request_auth=_request_auth
         )
-
-
-
-
-    @validate_call
-    async def finatic_v1_post_webhooks_subscriptions(
-        self,
-        fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseFDXWebhookSubscription:
-        """Create Webhook Subscription
-
-        Create a webhook subscription for the current company account.
-
-        :param fdx_webhook_subscription_create: (required)
-        :type fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._finatic_v1_post_webhooks_subscriptions_serialize(
-            fdx_webhook_subscription_create=fdx_webhook_subscription_create,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        await response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    async def finatic_v1_post_webhooks_subscriptions_with_http_info(
-        self,
-        fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseFDXWebhookSubscription]:
-        """Create Webhook Subscription
-
-        Create a webhook subscription for the current company account.
-
-        :param fdx_webhook_subscription_create: (required)
-        :type fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._finatic_v1_post_webhooks_subscriptions_serialize(
-            fdx_webhook_subscription_create=fdx_webhook_subscription_create,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        await response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    async def finatic_v1_post_webhooks_subscriptions_without_preload_content(
-        self,
-        fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Create Webhook Subscription
-
-        Create a webhook subscription for the current company account.
-
-        :param fdx_webhook_subscription_create: (required)
-        :type fdx_webhook_subscription_create: FDXWebhookSubscriptionCreate
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._finatic_v1_post_webhooks_subscriptions_serialize(
-            fdx_webhook_subscription_create=fdx_webhook_subscription_create,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _finatic_v1_post_webhooks_subscriptions_serialize(
-        self,
-        fdx_webhook_subscription_create,
-        x_finatic_environment,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        # process the query parameters
-        # process the header parameters
-        if x_finatic_environment is not None:
-            _header_params['X-Finatic-Environment'] = x_finatic_environment
-        # process the form parameters
-        # process the body parameter
-        if fdx_webhook_subscription_create is not None:
-            _body_params = fdx_webhook_subscription_create
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json'
-                ]
-            )
-
-        # set the HTTP header `Content-Type`
-        if _content_type:
-            _header_params['Content-Type'] = _content_type
-        else:
-            _default_content_type = (
-                self.api_client.select_header_content_type(
-                    [
-                        'application/json'
-                    ]
-                )
-            )
-            if _default_content_type is not None:
-                _header_params['Content-Type'] = _default_content_type
-
-        # authentication setting
-        _auth_settings: List[str] = [
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/api/v1/webhooks/subscriptions',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    async def finatic_v1_post_webhooks_subscriptions_subscription_id_revoke(
-        self,
-        subscription_id: UUID,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FinaticResponseFDXWebhookSubscription:
-        """Revoke Webhook Subscription
-
-        Revoke a webhook subscription for the current company account.
-
-        :param subscription_id: (required)
-        :type subscription_id: UUID
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._finatic_v1_post_webhooks_subscriptions_subscription_id_revoke_serialize(
-            subscription_id=subscription_id,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        await response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    async def finatic_v1_post_webhooks_subscriptions_subscription_id_revoke_with_http_info(
-        self,
-        subscription_id: UUID,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FinaticResponseFDXWebhookSubscription]:
-        """Revoke Webhook Subscription
-
-        Revoke a webhook subscription for the current company account.
-
-        :param subscription_id: (required)
-        :type subscription_id: UUID
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._finatic_v1_post_webhooks_subscriptions_subscription_id_revoke_serialize(
-            subscription_id=subscription_id,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        await response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    async def finatic_v1_post_webhooks_subscriptions_subscription_id_revoke_without_preload_content(
-        self,
-        subscription_id: UUID,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Revoke Webhook Subscription
-
-        Revoke a webhook subscription for the current company account.
-
-        :param subscription_id: (required)
-        :type subscription_id: UUID
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._finatic_v1_post_webhooks_subscriptions_subscription_id_revoke_serialize(
-            subscription_id=subscription_id,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FinaticResponseFDXWebhookSubscription",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _finatic_v1_post_webhooks_subscriptions_subscription_id_revoke_serialize(
-        self,
-        subscription_id,
-        x_finatic_environment,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if subscription_id is not None:
-            _path_params['subscriptionId'] = subscription_id
-        # process the query parameters
-        # process the header parameters
-        if x_finatic_environment is not None:
-            _header_params['X-Finatic-Environment'] = x_finatic_environment
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/api/v1/webhooks/subscriptions/{subscriptionId}/revoke',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-

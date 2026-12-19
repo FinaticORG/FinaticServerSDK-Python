@@ -18,11 +18,10 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.session_sync_account_status import SessionSyncAccountStatus
 from typing import Optional, Set
 from typing_extensions import Self
-from pydantic_core import to_jsonable_python
 
 class SessionSyncStatusResponse(BaseModel):
     """
@@ -31,12 +30,12 @@ class SessionSyncStatusResponse(BaseModel):
     accounts: List[SessionSyncAccountStatus]
     company_id: StrictStr = Field(alias="companyId")
     session_id: StrictStr = Field(alias="sessionId")
-    status: StrictStr
-    __properties: ClassVar[List[str]] = ["accounts", "companyId", "sessionId", "status"]
+    status: StrictStr = Field(description="Overall sync state of the accounts this session connected.  Accounts are the ones the user granted in this session. While a connection the user started in this session is still connecting (including an OAuth login that has not returned yet), the status reflects that, not older accounts. Only when the session created no connection and granted nothing (re-confirming already-shared accounts) are the user's existing active grants for this company reported, and while a connect attempt is still open that happens only after Connect reports completion or goes idle for 5 minutes.  - `pending`: nothing to report yet (user not signed in, or still in Connect). - `syncing`: at least one account's initial sync is running. - `ready`: every account finished its initial sync. - `limited`: synced, but the provider cannot supply some resources. - `reauth_required`: an account's connection needs the user to sign in again. - `failed`: an account's sync failed; see `syncError`. Terminal. - `awaiting_agent`: a push-agent connection (for example MetaTrader via the   Finatic EA) was created but the agent has not contacted Finatic yet.   Accounts appear once the user's terminal runs the agent. Terminal for the   session; keep polling `GET /accounts` or listen for webhooks. - `no_accounts_selected`: the user is signed in, nothing is connecting and   no account is granted, and either Connect reported that the user finished   (done/close) or, as a fallback, Connect has made no request for 5 minutes.   The fallback is a heuristic for clients where Connect cannot report its   close (for example the tab was closed). Terminal.  New values may be added; treat unknown values as non-terminal.")
+    sync_error: Optional[StrictStr] = Field(default=None, alias="syncError")
+    __properties: ClassVar[List[str]] = ["accounts", "companyId", "sessionId", "status", "syncError"]
 
     model_config = ConfigDict(
-        validate_by_name=True,
-        validate_by_alias=True,
+        populate_by_name=True,
         validate_assignment=True,
         protected_namespaces=(),
     )
@@ -48,7 +47,8 @@ class SessionSyncStatusResponse(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(to_jsonable_python(self.to_dict()))
+        # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
+        return json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -80,6 +80,11 @@ class SessionSyncStatusResponse(BaseModel):
                 if _item_accounts:
                     _items.append(_item_accounts.to_dict())
             _dict['accounts'] = _items
+        # set to None if sync_error (nullable) is None
+        # and model_fields_set contains the field
+        if self.sync_error is None and "sync_error" in self.model_fields_set:
+            _dict['syncError'] = None
+
         return _dict
 
     @classmethod
@@ -95,8 +100,7 @@ class SessionSyncStatusResponse(BaseModel):
             "accounts": [SessionSyncAccountStatus.from_dict(_item) for _item in obj["accounts"]] if obj.get("accounts") is not None else None,
             "companyId": obj.get("companyId"),
             "sessionId": obj.get("sessionId"),
-            "status": obj.get("status")
+            "status": obj.get("status"),
+            "syncError": obj.get("syncError")
         })
         return _obj
-
-

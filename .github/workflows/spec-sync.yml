@@ -10,7 +10,7 @@ name: Spec sync
 #
 # Cost controls:
 # - The run stops before any generation when the artifact sha256 equals the one
-#   pinned in artifacts/openapi/finaticapi-v1.provenance.json, when the open bot/spec-sync PR already carries that hash,
+#   pinned in spec/finaticapi-v1.provenance.json, when the open bot/spec-sync PR already carries that hash,
 #   or when the same hash was already regenerated with no effect on the SDK.
 # - A spec change that leaves the generated SDK identical opens no PR; the hash
 #   is remembered in the Actions cache so it is not regenerated again.
@@ -43,8 +43,8 @@ jobs:
     env:
       BRANCH: bot/spec-sync
       BASE: develop
-      SPEC: artifacts/openapi/finaticapi-v1.json
-      PROV: artifacts/openapi/finaticapi-v1.provenance.json
+      SPEC: spec/finaticapi-v1.json
+      PROV: spec/finaticapi-v1.provenance.json
     steps:
       - uses: actions/checkout@v7
         with:
@@ -112,7 +112,9 @@ jobs:
         run: scripts/pull_spec.sh "$SOURCE_SHA"
       - name: Regenerate
         if: steps.gate.outputs.changed == 'true'
-        run: uv run python scripts/regenerate_openapi.py --write
+        run: |
+          scripts/generate.sh
+          python3 scripts/generate_fdx_typeddicts.py
       - name: Detect changes
         if: steps.gate.outputs.changed == 'true'
         id: diff

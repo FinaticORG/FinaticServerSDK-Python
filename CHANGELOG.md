@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changes
+
+- The generated `finatic_server` package now follows the same rule as every other Finatic SDK: `scripts/curate_spec.py` keeps only operations whose `x-sdk-audiences` contains `sdk`, prunes components to what those operations reference, and `scripts/generate.sh` regenerates the whole package from `spec/curated/server.json`. The legacy snapshot tree, its manifests and the hand-patched `owner_portal_api.py` are gone. The owner-portal, portal, consents and default API clients and every credential-accepting model (`BrokerConnectionRequest`, hosted-MT credentials and connect offer) no longer ship; none were part of the `FinaticServer` / `src` public API. Generated models now match the current API spec (for example `FDXAccountGrantUpdate` no longer carries `_id`).
+
 ### Fixes
 
 - Iterator errors read `Listing <resource> failed: <code>: <message>` again, as before 1.4.0 (still an `ApiError`, a `ValueError`, with `code`, `field` and `trace_id`).

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Curate the pinned FinaticAPI artifact and regenerate src/openapi/finatic_server.
+# Usage: scripts/generate.sh   (needs python3 and docker)
+# One rule for every Finatic SDK: scripts/curate_spec.py keeps only operations whose
+# x-sdk-audiences contains "sdk" and prunes components to what those operations
+# reference, so credential-accepting models never reach the generator. The whole
+# generated package is replaced (trailing whitespace normalised); nothing in
+# src/openapi/finatic_server is hand-edited.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
+PROFILE=server
+IMAGE="openapitools/openapi-generator-cli:v7.18.0"
+python3 scripts/curate_spec.py --profile "$PROFILE" >/dev/null
+SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
+TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
+docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
+  -g python --library asyncio \
+  --additional-properties "packageName=finatic_server,projectName=finatic-server-python,packageVersion=0.1.0,generateSourceCodeOnly=true" \
+  --global-property apiDocs=false,modelDocs=false,apiTests=false,modelTests=false \
+  --inline-schema-name-mappings Notional=Notional2,Timeinforce=Timeinforce1 \
+  -i "/spec/$PROFILE.json" -o /out --skip-validate-spec >"$TMP/generate.log" 2>&1 \
+  || { tail -30 "$TMP/generate.log" >&2; exit 1; }
+rm -rf -- src/openapi/finatic_server
+mkdir -p src/openapi/finatic_server
+cp -R "$TMP/finatic_server/." src/openapi/finatic_server/
+touch src/openapi/finatic_server/py.typed
+python3 - <<'PY'
+import pathlib
+for f in pathlib.Path("src/openapi/finatic_server").rglob("*.py"):
+    lines = [l.rstrip(" \t") for l in f.read_text(encoding="utf-8").splitlines()]
+    f.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
+PY
+echo "regenerated src/openapi/finatic_server ($PROFILE profile) from FinaticAPI $(python3 -c 'import json;print(json.load(open("spec/finaticapi-v1.provenance.json"))["source_sha"][:12])')"

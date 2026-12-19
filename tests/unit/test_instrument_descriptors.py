@@ -40,11 +40,9 @@ def _descriptor(symbol: str, quality: str) -> dict[str, object]:
 def test_committed_openapi_artifact_matches_pinned_provenance() -> None:
     root = Path(__file__).resolve().parents[2]
     provenance = json.loads(
-        (root / "artifacts/openapi/finaticapi-v1.provenance.json").read_text(
-            encoding="utf-8"
-        )
+        (root / "spec/finaticapi-v1.provenance.json").read_text(encoding="utf-8")
     )
-    artifact = root / provenance["artifact_path"]
+    artifact = root / "spec/finaticapi-v1.json"
 
     # Pins change on every regeneration; the test only guards that provenance
     # describes the committed artifact (the sync script rewrites both together).

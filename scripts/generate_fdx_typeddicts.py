@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT = ROOT / "artifacts/openapi/finaticapi-v1.json"
+ARTIFACT = ROOT / "spec/finaticapi-v1.json"
 OUTPUT = ROOT / "src/finatic_fdx_typed_dicts.py"
 ROOT_SCHEMAS = (
     "FDXOrdersSyncSummaryChangeCounts",
