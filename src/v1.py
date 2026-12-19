@@ -605,6 +605,163 @@ class V1Client:
             query=self._compact_query({"asOf": self._date_param(as_of)}),
         )
 
+    async def get_accounts_behavior_analytics(
+        self,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+        account_mode: str | None = None,
+    ) -> FinaticResponse:
+        """Trading behavior analytics across every granted account."""
+        return await self._request(
+            "GET",
+            "/api/v1/accounts/analytics/behavior",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                    "accountMode": account_mode,
+                }
+            ),
+        )
+
+    async def get_account_behavior_analytics(
+        self,
+        account_id: str,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+    ) -> FinaticResponse:
+        """Trading behavior analytics for one account."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/analytics/behavior",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                }
+            ),
+        )
+
+    async def get_accounts_concentration_analytics(
+        self,
+        *,
+        as_of: str | date | None = None,
+        top: int | None = None,
+        account_mode: str | None = None,
+    ) -> FinaticResponse:
+        """Concentration analytics across every granted account."""
+        return await self._request(
+            "GET",
+            "/api/v1/accounts/analytics/concentration",
+            query=self._compact_query(
+                {
+                    "asOf": self._date_param(as_of),
+                    "top": top,
+                    "accountMode": account_mode,
+                }
+            ),
+        )
+
+    async def get_account_concentration_analytics(
+        self,
+        account_id: str,
+        *,
+        as_of: str | date | None = None,
+        top: int | None = None,
+    ) -> FinaticResponse:
+        """Concentration analytics for one account."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/analytics/concentration",
+            query=self._compact_query(
+                {
+                    "asOf": self._date_param(as_of),
+                    "top": top,
+                }
+            ),
+        )
+
+    async def get_accounts_risk_adjusted_analytics(
+        self,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+        risk_free_rate: float | None = None,
+        account_mode: str | None = None,
+    ) -> FinaticResponse:
+        """Risk-adjusted return analytics across every granted account."""
+        return await self._request(
+            "GET",
+            "/api/v1/accounts/analytics/risk-adjusted",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                    "riskFreeRate": risk_free_rate,
+                    "accountMode": account_mode,
+                }
+            ),
+        )
+
+    async def get_account_risk_adjusted_analytics(
+        self,
+        account_id: str,
+        *,
+        start_date: str | date | None = None,
+        end_date: str | date | None = None,
+        risk_free_rate: float | None = None,
+    ) -> FinaticResponse:
+        """Risk-adjusted return analytics for one account."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/analytics/risk-adjusted",
+            query=self._compact_query(
+                {
+                    "startDate": self._date_param(start_date),
+                    "endDate": self._date_param(end_date),
+                    "riskFreeRate": risk_free_rate,
+                }
+            ),
+        )
+
+    async def list_account_holdings(
+        self,
+        account_id: str,
+        *,
+        as_of: str | date | None = None,
+    ) -> FinaticResponse:
+        """Holdings for one account (optionally as of a date)."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/holdings",
+            query=self._compact_query(
+                {
+                    "asOf": self._date_param(as_of),
+                }
+            ),
+        )
+
+    async def list_account_holdings_changes(
+        self,
+        account_id: str,
+        *,
+        from_date: str | date,
+        to_date: str | date | None = None,
+    ) -> FinaticResponse:
+        """Holdings changes for one account between two dates."""
+        return await self._request(
+            "GET",
+            f"/api/v1/accounts/{quote(str(account_id), safe='')}/holdings/changes",
+            query=self._compact_query(
+                {
+                    "from": self._date_param(from_date),
+                    "to": self._date_param(to_date),
+                }
+            ),
+        )
+
     async def get_accounts_value_history(
         self,
         *,
