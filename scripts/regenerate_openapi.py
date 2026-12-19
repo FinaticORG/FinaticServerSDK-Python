@@ -64,6 +64,12 @@ CURRENT_ARTIFACT_COMPATIBILITY_FILES = {
     PACKAGE_ROOT / "models/broker_data_order_status_enum.py",
 }
 
+# Legacy snapshot files edited on purpose to remove public surface that must not
+# reach API clients (credential-accepting routes moved to the portal-only
+# audience). They are checksummed in the manifest but exempt from the
+# byte-equality check against the pinned legacy snapshot.
+PATCHED_LEGACY_FILES = {PACKAGE_ROOT / "api/owner_portal_api.py"}
+
 LEGACY_PROVENANCE = "origin/develop@4451280121ebd9e29d0bd88e1adeadfad509a8d4"
 LEGACY_REVISION = "4451280121ebd9e29d0bd88e1adeadfad509a8d4"
 
@@ -435,7 +441,9 @@ def write_complete_manifest(current_files: set[Path]) -> None:
     for relative in sorted(committed_generated_files()):
         content = (GENERATED_ROOT / relative).read_bytes()
         provenance = "current_artifact"
-        if relative not in current_files:
+        if relative in PATCHED_LEGACY_FILES:
+            provenance = "legacy_snapshot_patched"
+        elif relative not in current_files:
             legacy_content = legacy_snapshot_content(relative)
             if legacy_content is None:
                 raise RuntimeError(
@@ -503,7 +511,8 @@ def verify_complete_manifest(current_files: set[Path]) -> bool:
     unknown_provenance = {
         path
         for path, item in entries.items()
-        if item.get("provenance") not in {"current_artifact", "legacy_snapshot"}
+        if item.get("provenance")
+        not in {"current_artifact", "legacy_snapshot", "legacy_snapshot_patched"}
     }
     for relative in sorted(unknown_provenance):
         clean = False

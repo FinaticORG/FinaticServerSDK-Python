@@ -42,8 +42,8 @@
     },
     {
       "path": "finatic_server/api/owner_portal_api.py",
-      "provenance": "legacy_snapshot",
-      "sha256": "6a5c5f2f937cd662adeb543b64f9cab542ab352ec03677166354756f2811c421"
+      "provenance": "legacy_snapshot_patched",
+      "sha256": "5aaef8db1c56f40288057bf84460884855f21417a323c72d1120b4f801e4b9aa"
     },
     {
       "path": "finatic_server/api/portal_api.py",
