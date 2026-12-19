@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Mapping
 from typing import Any
 
@@ -58,6 +59,11 @@ def normalize_order_asset_type(order: Mapping[str, Any]) -> dict[str, Any]:
             if wire is not None:
                 normalized[key] = wire
     return normalized
+
+
+def new_idempotency_key() -> str:
+    """Fresh ``Idempotency-Key`` for an order command (UUID v4). Reuse the same key when you retry a command yourself."""
+    return str(uuid.uuid4())
 
 
 def require_idempotency_key(idempotency_key: str | None) -> str:

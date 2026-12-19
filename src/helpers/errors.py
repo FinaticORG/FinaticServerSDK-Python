@@ -11,6 +11,8 @@ import json
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
+from .retry import RETRYABLE_STATUSES
+
 
 class ParsedFinaticError(TypedDict, total=False):
     type: str | None
@@ -63,6 +65,11 @@ class FinaticError(Exception):
     def status(self) -> int | None:
         """HTTP status (alias of ``status_code``)."""
         return self.status_code
+
+    @property
+    def retryable(self) -> bool:
+        """True for the statuses the transport retries (429, 502, 503, 504): trying again later may succeed."""
+        return self.status_code in RETRYABLE_STATUSES
 
 
 class ApiError(FinaticError, ValueError):
