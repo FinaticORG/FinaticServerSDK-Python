@@ -8,14 +8,22 @@ except ModuleNotFoundError:
     pass
 
 try:
-    from .v1 import AccountRiskStatusDict, FeatureNotSupportedError  # noqa: F401
-except ModuleNotFoundError:
-    pass
-
-try:
+    from .helpers.envelope import success_data, success_meta  # noqa: F401
+    from .helpers.errors import (  # noqa: F401
+        ApiError,
+        FeatureNotSupportedError,
+        FinaticError,
+        ValidationError,
+    )
+    from .helpers.orders import (  # noqa: F401
+        ORDER_ASSET_TYPE_ALIASES,
+        ORDER_ASSET_TYPES,
+        normalize_order_asset_type,
+        to_order_asset_type_wire,
+    )
+    from .helpers.pagination import paginate  # noqa: F401
+    from .helpers.session import SessionStartResult, SessionStatus  # noqa: F401
     from .realtime import RealtimeClient, RealtimeError  # noqa: F401
-    from .utils.error_handling import ApiError, FinaticError  # noqa: F401
-    from .utils.pagination import paginate  # noqa: F401
 except ModuleNotFoundError:
     pass
 
@@ -85,16 +93,9 @@ try:
 except ModuleNotFoundError:
     pass
 
-# Bind the hand-written facade exports after the generated wildcard import so
-# generated model names cannot replace the public v1 contract aliases.
+# Hand-written names win over same-named generated models.
 try:
-    from .v1 import (
-        AccountOrderCommand,
-        SessionStartResult,
-        SessionStatus,
-        SessionSyncAccountStatus,
-        SessionSyncStatusResponse,
-        V1Client,
-    )
+    from .FinaticServer import FinaticServer  # noqa: F811
+    from .helpers.session import SessionStartResult, SessionStatus  # noqa: F811
 except ModuleNotFoundError:
     pass

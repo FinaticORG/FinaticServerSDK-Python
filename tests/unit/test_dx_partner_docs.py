@@ -7,12 +7,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 FORBIDDEN_SNIPPETS = (
-    "finatic.get_token()",
     "get_all_positions()",
     "v1.create_session()",
     "v1.create_portal_link()",
     "list_account_orders",
     "get_accounts()",
+    "finatic.v1.",
 )
 
 
@@ -22,9 +22,10 @@ def test_readme_uses_published_v1_methods() -> None:
         assert (
             snippet not in readme
         ), f"README still documents unpublished API: {snippet}"
-    assert "v1.get_token()" in readme
-    assert "v1.get_portal_url" in readme
-    assert "v1.list_accounts" in readme
+    assert "finatic.get_token()" in readme
+    assert "finatic.get_portal_url" in readme
+    assert "accounts_api.list_accounts()" in readme
+    assert "finatic.v1" not in readme and "MIGRATION.md" in readme
     assert (
         "https://github.com/FinaticORG/FinaticClientSDK/blob/develop/README.md"
         in readme
@@ -57,16 +58,16 @@ def test_public_init_docstring_uses_published_v1_methods() -> None:
         assert (
             snippet not in init_module
         ), f"finatic_server_python.__init__ still documents unpublished API: {snippet}"
-    assert "v1.get_token()" in init_module
+    assert "finatic.get_token()" in init_module
 
 
 def test_readme_guards_authenticated_session_before_account_reads() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     authenticated_session = readme.index(
-        "authed = await finatic.v1.start_session(user_id=portal_user_id)"
+        "authed = await finatic.start_session(user_id=portal_user_id)"
     )
     account_read = readme.index(
-        "accounts = await finatic.v1.list_accounts(include_sync_status=True)"
+        "accounts = success_data(await finatic.accounts_api.list_accounts())"
     )
     authenticated_session_guard = readme.index('if not authed.get("authenticated"):')
     assert authenticated_session < authenticated_session_guard < account_read

@@ -2,16 +2,25 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any, Literal
 
-from .error_handling import ApiError
+from .errors import ApiError
+from .envelope import envelope_error, success_data, success_meta
 
 PageMode = Literal["token", "offset"]
 
 
+def _labelled(error: ApiError, label: str | None) -> ApiError:
+    if label:
+        text = f"Listing {label} failed: {error}"
+        error.args = (text,)
+        error.message = text
+    return error
+
+
 async def paginate(
-    fetch_page: Callable[[Any], Awaitable[Mapping[str, Any]]],
+    fetch_page: Callable[[Any], Awaitable[Any]],
     *,
     mode: PageMode = "token",
     start: str | int | None = None,
@@ -20,7 +29,8 @@ async def paginate(
     """Yield every row of a paged list call, lazily.
 
     ``fetch_page(cursor)`` fetches ONE page from any list call and returns its
-    envelope (``data`` rows, ``meta``, ``errors``). In ``"token"`` mode the cursor
+    envelope (a generated ``*Envelope`` model or a plain dict with ``data`` /
+    ``meta`` / ``errors``). In ``"token"`` mode the cursor
     is the previous ``meta.next_page_token`` (``None`` on the first call); in
     ``"offset"`` mode it is an ``int`` offset (``0`` on the first call) taken
     from ``meta.next_offset``. Iteration stops when ``meta.has_more`` is false,
@@ -30,7 +40,7 @@ async def paginate(
 
     @example
     ```python
-    async for row in paginate(lambda token: client.list_orders("acct", page_token=token)):
+    async for row in paginate(lambda token: client.accounts_api.list_orders(acct, page_token=token)):
         ...
     ```
     """
@@ -41,17 +51,16 @@ async def paginate(
     if mode == "token" and isinstance(cursor, str):
         seen.add(cursor)
     while True:
-        page = await fetch_page(cursor)
-        error = ApiError.from_envelope(page)
+        try:
+            page = await fetch_page(cursor)
+        except ApiError as error:  # HTTP failure raised by the transport
+            raise _labelled(error, label) from error.__cause__
+        error = envelope_error(page)
         if error is not None:
-            if label:
-                text = f"Listing {label} failed: {error}"
-                error.args = (text,)
-                error.message = text
-            raise error
-        for row in page.get("data") or []:
+            raise _labelled(error, label)
+        for row in success_data(page) or []:
             yield row
-        meta = page.get("meta") or {}
+        meta = success_meta(page)
         if not meta.get("has_more"):
             return
         if mode == "token":

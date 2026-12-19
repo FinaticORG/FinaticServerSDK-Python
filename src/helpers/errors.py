@@ -1,10 +1,13 @@
-"""Error handling utility (Phase 2A/2B).
+"""Typed API errors and error-envelope normalization (hand-written helper).
 
-Generated - do not edit directly.
+``ApiError`` is the one error every failed API call raises. ``error_from_response``
+turns an HTTP error answer into it (stable ``category``, ``code``, ``field``,
+``trace_id``, ``retry_after``).
 """
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
@@ -230,3 +233,149 @@ def handle_error(error: Exception, request_id: str | None = None) -> Exception:
         return ApiError(message, status_code, trace_id, error, finatic)
 
     return FinaticError(message, status_code, trace_id, error, finatic)
+
+
+_CATEGORY_BY_STATUS = {
+    400: "VALIDATION",
+    401: "AUTHENTICATION",
+    403: "AUTHORIZATION",
+    404: "NOT_FOUND",
+    409: "CONFLICT",
+    422: "VALIDATION",
+    429: "RATE_LIMITED",
+}
+STABLE_ERROR_CATEGORIES = frozenset(
+    {
+        "AUTHENTICATION",
+        "AUTHORIZATION",
+        "VALIDATION",
+        "RATE_LIMITED",
+        "REAUTH_REQUIRED",
+        "PROVIDER_ERROR",
+        "CONFLICT",
+        "NOT_FOUND",
+        "INTERNAL",
+    }
+)
+
+
+def _category_for(status: int | None, error: Mapping[str, Any]) -> str:
+    message = str(error.get("message", "")).lower()
+    if "reauth" in message or "re-authoriz" in message:
+        return "REAUTH_REQUIRED"
+    if "provider" in message or "broker" in message:
+        return "PROVIDER_ERROR"
+    if status is None:
+        return "INTERNAL"
+    return _CATEGORY_BY_STATUS.get(status, "INTERNAL")
+
+
+def normalize_error(error: Any, status: int | None = None) -> dict[str, Any]:
+    """One envelope error as ``{category, code, message, status?, field?, ...}``."""
+    normalized: dict[str, Any] = (
+        dict(error) if isinstance(error, Mapping) else {"message": str(error)}
+    )
+    if status is not None:
+        normalized["status"] = status
+    category = normalized.get("category")
+    if category not in STABLE_ERROR_CATEGORIES:
+        category = _category_for(status, normalized)
+        normalized["category"] = category
+    code = normalized.get("code")
+    if not isinstance(code, str) or not code:
+        normalized["code"] = str(category)
+    normalized.setdefault("message", "")
+    field_path = extract_error_field(normalized)
+    if field_path:
+        normalized["field"] = field_path
+    return normalized
+
+
+def trace_id_from(payload: Any, headers: Any) -> str | None:
+    """Trace id from the body (``traceId`` / ``trace_id``) or response headers."""
+    if isinstance(payload, Mapping):
+        value = payload.get("traceId") or payload.get("trace_id")
+        if isinstance(value, str):
+            return value
+    if headers is not None and hasattr(headers, "get"):
+        for name in ("x-trace-id", "X-Trace-ID", "x-request-id", "X-Request-ID"):
+            value = headers.get(name)
+            if isinstance(value, str):
+                return value
+    return None
+
+
+def error_from_response(
+    status: int, body: bytes | str | None, headers: Any = None
+) -> ApiError:
+    """Build the :class:`ApiError` for a non-2xx response.
+
+    Understands the Finatic envelope (``error`` / ``errors``), FastAPI 422
+    ``detail`` lists, and non-JSON bodies (HTML / plain text).
+    """
+    from .retry import parse_retry_after
+
+    text = body.decode("utf-8", "replace") if isinstance(body, bytes) else body
+    payload: Any = None
+    if text:
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            payload = {"message": text.strip()[:500]}
+    trace_id = trace_id_from(payload, headers)
+    if isinstance(payload, dict):
+        errors_payload = payload.get("errors")
+        error_payload = payload.get("error")
+        if isinstance(errors_payload, list) and errors_payload:
+            raw: Any = errors_payload[0]
+        elif isinstance(error_payload, dict):
+            raw = error_payload
+        else:
+            message = (
+                payload.get("message")
+                or payload.get("detail")
+                or payload.get("title")
+                or payload
+            )
+            raw = {"message": str(message)}
+            field_path = extract_error_field(payload)
+            if field_path:
+                raw["field"] = field_path
+    else:
+        raw = {"message": str(payload) if payload else f"HTTP {status}"}
+    retry_after = parse_retry_after(
+        headers.get("Retry-After") if hasattr(headers, "get") else None
+    )
+    return ApiError.from_error(
+        normalize_error(raw, status),
+        status=status,
+        trace_id=trace_id,
+        retry_after=retry_after,
+    )
+
+
+class FeatureNotSupportedError(ApiError):
+    """The integration behind this account does not provide the requested feature.
+
+    Raised for the API's ``FEATURE_NOT_SUPPORTED`` (HTTP 422) answer, e.g. account
+    risk status on a broker that does not report it. An explicit answer, never an
+    empty or "normal" result. It is an :class:`ApiError`.
+    """
+
+    def __init__(self, error: ApiError, *, account_id: str | None = None) -> None:
+        details = error.details if isinstance(error.details, Mapping) else {}
+        super().__init__(
+            error.message,
+            error.status_code,
+            code="FEATURE_NOT_SUPPORTED",
+            field=error.field,
+            trace_id=error.trace_id,
+            details=error.details,
+            category=error.category,
+            retry_after=error.retry_after,
+        )
+        self.feature = details.get("feature")
+        self.support_level = details.get("support_level")
+        self.notes = details.get("notes")
+        self.account_id = details.get("account_id") or account_id
+        self.error = {"code": "FEATURE_NOT_SUPPORTED", "message": error.message}

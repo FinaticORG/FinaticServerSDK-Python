@@ -7,9 +7,11 @@ from typing import Any
 
 import pytest
 
-from src.utils.error_handling import ApiError, extract_error_field
-from src.utils.pagination import paginate
-from tests.unit.test_retries_pagination_sdk_header import Resp, make_client
+from src.helpers.errors import ApiError, extract_error_field
+from src.helpers.pagination import paginate
+from tests.unit._fakes import Resp, fail, make_client, ok
+
+ACCT = "11111111-1111-4111-8111-111111111111"
 
 
 def run(coro: Any) -> Any:
@@ -19,32 +21,32 @@ def run(coro: Any) -> Any:
 # -- errors -------------------------------------------------------------------
 
 
+def get_resource(client: Any) -> Any:
+    return client.accounts_api.get_account_resource(ACCT, "orders")
+
+
 def test_envelope_error_exposes_fields() -> None:
     client, _, _ = make_client(
         [
-            Resp(
+            fail(
                 400,
-                {
-                    "error": {
-                        "type": "validation_error",
-                        "code": "INVALID_ORDER",
-                        "message": "bad qty",
-                        "details": {"field": "order.quantity"},
-                    },
-                    "trace_id": "tr_1",
-                },
+                type="validation_error",
+                code="INVALID_ORDER",
+                message="bad qty",
+                details={"field": "order.quantity"},
             )
         ]
     )
-    response = run(client.get_account("a"))
-    err = ApiError.from_envelope(response)
-    assert err is not None
+    with pytest.raises(ApiError) as info:
+        run(get_resource(client))
+    err = info.value
     assert (err.status, err.code, err.field, err.trace_id) == (
         400,
         "INVALID_ORDER",
         "order.quantity",
         "tr_1",
     )
+    assert err.category == "VALIDATION"
     assert err.details == {"field": "order.quantity"}
     assert "bad qty" in err.message
     assert isinstance(err, ValueError)
@@ -65,19 +67,20 @@ def test_fastapi_422_detail_field_and_non_json_body() -> None:
     client, _, _ = make_client(
         [Resp(422, {"detail": [{"loc": ["body", "qty"], "msg": "bad"}]})], max_retries=0
     )
-    err = ApiError.from_envelope(run(client.get_account("a")))
-    assert err is not None and err.status == 422 and err.field == "body.qty"
+    with pytest.raises(ApiError) as info:
+        run(get_resource(client))
+    assert info.value.status == 422 and info.value.field == "body.qty"
 
     class Html(Resp):
         def __init__(self) -> None:
-            self.status = 502
+            super().__init__(502)
             self.data = b"<html>Bad Gateway</html>"
-            self.headers = {}
 
     client, _, _ = make_client([Html()], max_retries=0)
-    err = ApiError.from_envelope(run(client.get_account("a")))
-    assert err is not None and err.status == 502 and "Bad Gateway" in err.message
-    assert not err.field
+    with pytest.raises(ApiError) as info:
+        run(get_resource(client))
+    err = info.value
+    assert err.status == 502 and "Bad Gateway" in err.message and not err.field
 
 
 # -- pagination ---------------------------------------------------------------
@@ -162,29 +165,39 @@ def test_paginate_stops_on_repeated_token_and_raises_mid_way() -> None:
 
 def test_paginate_wraps_any_generated_list_call() -> None:
     pages = [
-        Resp(200, {"data": [1], "meta": {"has_more": True, "next_page_token": "x"}}),
-        Resp(200, {"data": [2], "meta": {"has_more": False}}),
+        ok([{"n": 1}], {"has_more": True, "next_page_token": "x"}),
+        ok([{"n": 2}], {"has_more": False}),
     ]
     client, api, _ = make_client(pages)
 
     async def collect() -> list[Any]:
         return [
-            r async for r in paginate(lambda t: client.list_orders("a", page_token=t))
+            r
+            async for r in client.paginate(
+                lambda t: client.accounts_api.get_account_resource(
+                    ACCT, "orders", page_token=t
+                )
+            )
         ]
 
-    assert run(collect()) == [1, 2] and "pageToken=x" in api.calls[1]["url"]
+    assert run(collect()) == [{"n": 1}, {"n": 2}]
+    assert "pageToken=x" in api.calls[1]["url"]
 
 
 # -- idempotency ----------------------------------------------------------------
 
 
 def test_order_idempotency_header_required_and_retried_on_503() -> None:
-    client, api, sleeps = make_client([Resp(503), Resp(200, {"data": {"ok": True}})])
-    run(client.create_account_order("a", {"symbol": "X"}, idempotency_key="key-1"))
+    result = {
+        "accepted": True,
+        "action": "PLACE",
+        "order": {"orderId": "o1", "accountId": ACCT, "status": "NEW"},
+    }
+    client, api, sleeps = make_client([Resp(503), ok(result)])
+    run(client.create_account_order(ACCT, {"symbol": "X"}, idempotency_key="key-1"))
     assert len(api.calls) == 2 and len(sleeps) == 1
     assert all(c["headers"]["Idempotency-Key"] == "key-1" for c in api.calls)
     with pytest.raises(ValueError):
-        run(client.cancel_account_order("a", "o", idempotency_key=""))
-    for call in (client.modify_account_order("a", "o", {"x": 1}, idempotency_key=""),):
-        with pytest.raises(ValueError):
-            run(call)
+        run(client.cancel_account_order(ACCT, "o", idempotency_key=""))
+    with pytest.raises(ValueError):
+        run(client.modify_account_order(ACCT, "o", {"x": 1}, idempotency_key=""))

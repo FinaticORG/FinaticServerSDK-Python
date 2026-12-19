@@ -16,7 +16,7 @@ Requires Python 3.11 or newer (Python 3.10 support was dropped; it reached end-o
 import asyncio
 import os
 
-from finatic_server_python import FinaticServer
+from finatic_server_python import FinaticServer, success_data
 
 
 async def main() -> None:
@@ -26,32 +26,42 @@ async def main() -> None:
     )
 
     # Client iframe: 90-second token. Never send the API key to the browser.
-    one_time_token = await finatic.v1.get_token()
+    one_time_token = await finatic.get_token()
 
     # Redirect flow: start a session first (get_portal_url requires it).
-    session = await finatic.v1.start_session()
+    session = await finatic.start_session()
     if not session.get("session_id"):
         raise RuntimeError(session.get("error") or "Session start failed")
-    portal_url = await finatic.v1.get_portal_url(mode="dark")
+    portal_url = await finatic.get_portal_url(mode="dark")
 
     # After account.grant.created, start a session for that portal user, then read.
     portal_user_id = "user-from-connect-onSuccess"
-    authed = await finatic.v1.start_session(user_id=portal_user_id)
+    authed = await finatic.start_session(user_id=portal_user_id)
     if not authed.get("authenticated"):
         raise RuntimeError(authed.get("error") or "Authenticated session start failed")
-    accounts = await finatic.v1.list_accounts(include_sync_status=True)
-    if accounts.get("errors"):
-        raise RuntimeError(accounts["errors"])
-    if not accounts.get("data"):
+    accounts = success_data(await finatic.accounts_api.list_accounts()) or []
+    if not accounts:
         raise RuntimeError("No granted accounts yet")
-    account_id = accounts["data"][0]["accountId"]
-    positions = await finatic.v1.list_positions(account_id)
+    account_id = accounts[0].account_id
+    positions = success_data(await finatic.accounts_api.list_positions(account_id))
+    await finatic.close()
 
 
 asyncio.run(main())
 ```
 
-Server `v1` data methods return `{ "traceId", "data", "warnings", "errors" }`. Check `errors` before using `data`.
+Every API operation is the **generated, typed client**, exposed as readers on
+`FinaticServer`: `accounts_api`, `account_grants_api`, `session_api`,
+`sessions_api`, `webhooks_api`, `user_lifecycle_api`, `integrations_api`,
+`realtime_api`. They share one transport (company API key, session id, SDK
+header, environment, retries). Each call returns the generated envelope
+(`result.success.data`, `result.success.meta`, `result.trace_id`; `success_data(result)`
+returns the data); a failed call **raises `ApiError`**.
+
+The hand-written helpers on `FinaticServer` cover what generation cannot:
+`get_token`, `start_session`, `get_portal_url`, `create/modify/cancel_account_order`,
+`get_account_risk_status`, `iterate_*` / `paginate`, `realtime`. Coming from 1.x?
+See [MIGRATION.md](MIGRATION.md).
 
 Use `sdk_config={"environment": "sandbox"}` for Finatic synthetic data (`fntc_sandbox_` keys). Broker paper/sim accounts stay `live`.
 
@@ -61,10 +71,10 @@ Use `sdk_config={"environment": "sandbox"}` for Finatic synthetic data (`fntc_sa
 
 Connect UI is the hosted flow at `finatic.dev/connect` (FinaticWeb). This SDK does not open an iframe.
 
-1. `v1.get_token()` → pass the token to `@finatic/client` `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
-2. Or `v1.start_session()` then `v1.get_portal_url(...)` → redirect. Treat the full URL as secret.
+1. `get_token()` → pass the token to `@finatic/client` `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
+2. Or `start_session()` then `get_portal_url(...)` → redirect. Treat the full URL as secret.
 
-Wait for HTTPS webhook `account.grant.created` (or poll `list_accounts` on an ACTIVE session) before account-scoped reads.
+Wait for HTTPS webhook `account.grant.created` (or poll `accounts_api.list_accounts()` on an ACTIVE session) before account-scoped reads.
 
 `start_session()` reports transport/session-start completion in `success` and
 account readiness separately in `authenticated`. Account reads require
@@ -80,7 +90,7 @@ finatic = FinaticServer(
     os.environ["FINATIC_API_KEY"],
     sdk_config={"base_url": "https://api.finatic.dev", "max_retries": 3, "timeout": 30},
 )
-await finatic.v1.start_session()  # sessions are needed for most reads and for realtime
+await finatic.start_session()  # sessions are needed for most reads and for realtime
 ```
 
 ## Sandbox vs live
@@ -92,26 +102,26 @@ sandbox), then `live`. It is sent as `X-Finatic-Environment`; read it back with
 
 ## Place an order (idempotency key)
 
-Fetch the broker schema, then send an idempotent command: the broker schema, then send an idempotent command:
+Fetch the broker schema, then send an idempotent command:
 
 ```python
-schema = await finatic.v1.get_account_order_schema(account_id, "place")
-created = await finatic.v1.create_account_order(
+schema = await finatic.accounts_api.get_order_schemas(account_id, "place")
+created = await finatic.create_account_order(
     account_id,
     {"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
     idempotency_key="partner-order-123",
 )
 ```
 
-Python wraps the dict as `{"order": ...}` on the wire. `idempotency_key` is required.
+The helper wraps the dict as `{"order": ...}` on the wire. `idempotency_key` is required (it also makes the call safe to retry).
 
 Order asset types: the API's lowercase canonical values are the wire contract (`equity`,
 `equity_option`, `crypto`, `future`, `future_option`, `forex`, `bond`, `cfd`, `event_contract`).
 `assetType` / `asset_type` on `create_account_order` and `modify_account_order` accepts the
 canonical value or the uppercase `FDXAssetType` names (deprecated aliases, e.g. `OPTION` maps to
 `equity_option`), and the SDK always sends the canonical lowercase value. Unrecognized values pass
-through for the API to reject. Helpers live in `src.v1`: `ORDER_ASSET_TYPES`,
-`ORDER_ASSET_TYPE_ALIASES`, `to_order_asset_type_wire`.
+through for the API to reject. Helpers live in `src.helpers.orders` and are re-exported:
+`ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `to_order_asset_type_wire`.
 
 ### Exact instrument identity
 
@@ -131,17 +141,15 @@ order = AccountOrderPayload.from_dict(
         "symbol": "MGCZ6",
     }
 )
-result = await finatic.v1.create_account_order(
+result = await finatic.create_account_order(
     account_id, order, idempotency_key="unique-command-key"
 )
 ```
 
 The server authorizes and resolves identities in account/provider scope. The
 SDK preserves both identifiers and never infers an exact contract from a root.
-The v1 facade continues to return dictionaries; its generated `TypedDict`
-annotations make descriptor keys discoverable without changing existing
-mapping access. Generated model classes remain available when explicit
-validation or construction is desired.
+Responses are the generated typed models, so descriptor fields are
+discoverable and validated.
 
 ## Grouped sync webhooks
 
@@ -149,16 +157,20 @@ Subscribe to `account.orders.updated` and `account.transactions.updated` for
 one summary per completed resource sync batch (including fills in order counts):
 
 ```python
-from finatic_server_python import FDXWebhookSubscriptionCreateDict, verify_webhook
+from finatic_server_python import (
+    FDXWebhookSubscriptionCreate,
+    FDXWebhookSubscriptionCreateDict,
+    verify_webhook,
+)
 
 subscription: FDXWebhookSubscriptionCreateDict = {
     "url": "https://partner.example/webhooks",
     "environment": "sandbox",
     "eventTypes": ["account.orders.updated", "account.transactions.updated"],
 }
-result = await finatic.v1.create_webhook_subscription(subscription)
-if result.get("errors"):
-    raise RuntimeError(result["errors"])
+created = await finatic.webhooks_api.create_webhook_subscription(
+    FDXWebhookSubscriptionCreate.from_dict(subscription)
+)
 
 # In your webhook handler (see "Verify a webhook" below):
 event = verify_webhook(raw_body, request.headers, os.environ["FINATIC_WEBHOOK_SECRET"])
@@ -235,40 +247,46 @@ so they are safe to retry). Backoff is exponential with full jitter (0.5 s base,
 Set `max_retries` in `sdk_config` or `FINATIC_MAX_RETRIES` (default 3; `0`
 disables).
 
-Failures come back in the `errors` list of the response. Turn one into a typed
-`ApiError` (also a `ValueError`) when you prefer exceptions; it carries `status`,
-`code`, `message`, `field`, `trace_id`, `details` and `category`:
+A failed call raises `ApiError` (also a `ValueError`) carrying `status`, `code`,
+`category` (`AUTHENTICATION`, `AUTHORIZATION`, `VALIDATION`, `RATE_LIMITED`,
+`REAUTH_REQUIRED`, `PROVIDER_ERROR`, `CONFLICT`, `NOT_FOUND`, `INTERNAL`),
+`message`, `field`, `trace_id`, `details` and `retry_after`:
 
 ```python
-from finatic_server_python import ApiError
+from finatic_server_python import ApiError, FeatureNotSupportedError
 
-result = await finatic.v1.get_account(account_id)
-error = ApiError.from_envelope(result)
-if error:
+try:
+    await finatic.accounts_api.get_account(account_id)
+except ApiError as error:
     print(error.status, error.code, error.field, error.trace_id)
+
+try:
+    await finatic.get_account_risk_status(account_id)
+except FeatureNotSupportedError as error:  # an ApiError: the broker has no risk status
+    print(error.notes)
 ```
 
 ## Paginate
 
-`paginate(fetch_page)` turns any list call into a lazy async iterator. The
-callback receives the cursor (the page token, or the offset with
-`mode="offset"`) and returns one page; an error page raises `ApiError`.
+`paginate(fetch_page)` (also `finatic.paginate`) turns any generated list call
+into a lazy async iterator. The callback receives the cursor (the page token, or
+the offset with `mode="offset"`) and returns one page; an error raises `ApiError`.
 
 ```python
 from finatic_server_python import paginate
 
-async for order in paginate(lambda token: finatic.v1.list_orders(account_id, page_token=token)):
+async for order in paginate(lambda token: finatic.accounts_api.list_orders(account_id, page_token=token)):
     ...
 async for fill in paginate(
-    lambda offset: finatic.v1.get_account_order_fills(account_id, order_id, offset=offset or None),
+    lambda offset: finatic.accounts_api.list_order_fills(account_id, order_id, offset=offset or None),
     mode="offset",
 ):
     ...
 ```
 
 `iterate_orders`, `iterate_positions`, `iterate_balances`,
-`iterate_transactions`, `iterate_account_resource` and `iterate_order_fills`
-are shortcuts built on it.
+`iterate_transactions`, `iterate_account_resource`, `iterate_order_fills` and
+`iterate_account_fills` are shortcuts built on it.
 
 ## Realtime (beta)
 
@@ -305,8 +323,16 @@ can tell which SDK versions are in use. It carries no user data.
 |------|------|
 | `finatic-server-python` | PyPI package |
 | `finatic_server_python` | Public import |
-| `src` | Hand-written `FinaticServer` and `v1.V1Client` |
-| `finatic_server` | Generated OpenAPI transport — prefer `FinaticServer.v1` |
+| `src/FinaticServer.py` | The one hand-written client: session, portal, orders, pagination, realtime helpers |
+| `src/helpers/` | Isolated helper modules: `transport` (headers, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` |
+| `src/realtime.py`, `src/webhooks.py` | Realtime WebSocket client; webhook signature verification |
+| `finatic_server` | Generated OpenAPI client (`src/openapi/finatic_server`, never edited by hand) |
+
+## Examples
+
+[`examples/quickstart.py`](examples/quickstart.py) and
+[`examples/webhook_handler.py`](examples/webhook_handler.py) are import-checked
+in the test suite so they cannot drift from the real surface.
 
 ## Common commands
 
@@ -314,6 +340,7 @@ can tell which SDK versions are in use. It carries no user data.
 |------|---------|
 | Test | `pytest` |
 | Type check | `mypy` |
+| Regenerate the client | `scripts/generate.sh` |
 
 ## Supported brokers
 
