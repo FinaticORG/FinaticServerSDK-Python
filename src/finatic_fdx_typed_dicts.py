@@ -49,7 +49,7 @@ class FDXBrokerOrderDict(TypedDict, total=False):
     orderId: str
     orderLiveAt: str | None
     orderTerminalAt: str | None
-    orderType: Literal['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT', 'TRAILING_STOP'] | str | None
+    orderType: Literal['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT', 'TRAILING_STOP', 'MARKET_IF_TOUCHED'] | str | None
     orderUpdatedAt: str | None
     state: str | None
     status: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED'] | str
