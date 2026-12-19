@@ -4,10 +4,10 @@
     "generator": "@openapitools/openapi-generator-cli",
     "generator_library": "asyncio",
     "generator_version": "7.18.0",
-    "sha256": "f9062abee8be400617db09a6d5763d414b130d5465702c2613a0c5ed5a7453ad",
-    "source_ref": "60f1d6f0f2dcc7b58224cb2d78b2dff32b1a77fd",
+    "sha256": "1a750b6637ab8d6140426753370b77e9fda1a5f4e1311b6ce06e9abf994e58dd",
+    "source_ref": "a48f378d79fa66ecc7a30863f17474ff20ff9def",
     "source_repo": "FinaticORG/FinaticAPI",
-    "source_sha": "60f1d6f0f2dcc7b58224cb2d78b2dff32b1a77fd"
+    "source_sha": "a48f378d79fa66ecc7a30863f17474ff20ff9def"
   },
   "files": [
     {
@@ -28,7 +28,7 @@
     {
       "path": "finatic_server/api/accounts_api.py",
       "provenance": "current_artifact",
-      "sha256": "e15b4d8d2941e9600d0046dd5cbf3ed4c83373b6d122a8098aff98c2a9b6410e"
+      "sha256": "71d8e53496a08bdad83c0ef6f256601bcbadc90b62034be5538f9d8b774d4a91"
     },
     {
       "path": "finatic_server/api/consents_api.py",
@@ -93,7 +93,7 @@
     {
       "path": "finatic_server/models/account_allocation.py",
       "provenance": "current_artifact",
-      "sha256": "a381dce356ad90db2fbc2962094482337a07771e86a49268314a5cf6b8ff5c4e"
+      "sha256": "ce7ccdc54feac7df3227e84cf534f29160458649e9a35fc0c64c4774f0154985"
     },
     {
       "path": "finatic_server/models/account_order_command_request.py",
@@ -118,7 +118,7 @@
     {
       "path": "finatic_server/models/account_realized_pnl.py",
       "provenance": "current_artifact",
-      "sha256": "3dc237e2478d33e517ce2a8a48a8ed158139bd88dd1232f5186d47f325d320c4"
+      "sha256": "e13b8e71971fc8d6b2eeac28e7f87c3224c896b8ab89cb991293134e755a1e64"
     },
     {
       "path": "finatic_server/models/account_risk_status_response.py",
@@ -128,7 +128,7 @@
     {
       "path": "finatic_server/models/account_value_history.py",
       "provenance": "current_artifact",
-      "sha256": "74ec0055488a9dddef71bf27146adcbbb478584e5f98d00f777ce5382dad1a23"
+      "sha256": "ce22bb5c3347ca8b107c72232958c2c0e17cdd90543a7be40f719b50102b2213"
     },
     {
       "path": "finatic_server/models/accountnumber.py",
@@ -261,6 +261,11 @@
       "sha256": "204b74c772d312ecbc9abf2543ad8a71c85c0ee355dd95c134e529b1f54e9094"
     },
     {
+      "path": "finatic_server/models/behavior_bucket.py",
+      "provenance": "current_artifact",
+      "sha256": "ef1f114620a12d4e89abfb801288306d14629637cfbf2248eccf62993ba31c17"
+    },
+    {
       "path": "finatic_server/models/broker_connection_request.py",
       "provenance": "legacy_snapshot",
       "sha256": "c918277b1a33012db6dfa32e989c71ac3d0098ef5f2565965677aa460e724669"
@@ -376,14 +381,44 @@
       "sha256": "89a67219690bf997273a02d7517280250a437a868f130cb274d6ca9f5cb563fd"
     },
     {
+      "path": "finatic_server/models/concentration_block.py",
+      "provenance": "current_artifact",
+      "sha256": "2ca20495eb92f9fe5285ef39fda8a9c07599a849237448309605c0b94d2e147f"
+    },
+    {
+      "path": "finatic_server/models/concentration_coverage.py",
+      "provenance": "current_artifact",
+      "sha256": "887d2b6d964649a0cd7cf7220b4a50209a125ebe8a9df136a58891271ff9b991"
+    },
+    {
+      "path": "finatic_server/models/concentration_position.py",
+      "provenance": "current_artifact",
+      "sha256": "d6d0196d5f38885846060a580df92c82e7b09a0222beb57b66458bb6d4992d33"
+    },
+    {
       "path": "finatic_server/models/connector_list_item.py",
       "provenance": "legacy_snapshot",
       "sha256": "d622ba8dcf9e76b80062119bc23736588a17585fd98d5bff75179c14a93a6be4"
     },
     {
+      "path": "finatic_server/models/consistency.py",
+      "provenance": "current_artifact",
+      "sha256": "62e5b683505e9911fd02cc1df93d07e60a5147a1824c95a5a21af4cd54b94fcd"
+    },
+    {
       "path": "finatic_server/models/contractmultiplier.py",
       "provenance": "current_artifact",
       "sha256": "d2b6406833e1ae6ac6d42aa35470e6072382e4338deb631188f6c4f7e7ac3bec"
+    },
+    {
+      "path": "finatic_server/models/converted_line.py",
+      "provenance": "current_artifact",
+      "sha256": "38288d7aaee672812358a20a245ed91c47b1acce365fbbe5571fe85eb2f11132"
+    },
+    {
+      "path": "finatic_server/models/converted_total.py",
+      "provenance": "current_artifact",
+      "sha256": "6b5cc3d446ac32734a934421f54a7bc92b84f87c07cf935d69376d7b6eba412c"
     },
     {
       "path": "finatic_server/models/costbasis.py",
@@ -426,9 +461,24 @@
       "sha256": "97711ca1f06733014797f75173c7a6ebae62fcfaa109df38ca33a0eacb21a48e"
     },
     {
+      "path": "finatic_server/models/currency_behavior.py",
+      "provenance": "current_artifact",
+      "sha256": "3f3c395248147f7bc34c9b77b72844104d643d3de64cf65f49c5020c11eebd75"
+    },
+    {
+      "path": "finatic_server/models/currency_concentration.py",
+      "provenance": "current_artifact",
+      "sha256": "429eae55525b55b07814529572c2ecd37abca85c94013cbd1f0e6de37997e8f1"
+    },
+    {
       "path": "finatic_server/models/currency_realized_pnl.py",
       "provenance": "current_artifact",
       "sha256": "42159b1d5b498db967402b39ecae2e0b17be2e413a457be825806dbb821d00a4"
+    },
+    {
+      "path": "finatic_server/models/currency_risk_adjusted.py",
+      "provenance": "current_artifact",
+      "sha256": "2b68d3b2981fcee3c7ad927daf7f727fca51107a92f015f5243c9df9e84771e7"
     },
     {
       "path": "finatic_server/models/currency_value_history.py",
@@ -446,6 +496,11 @@
       "sha256": "8f3b86b44ffc782c4f143cf12ebdc41958dc462ce3e966a9e08ff3a94b30d590"
     },
     {
+      "path": "finatic_server/models/daily_value.py",
+      "provenance": "current_artifact",
+      "sha256": "88db26f40e32b8a1641a52d15188d6408a8a2b9c1a6c14155ee86c2682aacfe4"
+    },
+    {
       "path": "finatic_server/models/data.py",
       "provenance": "current_artifact",
       "sha256": "305b87a0890ffcc9a9ecd4b9ae116315148fb2dc3a91017679345b50b8ad8aa6"
@@ -454,6 +509,11 @@
       "path": "finatic_server/models/day_tif.py",
       "provenance": "legacy_snapshot",
       "sha256": "3c08cc34b0318e24272575fe2ccf74d5bb93c0b1d231424bfdb6c7416e8a5b1c"
+    },
+    {
+      "path": "finatic_server/models/drawdown_recovery.py",
+      "provenance": "current_artifact",
+      "sha256": "a51e7ecb583cb1a3b06d4ef3a38dab73d7dae3e09e3364dd90b8d7c40108beb4"
     },
     {
       "path": "finatic_server/models/ea_configuration_payload.py",
@@ -756,6 +816,11 @@
       "sha256": "100fff26dc37408c32ec923daf267b63abba0d68c4b97022e7f93444c024ca53"
     },
     {
+      "path": "finatic_server/models/fee_summary.py",
+      "provenance": "current_artifact",
+      "sha256": "09d9f0adf3abbf85e51774db3c3f4d1906eaa2d0c7ab605d3bd017f47e47cdbf"
+    },
+    {
       "path": "finatic_server/models/fillprice.py",
       "provenance": "current_artifact",
       "sha256": "fc683aa5ca2143ad9788243ba423b9ab386984626c75447c938d3cf6c097849a"
@@ -891,6 +956,16 @@
       "sha256": "9f3300114956249808f0ca951f0789d753eda757a09bce2f697259e1d4223bad"
     },
     {
+      "path": "finatic_server/models/finatic_response_holding_changes.py",
+      "provenance": "current_artifact",
+      "sha256": "f52a4b9a25eed2c61f6bae4e43e5166ae47d828eb840fcc6b2fd535065842a66"
+    },
+    {
+      "path": "finatic_server/models/finatic_response_holdings_as_of.py",
+      "provenance": "current_artifact",
+      "sha256": "6b9a130f24a4fde34df2a91d25967e495ddf0931171383e60957b61a4802e653"
+    },
+    {
       "path": "finatic_server/models/finatic_response_link_user_to_session_response.py",
       "provenance": "legacy_snapshot",
       "sha256": "bafe1f1800eff8d108a6cb5c9b2458634f9a0f2a9900d56e3692a685fc5d0c1f"
@@ -996,6 +1071,11 @@
       "sha256": "b17135e7c8a352e95ebacb12eca032fa3a4d6489b6fd54aa3dd1d223cd0f2547"
     },
     {
+      "path": "finatic_server/models/finatic_response_position_concentration.py",
+      "provenance": "current_artifact",
+      "sha256": "8cda17662aff4a5c6d932bce68719c6bf0a9a8beae1389819e50b68e8e3ecc4b"
+    },
+    {
       "path": "finatic_server/models/finatic_response_reauth_notification_opt_out_result.py",
       "provenance": "legacy_snapshot",
       "sha256": "7bb63a8fdb16c2dab8ed35d68d43af60baf828f3b7ac2e1a06947d27de546996"
@@ -1004,6 +1084,11 @@
       "path": "finatic_server/models/finatic_response_reauth_notification_preference.py",
       "provenance": "legacy_snapshot",
       "sha256": "7918103e1a612a042ee1d208c6ebc0b944951d5bf7a878ba6915cbaf5beb1def"
+    },
+    {
+      "path": "finatic_server/models/finatic_response_risk_adjusted_returns.py",
+      "provenance": "current_artifact",
+      "sha256": "f5bf2e111dc3e49fdf10fa5c4309ed438701e27a56d949ebd5ec7f040b0741ca"
     },
     {
       "path": "finatic_server/models/finatic_response_rotate_secret_response.py",
@@ -1034,6 +1119,11 @@
       "path": "finatic_server/models/finatic_response_token_response_data.py",
       "provenance": "legacy_snapshot",
       "sha256": "cc2dcb3dd4c351fcc46784828d51e5f487aad2c6c34d168a1ee3e55fb74ac5f9"
+    },
+    {
+      "path": "finatic_server/models/finatic_response_trading_behavior.py",
+      "provenance": "current_artifact",
+      "sha256": "d5190c0a733499cb015718febc98304dbcd4b1dc5e9ad8ce9f06283794ef496c"
     },
     {
       "path": "finatic_server/models/finatic_v1_account_sync_status.py",
@@ -1099,6 +1189,41 @@
       "path": "finatic_server/models/gtdtif.py",
       "provenance": "legacy_snapshot",
       "sha256": "c6a4cc75a840e7a8917ceb7bef63773d45bfe8e44470b1c508c09d996ec00169"
+    },
+    {
+      "path": "finatic_server/models/holding.py",
+      "provenance": "current_artifact",
+      "sha256": "cbebac395e96e681d593b0269ddd283a57b93c94c5721154dc9a480bd27f6067"
+    },
+    {
+      "path": "finatic_server/models/holding_bucket.py",
+      "provenance": "current_artifact",
+      "sha256": "56927bea072ac3984636091c676b011e3a1c40afcd58bcd705024ace63fa0557"
+    },
+    {
+      "path": "finatic_server/models/holding_change.py",
+      "provenance": "current_artifact",
+      "sha256": "ccb3d0e03d7b1fda1e5bbc528768ee01e526561a53e8d10d8420ec38a0b5e051"
+    },
+    {
+      "path": "finatic_server/models/holding_changes.py",
+      "provenance": "current_artifact",
+      "sha256": "9606b7f853de690d59bb325c193a8c186f26d43188ec150578a73ab62d02593e"
+    },
+    {
+      "path": "finatic_server/models/holding_time.py",
+      "provenance": "current_artifact",
+      "sha256": "1e3ad368554d524c9e2f8fc801aa229139e14dc83034a4e8f22c4081de688b01"
+    },
+    {
+      "path": "finatic_server/models/holdings_as_of.py",
+      "provenance": "current_artifact",
+      "sha256": "76e853e191c603cfcbdce33d85496db8ba5149adf844b8ec26266ad4a5637ca0"
+    },
+    {
+      "path": "finatic_server/models/holdings_coverage.py",
+      "provenance": "current_artifact",
+      "sha256": "274d74cdb8a9dd5e50f51fd6af4817b5282beeff0359c87d01970a3cbcce617d"
     },
     {
       "path": "finatic_server/models/http_validation_error.py",
@@ -1451,6 +1576,11 @@
       "sha256": "6abdbed148a552789bc83bec09151bba45dfcb60471751b1af956b6e440babda"
     },
     {
+      "path": "finatic_server/models/pnl_summary.py",
+      "provenance": "current_artifact",
+      "sha256": "42f89f03a118d5afdc859fdf0cc41e4f6f7895212b846fe9695c2e7ea4bfac54"
+    },
+    {
       "path": "finatic_server/models/portal_account_grant_request.py",
       "provenance": "legacy_snapshot",
       "sha256": "4f9d6e059787bc0a9959e1586c40a1a1fb68dcc7cc406a19b2867900c6f02185"
@@ -1474,6 +1604,11 @@
       "path": "finatic_server/models/portal_user_link_request.py",
       "provenance": "legacy_snapshot",
       "sha256": "a3e00fdde6ddc8c0994b624904c1f5ca5142ae857c65673be4ca503de4c5d09f"
+    },
+    {
+      "path": "finatic_server/models/position_concentration.py",
+      "provenance": "current_artifact",
+      "sha256": "5ae8b724cf30df2c52dc680ceb79a6492de35f39a6f571c46b1635cac4e242a6"
     },
     {
       "path": "finatic_server/models/positionintent.py",
@@ -1559,6 +1694,21 @@
       "path": "finatic_server/models/remainingquantity.py",
       "provenance": "current_artifact",
       "sha256": "153ed3a6b58ce3c75825234c30ce38fbdc9d0e1981d20c4f7f70f3d080f79079"
+    },
+    {
+      "path": "finatic_server/models/risk_adjusted_coverage.py",
+      "provenance": "current_artifact",
+      "sha256": "e39a34e5c724f69a44e24c0b59afaff36dc7f9006fc49418955189c7e0a458f4"
+    },
+    {
+      "path": "finatic_server/models/risk_adjusted_returns.py",
+      "provenance": "current_artifact",
+      "sha256": "543ab2e22b069bcafc7d79a0f0718dcc4c215148561cbfd76d54db34c54c9eb5"
+    },
+    {
+      "path": "finatic_server/models/risk_free_rate.py",
+      "provenance": "current_artifact",
+      "sha256": "ae3bb1fa08620b1274d18d6431380c21e7800e61317c85d14628a9e2ea6c02ef"
     },
     {
       "path": "finatic_server/models/robinhood_crypto_limit_order_place_query_params.py",
@@ -1746,6 +1896,16 @@
       "sha256": "e3a25a88dc26d86ac2ddae4bc6848ec0e57aa6743e83e3ef9977a036ba958dbb"
     },
     {
+      "path": "finatic_server/models/streak.py",
+      "provenance": "current_artifact",
+      "sha256": "34343484af41f042eb3cd61afe8b6fd5bc1f022daa3e425149b5ef39ec841047"
+    },
+    {
+      "path": "finatic_server/models/streaks.py",
+      "provenance": "current_artifact",
+      "sha256": "f4b4f34db7380569274e4185d8fdf0839d6ca2b0548f3a25db99d0f58bade943"
+    },
+    {
       "path": "finatic_server/models/strikeprice.py",
       "provenance": "current_artifact",
       "sha256": "e5134057592da67e12369191d0e1697a5f8961ba02f4af536c5caad5c034600f"
@@ -1876,6 +2036,16 @@
       "sha256": "f0af27a6bfa7afd1a3a0dcd1e9b5df7fd5caf43d56aa04dfe9aebe8f38e6a0c6"
     },
     {
+      "path": "finatic_server/models/success_payload_holding_changes.py",
+      "provenance": "current_artifact",
+      "sha256": "7c371ed84a5add9bc4dd7729a4718be714fba9b3d0c82cf7aebc5bc7d10071c1"
+    },
+    {
+      "path": "finatic_server/models/success_payload_holdings_as_of.py",
+      "provenance": "current_artifact",
+      "sha256": "456a33ed13076866dedb4a24097c8f9df001c14ef47a2369d13e5052db755648"
+    },
+    {
       "path": "finatic_server/models/success_payload_link_user_to_session_response.py",
       "provenance": "legacy_snapshot",
       "sha256": "e349a629f1b706cbd99eec63a2213c97ff4efc977c7415b579e441a078973ac8"
@@ -1981,6 +2151,11 @@
       "sha256": "f4f9d929eda68ff944a26bdfcf7322c36920edb918e763269ac41355d3875aa2"
     },
     {
+      "path": "finatic_server/models/success_payload_position_concentration.py",
+      "provenance": "current_artifact",
+      "sha256": "28875138cf267bd1893929108e31755b832cfaa10cd3a00ef9b26b82f185adf7"
+    },
+    {
       "path": "finatic_server/models/success_payload_reauth_notification_opt_out_result.py",
       "provenance": "legacy_snapshot",
       "sha256": "c986880edb013d245be5f32f78217ae0ca550ea931be2f60bf91f568f3f45e03"
@@ -1989,6 +2164,11 @@
       "path": "finatic_server/models/success_payload_reauth_notification_preference.py",
       "provenance": "legacy_snapshot",
       "sha256": "fd320c1534520928293a400bc375b5c21a2b28b265d87e645d22fdf0b7781415"
+    },
+    {
+      "path": "finatic_server/models/success_payload_risk_adjusted_returns.py",
+      "provenance": "current_artifact",
+      "sha256": "81893c92d13312ce9b066ba8fb988d6c55c810d2a5f19aface6bc72389728386"
     },
     {
       "path": "finatic_server/models/success_payload_rotate_secret_response.py",
@@ -2019,6 +2199,16 @@
       "path": "finatic_server/models/success_payload_token_response_data.py",
       "provenance": "legacy_snapshot",
       "sha256": "6b341db3107cb76f1db6e80c191ad9ab05bdac34c87aa1c3e0cad0c6a4c237aa"
+    },
+    {
+      "path": "finatic_server/models/success_payload_trading_behavior.py",
+      "provenance": "current_artifact",
+      "sha256": "18d46c9c5db7cb53153b5f8dcc5f68332f18bd35b21d104db6bd734dd11fa97f"
+    },
+    {
+      "path": "finatic_server/models/symbol_behavior.py",
+      "provenance": "current_artifact",
+      "sha256": "76b1b910c426e6b9a9ae2ebba3025057cceb16043e3b3dc5a57786d1002f86ad"
     },
     {
       "path": "finatic_server/models/symbol_realized_pnl.py",
@@ -2269,6 +2459,11 @@
       "path": "finatic_server/models/trading212_stop_order_place_query_params.py",
       "provenance": "legacy_snapshot",
       "sha256": "aaf8072e3ebf4359c85646d20d8ba1e1f507edd3798d0109c7c1e060fd002500"
+    },
+    {
+      "path": "finatic_server/models/trading_behavior.py",
+      "provenance": "current_artifact",
+      "sha256": "adbb2543dfd7ac31f50f4d2d87e1760c7350bbd293703fabcf170a3b5eaa8caf"
     },
     {
       "path": "finatic_server/models/trail_percent.py",

@@ -18,7 +18,7 @@ from typing_extensions import Annotated
 
 from datetime import date, datetime
 from pydantic import Field, StrictStr, field_validator
-from typing import Optional
+from typing import Optional, Union
 from typing_extensions import Annotated
 from uuid import UUID
 from finatic_server.models.account_order_command_request import AccountOrderCommandRequest
@@ -30,6 +30,8 @@ from finatic_server.models.finatic_response_account_value_history import Finatic
 from finatic_server.models.finatic_response_fdx_broker_order import FinaticResponseFDXBrokerOrder
 from finatic_server.models.finatic_response_fdx_broker_order_command_result import FinaticResponseFDXBrokerOrderCommandResult
 from finatic_server.models.finatic_response_fdxv1_account import FinaticResponseFDXV1Account
+from finatic_server.models.finatic_response_holding_changes import FinaticResponseHoldingChanges
+from finatic_server.models.finatic_response_holdings_as_of import FinaticResponseHoldingsAsOf
 from finatic_server.models.finatic_response_list_dict_str_any import FinaticResponseListDictStrAny
 from finatic_server.models.finatic_response_list_fdx_broker_order import FinaticResponseListFDXBrokerOrder
 from finatic_server.models.finatic_response_list_fdx_broker_order_event import FinaticResponseListFDXBrokerOrderEvent
@@ -38,6 +40,9 @@ from finatic_server.models.finatic_response_list_fdx_broker_position import Fina
 from finatic_server.models.finatic_response_list_fdxv1_account import FinaticResponseListFDXV1Account
 from finatic_server.models.finatic_response_list_fdxv1_balance import FinaticResponseListFDXV1Balance
 from finatic_server.models.finatic_response_list_fdxv1_transaction import FinaticResponseListFDXV1Transaction
+from finatic_server.models.finatic_response_position_concentration import FinaticResponsePositionConcentration
+from finatic_server.models.finatic_response_risk_adjusted_returns import FinaticResponseRiskAdjustedReturns
+from finatic_server.models.finatic_response_trading_behavior import FinaticResponseTradingBehavior
 
 from finatic_server.api_client import ApiClient, RequestSerialized
 from finatic_server.api_response import ApiResponse
@@ -1006,6 +1011,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1028,6 +1034,8 @@ class AccountsApi:
         :type account_id: UUID
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1055,6 +1063,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_account_id_allocation_serialize(
             account_id=account_id,
             as_of=as_of,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1090,6 +1099,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1112,6 +1122,8 @@ class AccountsApi:
         :type account_id: UUID
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1139,6 +1151,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_account_id_allocation_serialize(
             account_id=account_id,
             as_of=as_of,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1174,6 +1187,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1196,6 +1210,8 @@ class AccountsApi:
         :type account_id: UUID
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1223,6 +1239,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_account_id_allocation_serialize(
             account_id=account_id,
             as_of=as_of,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1253,6 +1270,7 @@ class AccountsApi:
         self,
         account_id,
         as_of,
+        base_currency,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -1291,6 +1309,10 @@ class AccountsApi:
             else:
                 _query_params.append(('asOf', as_of))
 
+        if base_currency is not None:
+
+            _query_params.append(('baseCurrency', base_currency))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -1316,6 +1338,1073 @@ class AccountsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/api/v1/accounts/{accountId}/allocation',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_behavior(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseTradingBehavior:
+        """Get Account Trading Behavior
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type start_date: date
+        :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type end_date: date
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_behavior_serialize(
+            account_id=account_id,
+            start_date=start_date,
+            end_date=end_date,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseTradingBehavior",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_behavior_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseTradingBehavior]:
+        """Get Account Trading Behavior
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type start_date: date
+        :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type end_date: date
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_behavior_serialize(
+            account_id=account_id,
+            start_date=start_date,
+            end_date=end_date,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseTradingBehavior",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_behavior_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Trading Behavior
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type start_date: date
+        :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type end_date: date
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_behavior_serialize(
+            account_id=account_id,
+            start_date=start_date,
+            end_date=end_date,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseTradingBehavior",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_analytics_behavior_serialize(
+        self,
+        account_id,
+        start_date,
+        end_date,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        if start_date is not None:
+            if isinstance(start_date, date):
+                _query_params.append(
+                    (
+                        'startDate',
+                        start_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('startDate', start_date))
+
+        if end_date is not None:
+            if isinstance(end_date, date):
+                _query_params.append(
+                    (
+                        'endDate',
+                        end_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('endDate', end_date))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/analytics/behavior',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_concentration(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponsePositionConcentration:
+        """Get Account Concentration
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
+        :type as_of: date
+        :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
+        :type top: int
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_concentration_serialize(
+            account_id=account_id,
+            as_of=as_of,
+            top=top,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponsePositionConcentration",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_concentration_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponsePositionConcentration]:
+        """Get Account Concentration
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
+        :type as_of: date
+        :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
+        :type top: int
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_concentration_serialize(
+            account_id=account_id,
+            as_of=as_of,
+            top=top,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponsePositionConcentration",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_concentration_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Concentration
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
+        :type as_of: date
+        :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
+        :type top: int
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_concentration_serialize(
+            account_id=account_id,
+            as_of=as_of,
+            top=top,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponsePositionConcentration",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_analytics_concentration_serialize(
+        self,
+        account_id,
+        as_of,
+        top,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        if as_of is not None:
+            if isinstance(as_of, date):
+                _query_params.append(
+                    (
+                        'asOf',
+                        as_of.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('asOf', as_of))
+
+        if top is not None:
+
+            _query_params.append(('top', top))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/analytics/concentration',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_risk_adjusted(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
+        end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseRiskAdjustedReturns:
+        """Get Account Risk Adjusted Returns
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
+        :type start_date: date
+        :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
+        :type end_date: date
+        :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
+        :type risk_free_rate: float
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_risk_adjusted_serialize(
+            account_id=account_id,
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseRiskAdjustedReturns",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_risk_adjusted_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
+        end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseRiskAdjustedReturns]:
+        """Get Account Risk Adjusted Returns
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
+        :type start_date: date
+        :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
+        :type end_date: date
+        :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
+        :type risk_free_rate: float
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_risk_adjusted_serialize(
+            account_id=account_id,
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseRiskAdjustedReturns",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_analytics_risk_adjusted_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
+        end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Risk Adjusted Returns
+
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
+        :type start_date: date
+        :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
+        :type end_date: date
+        :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
+        :type risk_free_rate: float
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_analytics_risk_adjusted_serialize(
+            account_id=account_id,
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseRiskAdjustedReturns",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_analytics_risk_adjusted_serialize(
+        self,
+        account_id,
+        start_date,
+        end_date,
+        risk_free_rate,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        if start_date is not None:
+            if isinstance(start_date, date):
+                _query_params.append(
+                    (
+                        'startDate',
+                        start_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('startDate', start_date))
+
+        if end_date is not None:
+            if isinstance(end_date, date):
+                _query_params.append(
+                    (
+                        'endDate',
+                        end_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('endDate', end_date))
+
+        if risk_free_rate is not None:
+
+            _query_params.append(('riskFreeRate', risk_free_rate))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/analytics/risk-adjusted',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -2082,6 +3171,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2106,6 +3196,8 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
         :type end_date: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2134,6 +3226,7 @@ class AccountsApi:
             account_id=account_id,
             start_date=start_date,
             end_date=end_date,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2170,6 +3263,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2194,6 +3288,8 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
         :type end_date: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2222,6 +3318,7 @@ class AccountsApi:
             account_id=account_id,
             start_date=start_date,
             end_date=end_date,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2258,6 +3355,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2282,6 +3380,8 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
         :type end_date: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2310,6 +3410,7 @@ class AccountsApi:
             account_id=account_id,
             start_date=start_date,
             end_date=end_date,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2341,6 +3442,7 @@ class AccountsApi:
         account_id,
         start_date,
         end_date,
+        base_currency,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -2392,6 +3494,10 @@ class AccountsApi:
             else:
                 _query_params.append(('endDate', end_date))
 
+        if base_currency is not None:
+
+            _query_params.append(('baseCurrency', base_currency))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -2417,6 +3523,692 @@ class AccountsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/api/v1/accounts/{accountId}/history',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_holdings(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        as_of: Annotated[Optional[datetime], Field(description="Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseHoldingsAsOf:
+        """Get Account Holdings As Of
+
+        What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param as_of: Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.
+        :type as_of: datetime
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_holdings_serialize(
+            account_id=account_id,
+            as_of=as_of,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseHoldingsAsOf",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_holdings_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        as_of: Annotated[Optional[datetime], Field(description="Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseHoldingsAsOf]:
+        """Get Account Holdings As Of
+
+        What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param as_of: Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.
+        :type as_of: datetime
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_holdings_serialize(
+            account_id=account_id,
+            as_of=as_of,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseHoldingsAsOf",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_holdings_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        as_of: Annotated[Optional[datetime], Field(description="Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Holdings As Of
+
+        What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param as_of: Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.
+        :type as_of: datetime
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_holdings_serialize(
+            account_id=account_id,
+            as_of=as_of,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseHoldingsAsOf",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_holdings_serialize(
+        self,
+        account_id,
+        as_of,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        if as_of is not None:
+            if isinstance(as_of, datetime):
+                _query_params.append(
+                    (
+                        'asOf',
+                        as_of.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('asOf', as_of))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/holdings',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_holdings_changes(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        var_from: Annotated[datetime, Field(description="Start of the span (exclusive).")],
+        to: Annotated[Optional[datetime], Field(description="End of the span (inclusive); defaults to now.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseHoldingChanges:
+        """Get Account Holding Changes
+
+        Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param var_from: Start of the span (exclusive). (required)
+        :type var_from: datetime
+        :param to: End of the span (inclusive); defaults to now.
+        :type to: datetime
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_holdings_changes_serialize(
+            account_id=account_id,
+            var_from=var_from,
+            to=to,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseHoldingChanges",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_holdings_changes_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        var_from: Annotated[datetime, Field(description="Start of the span (exclusive).")],
+        to: Annotated[Optional[datetime], Field(description="End of the span (inclusive); defaults to now.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseHoldingChanges]:
+        """Get Account Holding Changes
+
+        Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param var_from: Start of the span (exclusive). (required)
+        :type var_from: datetime
+        :param to: End of the span (inclusive); defaults to now.
+        :type to: datetime
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_holdings_changes_serialize(
+            account_id=account_id,
+            var_from=var_from,
+            to=to,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseHoldingChanges",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_account_id_holdings_changes_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        var_from: Annotated[datetime, Field(description="Start of the span (exclusive).")],
+        to: Annotated[Optional[datetime], Field(description="End of the span (inclusive); defaults to now.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Account Holding Changes
+
+        Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param var_from: Start of the span (exclusive). (required)
+        :type var_from: datetime
+        :param to: End of the span (inclusive); defaults to now.
+        :type to: datetime
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_account_id_holdings_changes_serialize(
+            account_id=account_id,
+            var_from=var_from,
+            to=to,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseHoldingChanges",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_account_id_holdings_changes_serialize(
+        self,
+        account_id,
+        var_from,
+        to,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        # process the query parameters
+        if var_from is not None:
+            if isinstance(var_from, datetime):
+                _query_params.append(
+                    (
+                        'from',
+                        var_from.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('from', var_from))
+
+        if to is not None:
+            if isinstance(to, datetime):
+                _query_params.append(
+                    (
+                        'to',
+                        to.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('to', to))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/{accountId}/holdings/changes',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -4528,6 +6320,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -4552,6 +6345,8 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -4580,6 +6375,7 @@ class AccountsApi:
             account_id=account_id,
             start_date=start_date,
             end_date=end_date,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -4616,6 +6412,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -4640,6 +6437,8 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -4668,6 +6467,7 @@ class AccountsApi:
             account_id=account_id,
             start_date=start_date,
             end_date=end_date,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -4704,6 +6504,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -4728,6 +6529,8 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -4756,6 +6559,7 @@ class AccountsApi:
             account_id=account_id,
             start_date=start_date,
             end_date=end_date,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -4787,6 +6591,7 @@ class AccountsApi:
         account_id,
         start_date,
         end_date,
+        base_currency,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -4837,6 +6642,10 @@ class AccountsApi:
                 )
             else:
                 _query_params.append(('endDate', end_date))
+
+        if base_currency is not None:
+
+            _query_params.append(('baseCurrency', base_currency))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -5946,6 +7755,7 @@ class AccountsApi:
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -5968,6 +7778,8 @@ class AccountsApi:
         :type as_of: date
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -5995,6 +7807,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_allocation_serialize(
             as_of=as_of,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6030,6 +7843,7 @@ class AccountsApi:
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6052,6 +7866,8 @@ class AccountsApi:
         :type as_of: date
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6079,6 +7895,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_allocation_serialize(
             as_of=as_of,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6114,6 +7931,7 @@ class AccountsApi:
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6136,6 +7954,8 @@ class AccountsApi:
         :type as_of: date
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6163,6 +7983,7 @@ class AccountsApi:
         _param = self._finatic_v1_get_accounts_allocation_serialize(
             as_of=as_of,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6193,6 +8014,7 @@ class AccountsApi:
         self,
         as_of,
         account_mode,
+        base_currency,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -6232,6 +8054,10 @@ class AccountsApi:
         if account_mode is not None:
 
             _query_params.append(('accountMode', account_mode))
+
+        if base_currency is not None:
+
+            _query_params.append(('baseCurrency', base_currency))
 
         # process the header parameters
         if x_finatic_environment is not None:
@@ -6274,12 +8100,1086 @@ class AccountsApi:
 
 
     @validate_call
+    async def finatic_v1_get_accounts_analytics_behavior(
+        self,
+        start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseTradingBehavior:
+        """Get Accounts Trading Behavior
+
+
+        :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type start_date: date
+        :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type end_date: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_behavior_serialize(
+            start_date=start_date,
+            end_date=end_date,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseTradingBehavior",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_behavior_with_http_info(
+        self,
+        start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseTradingBehavior]:
+        """Get Accounts Trading Behavior
+
+
+        :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type start_date: date
+        :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type end_date: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_behavior_serialize(
+            start_date=start_date,
+            end_date=end_date,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseTradingBehavior",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_behavior_without_preload_content(
+        self,
+        start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Accounts Trading Behavior
+
+
+        :param start_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type start_date: date
+        :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
+        :type end_date: date
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_behavior_serialize(
+            start_date=start_date,
+            end_date=end_date,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseTradingBehavior",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_analytics_behavior_serialize(
+        self,
+        start_date,
+        end_date,
+        account_mode,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if start_date is not None:
+            if isinstance(start_date, date):
+                _query_params.append(
+                    (
+                        'startDate',
+                        start_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('startDate', start_date))
+
+        if end_date is not None:
+            if isinstance(end_date, date):
+                _query_params.append(
+                    (
+                        'endDate',
+                        end_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('endDate', end_date))
+
+        if account_mode is not None:
+
+            _query_params.append(('accountMode', account_mode))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/analytics/behavior',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_concentration(
+        self,
+        as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponsePositionConcentration:
+        """Get Accounts Concentration
+
+
+        :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
+        :type as_of: date
+        :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
+        :type top: int
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_concentration_serialize(
+            as_of=as_of,
+            top=top,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponsePositionConcentration",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_concentration_with_http_info(
+        self,
+        as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponsePositionConcentration]:
+        """Get Accounts Concentration
+
+
+        :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
+        :type as_of: date
+        :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
+        :type top: int
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_concentration_serialize(
+            as_of=as_of,
+            top=top,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponsePositionConcentration",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_concentration_without_preload_content(
+        self,
+        as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
+        top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Accounts Concentration
+
+
+        :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
+        :type as_of: date
+        :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
+        :type top: int
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_concentration_serialize(
+            as_of=as_of,
+            top=top,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponsePositionConcentration",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_analytics_concentration_serialize(
+        self,
+        as_of,
+        top,
+        account_mode,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if as_of is not None:
+            if isinstance(as_of, date):
+                _query_params.append(
+                    (
+                        'asOf',
+                        as_of.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('asOf', as_of))
+
+        if top is not None:
+
+            _query_params.append(('top', top))
+
+        if account_mode is not None:
+
+            _query_params.append(('accountMode', account_mode))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/analytics/concentration',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_risk_adjusted(
+        self,
+        start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
+        end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FinaticResponseRiskAdjustedReturns:
+        """Get Accounts Risk Adjusted Returns
+
+
+        :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
+        :type start_date: date
+        :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
+        :type end_date: date
+        :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
+        :type risk_free_rate: float
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_risk_adjusted_serialize(
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseRiskAdjustedReturns",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_risk_adjusted_with_http_info(
+        self,
+        start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
+        end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FinaticResponseRiskAdjustedReturns]:
+        """Get Accounts Risk Adjusted Returns
+
+
+        :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
+        :type start_date: date
+        :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
+        :type end_date: date
+        :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
+        :type risk_free_rate: float
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_risk_adjusted_serialize(
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseRiskAdjustedReturns",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def finatic_v1_get_accounts_analytics_risk_adjusted_without_preload_content(
+        self,
+        start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
+        end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
+        risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get Accounts Risk Adjusted Returns
+
+
+        :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
+        :type start_date: date
+        :param end_date: Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.
+        :type end_date: date
+        :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
+        :type risk_free_rate: float
+        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :type account_mode: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._finatic_v1_get_accounts_analytics_risk_adjusted_serialize(
+            start_date=start_date,
+            end_date=end_date,
+            risk_free_rate=risk_free_rate,
+            account_mode=account_mode,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FinaticResponseRiskAdjustedReturns",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _finatic_v1_get_accounts_analytics_risk_adjusted_serialize(
+        self,
+        start_date,
+        end_date,
+        risk_free_rate,
+        account_mode,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        # process the query parameters
+        if start_date is not None:
+            if isinstance(start_date, date):
+                _query_params.append(
+                    (
+                        'startDate',
+                        start_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('startDate', start_date))
+
+        if end_date is not None:
+            if isinstance(end_date, date):
+                _query_params.append(
+                    (
+                        'endDate',
+                        end_date.strftime(
+                            self.api_client.configuration.date_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('endDate', end_date))
+
+        if risk_free_rate is not None:
+
+            _query_params.append(('riskFreeRate', risk_free_rate))
+
+        if account_mode is not None:
+
+            _query_params.append(('accountMode', account_mode))
+
+        # process the header parameters
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/api/v1/accounts/analytics/risk-adjusted',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     async def finatic_v1_get_accounts_history(
         self,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6296,7 +9196,7 @@ class AccountsApi:
     ) -> FinaticResponseAccountValueHistory:
         """Get Accounts Value History
 
-        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
+        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
 
         :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
         :type start_date: date
@@ -6306,6 +9206,8 @@ class AccountsApi:
         :type group_by: str
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6335,6 +9237,7 @@ class AccountsApi:
             end_date=end_date,
             group_by=group_by,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6372,6 +9275,7 @@ class AccountsApi:
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6388,7 +9292,7 @@ class AccountsApi:
     ) -> ApiResponse[FinaticResponseAccountValueHistory]:
         """Get Accounts Value History
 
-        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
+        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
 
         :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
         :type start_date: date
@@ -6398,6 +9302,8 @@ class AccountsApi:
         :type group_by: str
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6427,6 +9333,7 @@ class AccountsApi:
             end_date=end_date,
             group_by=group_by,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6464,6 +9371,7 @@ class AccountsApi:
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6480,7 +9388,7 @@ class AccountsApi:
     ) -> RESTResponseType:
         """Get Accounts Value History
 
-        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
+        Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
 
         :param start_date: First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.
         :type start_date: date
@@ -6490,6 +9398,8 @@ class AccountsApi:
         :type group_by: str
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6519,6 +9429,7 @@ class AccountsApi:
             end_date=end_date,
             group_by=group_by,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6551,6 +9462,7 @@ class AccountsApi:
         end_date,
         group_by,
         account_mode,
+        base_currency,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -6608,6 +9520,10 @@ class AccountsApi:
 
             _query_params.append(('accountMode', account_mode))
 
+        if base_currency is not None:
+
+            _query_params.append(('baseCurrency', base_currency))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
@@ -6654,6 +9570,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6678,6 +9595,8 @@ class AccountsApi:
         :type end_date: date
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6706,6 +9625,7 @@ class AccountsApi:
             start_date=start_date,
             end_date=end_date,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6742,6 +9662,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6766,6 +9687,8 @@ class AccountsApi:
         :type end_date: date
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6794,6 +9717,7 @@ class AccountsApi:
             start_date=start_date,
             end_date=end_date,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6830,6 +9754,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -6854,6 +9779,8 @@ class AccountsApi:
         :type end_date: date
         :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
         :type account_mode: str
+        :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
+        :type base_currency: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -6882,6 +9809,7 @@ class AccountsApi:
             start_date=start_date,
             end_date=end_date,
             account_mode=account_mode,
+            base_currency=base_currency,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -6913,6 +9841,7 @@ class AccountsApi:
         start_date,
         end_date,
         account_mode,
+        base_currency,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -6965,6 +9894,10 @@ class AccountsApi:
         if account_mode is not None:
 
             _query_params.append(('accountMode', account_mode))
+
+        if base_currency is not None:
+
+            _query_params.append(('baseCurrency', base_currency))
 
         # process the header parameters
         if x_finatic_environment is not None:

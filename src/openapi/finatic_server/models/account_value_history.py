@@ -20,6 +20,7 @@ import json
 from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from finatic_server.models.converted_total import ConvertedTotal
 from finatic_server.models.currency_value_history import CurrencyValueHistory
 from finatic_server.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue
 from typing import Optional, Set
@@ -29,6 +30,7 @@ class AccountValueHistory(BaseModel):
     """
     Account value over time, per currency.
     """ # noqa: E501
+    converted: Optional[ConvertedTotal] = None
     coverage_start: Optional[date] = Field(alias="coverageStart")
     currencies: List[CurrencyValueHistory] = Field(description="One entry per currency; totals are never converted.")
     end_date: Optional[date] = Field(alias="endDate")
@@ -38,7 +40,7 @@ class AccountValueHistory(BaseModel):
     scope: StrictStr = Field(description="account: one account; accounts: every account the session can read; user/company: dashboard scopes.")
     start_date: Optional[date] = Field(alias="startDate")
     total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
-    __properties: ClassVar[List[str]] = ["coverageStart", "currencies", "endDate", "groupBy", "latestValue", "latestValueByCurrency", "scope", "startDate", "totalCurrency"]
+    __properties: ClassVar[List[str]] = ["converted", "coverageStart", "currencies", "endDate", "groupBy", "latestValue", "latestValueByCurrency", "scope", "startDate", "totalCurrency"]
 
     @field_validator('group_by')
     def group_by_validate_enum(cls, value):
@@ -96,6 +98,9 @@ class AccountValueHistory(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of converted
+        if self.converted:
+            _dict['converted'] = self.converted.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in currencies (list)
         _items = []
         if self.currencies:
@@ -110,6 +115,11 @@ class AccountValueHistory(BaseModel):
                 if self.latest_value_by_currency[_key_latest_value_by_currency]:
                     _field_dict[_key_latest_value_by_currency] = self.latest_value_by_currency[_key_latest_value_by_currency].to_dict()
             _dict['latestValueByCurrency'] = _field_dict
+        # set to None if converted (nullable) is None
+        # and model_fields_set contains the field
+        if self.converted is None and "converted" in self.model_fields_set:
+            _dict['converted'] = None
+
         # set to None if coverage_start (nullable) is None
         # and model_fields_set contains the field
         if self.coverage_start is None and "coverage_start" in self.model_fields_set:
@@ -152,6 +162,7 @@ class AccountValueHistory(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "converted": ConvertedTotal.from_dict(obj["converted"]) if obj.get("converted") is not None else None,
             "coverageStart": obj.get("coverageStart"),
             "currencies": [CurrencyValueHistory.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "endDate": obj.get("endDate"),
