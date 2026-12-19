@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Curate the pinned FinaticAPI artifact and regenerate src/openapi/finatic_server.
 # Usage: scripts/generate.sh   (needs python3 and docker)
-# One rule for every Finatic SDK: scripts/curate_spec.py keeps only operations whose
+# One rule for every Finatic SDK: curate_spec.py (shared FinaticORG/.github sdk-tooling) keeps only operations whose
 # x-sdk-audiences contains "sdk" and prunes components to what those operations
 # reference, so credential-accepting models never reach the generator. The whole
 # generated package is replaced (trailing whitespace normalised); nothing in
@@ -10,7 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 PROFILE=server
 IMAGE="openapitools/openapi-generator-cli:v7.18.0"
-python3 scripts/curate_spec.py --profile "$PROFILE" >/dev/null
+scripts/tooling.sh curate_spec --profile "$PROFILE" >/dev/null
 SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
 TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
 docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \

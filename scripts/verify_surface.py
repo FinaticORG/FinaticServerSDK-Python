@@ -2,7 +2,7 @@
 """Verify the shipped SDK surface: no MCP bootstrap/link routes and no broker-credential models.
 
 Generation itself is scripts/generate.sh (curate_spec.py + openapi-generator); the
-curated spec is checked by scripts/check_drift.sh.
+curated spec is checked by scripts/tooling.sh check_drift.
 """
 
 from __future__ import annotations

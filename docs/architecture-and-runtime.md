@@ -30,7 +30,7 @@ The committed v1 artifact is pinned in `spec/finaticapi-v1.json`;
 `spec/finaticapi-v1.provenance.json` is the machine-checked source record
 (FinaticAPI commit and SHA-256).
 
-Every Finatic SDK follows one rule. `scripts/curate_spec.py` keeps only the
+Every Finatic SDK follows one rule. `curate_spec.py` (shared FinaticORG/.github sdk-tooling) keeps only the
 operations whose `x-sdk-audiences` contains `sdk`, then prunes
 `components.schemas` to what those operations reference (transitively), and
 refuses to continue if a credential-accepting route or model survives
@@ -41,12 +41,12 @@ whole `src/openapi/finatic_server` package; nothing there is edited by hand.
 
 ```bash
 scripts/generate.sh        # curate + regenerate
-scripts/check_drift.sh     # what CI runs: regenerate and fail on any diff
+scripts/tooling.sh check_drift     # what CI runs: regenerate and fail on any diff
 ```
 
 The only schemas kept beyond the operations' closure are the public type
-re-exports in `src/finatic_fdx_types.py` (see `HELPER_SCHEMAS` in
-`curate_spec.py`). `scripts/verify_surface.py` additionally scans the shipped
+re-exports in `src/finatic_fdx_types.py` (see `curate.helper_schemas` in
+`sdk-tooling.json`). `scripts/verify_surface.py` additionally scans the shipped
 tree and the built wheel/sdist for MCP bootstrap/link and broker-credential
 surface.
 
