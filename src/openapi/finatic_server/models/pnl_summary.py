@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,19 +28,19 @@ class PnlSummary(BaseModel):
     """
     PnlSummary
     """ # noqa: E501
-    average_loss: Optional[Union[StrictFloat, StrictInt]] = Field(alias="averageLoss")
-    average_win: Optional[Union[StrictFloat, StrictInt]] = Field(alias="averageWin")
+    average_loss: Optional[Decimal] = Field(alias="averageLoss")
+    average_win: Optional[Decimal] = Field(alias="averageWin")
     breakeven: StrictInt
-    expectancy: Optional[Union[StrictFloat, StrictInt]]
-    gross_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="grossPnl")
-    largest_loss: Optional[Union[StrictFloat, StrictInt]] = Field(alias="largestLoss")
-    largest_win: Optional[Union[StrictFloat, StrictInt]] = Field(alias="largestWin")
+    expectancy: Optional[Decimal]
+    gross_pnl: Optional[Decimal] = Field(alias="grossPnl")
+    largest_loss: Optional[Decimal] = Field(alias="largestLoss")
+    largest_win: Optional[Decimal] = Field(alias="largestWin")
     losses: StrictInt
-    net_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="netPnl")
-    payoff_ratio: Optional[Union[StrictFloat, StrictInt]] = Field(alias="payoffRatio")
-    profit_factor: Optional[Union[StrictFloat, StrictInt]] = Field(alias="profitFactor")
+    net_pnl: Optional[Decimal] = Field(alias="netPnl")
+    payoff_ratio: Optional[Decimal] = Field(alias="payoffRatio")
+    profit_factor: Optional[Decimal] = Field(alias="profitFactor")
     trades: StrictInt
-    win_rate: Optional[Union[StrictFloat, StrictInt]] = Field(alias="winRate")
+    win_rate: Optional[Decimal] = Field(alias="winRate")
     wins: StrictInt
     __properties: ClassVar[List[str]] = ["averageLoss", "averageWin", "breakeven", "expectancy", "grossPnl", "largestLoss", "largestWin", "losses", "netPnl", "payoffRatio", "profitFactor", "trades", "winRate", "wins"]
 
@@ -56,12 +58,12 @@ class PnlSummary(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of PnlSummary from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

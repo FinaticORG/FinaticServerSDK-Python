@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
@@ -30,16 +32,16 @@ class PublicServiceHealth(BaseModel):
     """
     Finatic service health over the connections Finatic serves.  Sync outcomes, data freshness and broker errors on serviced connections (active, with a non-closed account under an active read grant). Customers who still need to reconnect are not part of it and are never published.
     """ # noqa: E501
-    fresh_connection_share: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="freshConnectionShare")
+    fresh_connection_share: Optional[Union[Annotated[Decimal, Field(le=1, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="freshConnectionShare")
     freshness_limit_seconds: Optional[Annotated[int, Field(strict=True, ge=0)]] = Field(default=None, alias="freshnessLimitSeconds")
     freshness_window_seconds: Optional[Annotated[int, Field(strict=True, ge=1)]] = Field(default=None, alias="freshnessWindowSeconds")
-    healthy_connection_share: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="healthyConnectionShare")
+    healthy_connection_share: Optional[Union[Annotated[Decimal, Field(le=1, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="healthyConnectionShare")
     measured_at: Optional[datetime] = Field(default=None, alias="measuredAt")
     reasons: Optional[List[ServiceReason]] = Field(default=None, description="Empty unless degraded: sync_failures, sync_error_rate, stale_data, broker_errors, stream_disconnects.")
     status: Optional[HealthStatus] = Field(default=None, description="healthy, degraded, or unknown (fewer than 3 serviced connections, push agent, or stale measurement). One failing connection never degrades a platform.")
     status_label: Optional[StrictStr] = Field(default='No recent signal', description="Shared human health label.", alias="statusLabel")
-    sync_success_rate1h: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="syncSuccessRate1h")
-    sync_success_rate24h: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="syncSuccessRate24h")
+    sync_success_rate1h: Optional[Union[Annotated[Decimal, Field(le=1, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="syncSuccessRate1h")
+    sync_success_rate24h: Optional[Union[Annotated[Decimal, Field(le=1, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="syncSuccessRate24h")
     additional_properties: Dict[str, Any] = {}
     __properties: ClassVar[List[str]] = ["freshConnectionShare", "freshnessLimitSeconds", "freshnessWindowSeconds", "healthyConnectionShare", "measuredAt", "reasons", "status", "statusLabel", "syncSuccessRate1h", "syncSuccessRate24h"]
 
@@ -57,12 +59,12 @@ class PublicServiceHealth(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of PublicServiceHealth from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

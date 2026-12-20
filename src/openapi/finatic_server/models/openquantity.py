@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 from inspect import getfullargspec
 import json
 import pprint
 import re  # noqa: F401
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from typing import Optional, Union
 from typing_extensions import Annotated
 from typing import Union, Any, List, Set, TYPE_CHECKING, Optional, Dict
@@ -34,9 +36,9 @@ class Openquantity(BaseModel):
     # data type: str
     anyof_schema_1_validator: Optional[Annotated[str, Field(strict=True)]] = None
     # data type: float
-    anyof_schema_2_validator: Optional[Union[StrictFloat, StrictInt]] = None
+    anyof_schema_2_validator: Optional[Decimal] = None
     if TYPE_CHECKING:
-        actual_instance: Optional[Union[float, str]] = None
+        actual_instance: Optional[Union[Decimal, str]] = None
     else:
         actual_instance: Any = None
     any_of_schemas: Set[str] = { "float", "str" }
@@ -80,7 +82,7 @@ class Openquantity(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Dict[str, Any]) -> Self:
-        return cls.from_json(json.dumps(obj))
+        return cls.from_json(decimal_json.dumps(obj))
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
@@ -90,7 +92,7 @@ class Openquantity(BaseModel):
         # deserialize data into str
         try:
             # validation
-            instance.anyof_schema_1_validator = json.loads(json_str)
+            instance.anyof_schema_1_validator = decimal_json.loads(json_str)
             # assign value to actual_instance
             instance.actual_instance = instance.anyof_schema_1_validator
             return instance
@@ -99,7 +101,7 @@ class Openquantity(BaseModel):
         # deserialize data into float
         try:
             # validation
-            instance.anyof_schema_2_validator = json.loads(json_str)
+            instance.anyof_schema_2_validator = decimal_json.loads(json_str)
             # assign value to actual_instance
             instance.actual_instance = instance.anyof_schema_2_validator
             return instance
@@ -120,9 +122,9 @@ class Openquantity(BaseModel):
         if hasattr(self.actual_instance, "to_json") and callable(self.actual_instance.to_json):
             return self.actual_instance.to_json()
         else:
-            return json.dumps(self.actual_instance)
+            return decimal_json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], float, str]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], Decimal, str]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

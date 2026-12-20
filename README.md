@@ -113,6 +113,19 @@ created = await finatic.create_account_order(
 )
 ```
 
+Prices and quantities are `Decimal`, never a float (see [Decimals](#decimals-never-a-binary-float)):
+
+```python
+from decimal import Decimal
+
+await finatic.create_account_order(
+    account_id,
+    {"symbol": "AAPL", "assetType": "equity", "orderType": "limit", "action": "buy",
+     "orderQty": Decimal("10"), "price": Decimal("187.25"), "timeInForce": "day"},
+    idempotency_key="partner-order-124",
+)
+```
+
 The helper wraps the dict as `{"order": ...}` on the wire. `idempotency_key` is required (it also makes the call safe to retry).
 
 Order asset types: the API's lowercase canonical values are the wire contract (`equity`,
@@ -122,6 +135,16 @@ canonical value or the uppercase `FDXAssetType` names (deprecated aliases, e.g. 
 `equity_option`), and the SDK always sends the canonical lowercase value. Unrecognized values pass
 through for the API to reject. Helpers live in `src.helpers.orders` and are re-exported:
 `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `to_order_asset_type_wire`.
+
+### Decimals, never a binary float
+
+Money, price, quantity, balance, fee and rate values never pass through a `float`, in either direction.
+Responses, webhook events and realtime events are decoded with `parse_float=Decimal`, so every digit is
+kept (`0.1000000000000000055511`, `12345678901234567.89`); generated model fields that carry a number are
+`decimal.Decimal` (a field the API may also send as a string is `Decimal` or the exact digit `str`).
+An order body is written from `Decimal` values and sends their exact digits as a JSON number.
+Build prices from strings or integers (`Decimal("0.3")`), never from float arithmetic (`0.1 + 0.2` is
+`0.30000000000000004` as a float). Equality is by value: `Decimal("1.50") == Decimal("1.5")`.
 
 ### Exact instrument identity
 

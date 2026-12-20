@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -31,10 +33,10 @@ class RealizedTrade(BaseModel):
     asset_class: StrictStr = Field(alias="assetClass")
     closed_at: datetime = Field(alias="closedAt")
     direction: StrictStr
-    fees: Union[StrictFloat, StrictInt]
-    holding_hours: Union[StrictFloat, StrictInt] = Field(description="Quantity-weighted time the closed lots were held.", alias="holdingHours")
-    quantity: Union[StrictFloat, StrictInt]
-    realized_pnl: Union[StrictFloat, StrictInt] = Field(description="Gross P&L minus fees.", alias="realizedPnl")
+    fees: Decimal
+    holding_hours: Decimal = Field(description="Quantity-weighted time the closed lots were held.", alias="holdingHours")
+    quantity: Decimal
+    realized_pnl: Decimal = Field(description="Gross P&L minus fees.", alias="realizedPnl")
     reconciled: StrictBool
     symbol: StrictStr
     __properties: ClassVar[List[str]] = ["accountId", "assetClass", "closedAt", "direction", "fees", "holdingHours", "quantity", "realizedPnl", "reconciled", "symbol"]
@@ -60,12 +62,12 @@ class RealizedTrade(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of RealizedTrade from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -31,9 +33,9 @@ class FeeSummary(BaseModel):
     ledger_fees_available: StrictBool = Field(description="False when this database cannot link FEE rows to fills yet.", alias="ledgerFeesAvailable")
     ledger_fees_other_currency: StrictInt = Field(description="Linked FEE rows in another currency than the fill; not applied.", alias="ledgerFeesOtherCurrency")
     ledger_fees_unclassified: StrictInt = Field(description="Linked FEE rows with an ambiguous sign; not applied.", alias="ledgerFeesUnclassified")
-    per_trade: Optional[Union[StrictFloat, StrictInt]] = Field(alias="perTrade")
-    percent_of_gross_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="percentOfGrossPnl")
-    total: Optional[Union[StrictFloat, StrictInt]]
+    per_trade: Optional[Decimal] = Field(alias="perTrade")
+    percent_of_gross_pnl: Optional[Decimal] = Field(alias="percentOfGrossPnl")
+    total: Optional[Decimal]
     __properties: ClassVar[List[str]] = ["feesComplete", "ledgerFeesApplied", "ledgerFeesAvailable", "ledgerFeesOtherCurrency", "ledgerFeesUnclassified", "perTrade", "percentOfGrossPnl", "total"]
 
     model_config = ConfigDict(
@@ -50,12 +52,12 @@ class FeeSummary(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of FeeSummary from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
@@ -30,8 +32,8 @@ class PublicTimingMetric(BaseModel):
     One measured speed metric; p50/p95 only when status is measured.
     """ # noqa: E501
     min_samples: Optional[Annotated[int, Field(strict=True, ge=1)]] = Field(default=None, alias="minSamples")
-    p50: Optional[Union[Annotated[float, Field(strict=True, ge=0)], Annotated[int, Field(strict=True, ge=0)]]] = None
-    p95: Optional[Union[Annotated[float, Field(strict=True, ge=0)], Annotated[int, Field(strict=True, ge=0)]]] = None
+    p50: Optional[Union[Annotated[Decimal, Field(ge=0)], Annotated[int, Field(strict=True, ge=0)]]] = None
+    p95: Optional[Union[Annotated[Decimal, Field(ge=0)], Annotated[int, Field(strict=True, ge=0)]]] = None
     sample_count: Optional[Annotated[int, Field(strict=True, ge=0)]] = Field(default=0, description="Samples in the window, across all companies.", alias="sampleCount")
     status: Optional[TimingStatus] = Field(default=None, description="measured (enough recent samples), insufficient_samples, stale, or unknown when not published.")
     unit: Optional[TimingUnit] = None
@@ -51,12 +53,12 @@ class PublicTimingMetric(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of PublicTimingMetric from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

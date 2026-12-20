@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.fdx_order_leg import FDXOrderLeg
 from finatic_server.models.orderclass import Orderclass
@@ -35,7 +37,7 @@ class FDXBrokerOrder(BaseModel):
     account_id: StrictStr = Field(description="Broker account identifier", alias="accountId")
     broker_order_id: Optional[StrictStr] = Field(default=None, alias="brokerOrderId")
     client_order_id: Optional[StrictStr] = Field(default=None, alias="clientOrderId")
-    commission: Optional[Union[StrictFloat, StrictInt]] = None
+    commission: Optional[Decimal] = None
     connection_id: Optional[StrictStr] = Field(default=None, alias="connectionId")
     internal_account_id: Optional[StrictStr] = Field(default=None, alias="internalAccountId")
     legs: Optional[List[FDXOrderLeg]] = Field(default=None, description="Multi-leg orders")
@@ -67,12 +69,12 @@ class FDXBrokerOrder(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of FDXBrokerOrder from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -59,7 +59,7 @@ def annotation(schema: dict[str, Any], schemas: dict[str, Any]) -> str:
     return {
         "boolean": "bool",
         "integer": "int",
-        "number": "float",
+        "number": "Decimal",
         "null": "None",
         "string": "str",
     }.get(kind, "Any")
@@ -105,6 +105,7 @@ def render() -> str:
         "",
         "from __future__ import annotations",
         "",
+        "from decimal import Decimal",
         "from typing import Any, Literal",
         "",
         "from typing_extensions import TypedDict",

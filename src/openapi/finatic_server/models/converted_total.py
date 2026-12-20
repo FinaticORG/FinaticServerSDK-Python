@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.converted_line import ConvertedLine
 from typing import Optional, Set
@@ -38,7 +40,7 @@ class ConvertedTotal(BaseModel):
     rate_date: Optional[date] = Field(alias="rateDate")
     rate_type: Optional[StrictStr] = Field(default='reference', alias="rateType")
     source: Optional[StrictStr] = 'vendor:ecb'
-    total: Optional[Union[StrictFloat, StrictInt]]
+    total: Optional[Decimal]
     __properties: ClassVar[List[str]] = ["asOfDate", "attribution", "baseCurrency", "complete", "lines", "missingCurrencies", "notice", "rateDate", "rateType", "source", "total"]
 
     @field_validator('rate_type')
@@ -65,12 +67,12 @@ class ConvertedTotal(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ConvertedTotal from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

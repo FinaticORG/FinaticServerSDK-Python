@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,8 +30,8 @@ class HoldingBucket(BaseModel):
     """ # noqa: E501
     key: StrictStr
     label: StrictStr
-    net_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="netPnl")
-    share: Optional[Union[StrictFloat, StrictInt]]
+    net_pnl: Optional[Decimal] = Field(alias="netPnl")
+    share: Optional[Decimal]
     trades: StrictInt
     wins: StrictInt
     __properties: ClassVar[List[str]] = ["key", "label", "netPnl", "share", "trades", "wins"]
@@ -48,12 +50,12 @@ class HoldingBucket(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of HoldingBucket from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.allocation_bucket import AllocationBucket
 from finatic_server.models.concentration import Concentration
@@ -35,19 +37,19 @@ class CurrencyAllocation(BaseModel):
     by_broker: List[AllocationBucket] = Field(alias="byBroker")
     by_symbol: List[AllocationBucket] = Field(alias="bySymbol")
     by_user: Optional[List[AllocationBucket]] = Field(alias="byUser")
-    cash: Optional[Union[StrictFloat, StrictInt]]
+    cash: Optional[Decimal]
     concentration: Concentration
     currency: Optional[StrictStr]
     missing_account_ids: Optional[List[StrictStr]] = Field(default=None, description="Ids of the missing accounts.", alias="missingAccountIds")
     missing_accounts: Optional[StrictInt] = Field(default=0, description="Accounts without a recent snapshot.", alias="missingAccounts")
     notional_exposure: List[AllocationBucket] = Field(description="Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices.", alias="notionalExposure")
-    observed_total_value: Union[StrictFloat, StrictInt] = Field(description="Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.", alias="observedTotalValue")
+    observed_total_value: Decimal = Field(description="Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.", alias="observedTotalValue")
     open_positions: Optional[List[OpenPosition]] = Field(default=None, description="Every open position (up to 500): valued ones first by absolute value, then the ones without a value.", alias="openPositions")
     open_positions_total: Optional[StrictInt] = Field(default=0, description="Open positions before the row cap.", alias="openPositionsTotal")
     partial: Optional[StrictBool] = Field(default=False, description="True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.")
-    positions_value: Union[StrictFloat, StrictInt] = Field(description="Sum of valued positions.", alias="positionsValue")
-    total_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="totalValue")
-    unattributed_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="unattributedValue")
+    positions_value: Decimal = Field(description="Sum of valued positions.", alias="positionsValue")
+    total_value: Optional[Decimal] = Field(alias="totalValue")
+    unattributed_value: Optional[Decimal] = Field(alias="unattributedValue")
     __properties: ClassVar[List[str]] = ["accounts", "byAccount", "byAssetClass", "byBroker", "bySymbol", "byUser", "cash", "concentration", "currency", "missingAccountIds", "missingAccounts", "notionalExposure", "observedTotalValue", "openPositions", "openPositionsTotal", "partial", "positionsValue", "totalValue", "unattributedValue"]
 
     model_config = ConfigDict(
@@ -64,12 +66,12 @@ class CurrencyAllocation(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of CurrencyAllocation from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

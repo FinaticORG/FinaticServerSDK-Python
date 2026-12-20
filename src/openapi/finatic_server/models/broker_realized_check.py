@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,9 +31,9 @@ class BrokerRealizedCheck(BaseModel):
     """ # noqa: E501
     account_id: StrictStr = Field(alias="accountId")
     as_of: datetime = Field(description="When the broker reported the figure.", alias="asOf")
-    broker_realized_pnl: Union[StrictFloat, StrictInt] = Field(description="Realized P&L reported by the broker, net of commissions.", alias="brokerRealizedPnl")
-    computed_realized_pnl: Union[StrictFloat, StrictInt] = Field(description="Our fills' P&L for the same window, net of known fees.", alias="computedRealizedPnl")
-    difference: Union[StrictFloat, StrictInt] = Field(description="computedRealizedPnl minus brokerRealizedPnl.")
+    broker_realized_pnl: Decimal = Field(description="Realized P&L reported by the broker, net of commissions.", alias="brokerRealizedPnl")
+    computed_realized_pnl: Decimal = Field(description="Our fills' P&L for the same window, net of known fees.", alias="computedRealizedPnl")
+    difference: Decimal = Field(description="computedRealizedPnl minus brokerRealizedPnl.")
     fills_without_fee: StrictInt = Field(description="Fills in the window whose commission we do not hold; their P&L is before fees.", alias="fillsWithoutFee")
     status: StrictStr = Field(description="agrees: within 1 or 1%. agrees_before_missing_fees: ours is higher by no more than the fees of the fills without a stored commission. differs: fills are likely missing (or extra); the totals are not sufficient.")
     window: StrictStr = Field(description="day: current trading day (rolls 17:00 New York). week: since Sunday 17:00 New York.")
@@ -65,12 +67,12 @@ class BrokerRealizedCheck(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of BrokerRealizedCheck from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -14,6 +14,7 @@
 
 import io
 import json
+from finatic_server import decimal_json
 import re
 import ssl
 from typing import Optional, Union
@@ -151,7 +152,7 @@ class RESTClientObject:
         if method in ['POST', 'PUT', 'PATCH', 'OPTIONS', 'DELETE']:
             if re.search('json', headers['Content-Type'], re.IGNORECASE):
                 if body is not None:
-                    body = json.dumps(body)
+                    body = decimal_json.dumps(body)
                 args["data"] = body
             elif headers['Content-Type'] == 'application/x-www-form-urlencoded':
                 args["data"] = aiohttp.FormData(post_params)
@@ -172,7 +173,7 @@ class RESTClientObject:
                     else:
                         # Ensures that dict objects are serialized
                         if isinstance(v, dict):
-                            v = json.dumps(v)
+                            v = decimal_json.dumps(v)
                         elif isinstance(v, int):
                             v = str(v)
                         data.add_field(k, v)

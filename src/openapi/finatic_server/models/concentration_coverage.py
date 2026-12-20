@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,12 +30,12 @@ class ConcentrationCoverage(BaseModel):
     """ # noqa: E501
     accounts_included: StrictInt = Field(alias="accountsIncluded")
     accounts_missing: StrictInt = Field(description="Accounts with no recent snapshot (stopped syncing).", alias="accountsMissing")
-    min_valued_share: Optional[Union[StrictFloat, StrictInt]] = Field(default=0.8, alias="minValuedShare")
+    min_valued_share: Optional[Decimal] = Field(default=0.8, alias="minValuedShare")
     missing_account_ids: List[StrictStr] = Field(alias="missingAccountIds")
     positions_unvalued: StrictInt = Field(alias="positionsUnvalued")
     positions_valued: StrictInt = Field(alias="positionsValued")
     sufficient: StrictBool
-    valued_share: Optional[Union[StrictFloat, StrictInt]] = Field(alias="valuedShare")
+    valued_share: Optional[Decimal] = Field(alias="valuedShare")
     __properties: ClassVar[List[str]] = ["accountsIncluded", "accountsMissing", "minValuedShare", "missingAccountIds", "positionsUnvalued", "positionsValued", "sufficient", "valuedShare"]
 
     model_config = ConfigDict(
@@ -50,12 +52,12 @@ class ConcentrationCoverage(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ConcentrationCoverage from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

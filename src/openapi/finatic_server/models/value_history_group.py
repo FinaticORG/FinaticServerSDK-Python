@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.value_history_metrics import ValueHistoryMetrics
 from typing import Optional, Set
@@ -32,7 +34,7 @@ class ValueHistoryGroup(BaseModel):
     coverage_end: date = Field(alias="coverageEnd")
     coverage_start: date = Field(alias="coverageStart")
     key: StrictStr = Field(description="Account id or user id, by groupBy.")
-    latest_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="latestValue")
+    latest_value: Optional[Decimal] = Field(alias="latestValue")
     metrics: ValueHistoryMetrics
     __properties: ClassVar[List[str]] = ["accountIds", "coverageEnd", "coverageStart", "key", "latestValue", "metrics"]
 
@@ -50,12 +52,12 @@ class ValueHistoryGroup(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ValueHistoryGroup from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.
