@@ -10,14 +10,14 @@ Import::
         api_key="fntc_sandbox_your_key",
         sdk_config={"environment": "sandbox"},
     )
-    token = await finatic.v1.get_token()  # 90 seconds; send to the browser only
+    token = await finatic.get_token()  # 90 seconds; send to the browser only
 
 Package layout:
 
 - ``finatic_server_python`` — stable public import name (this shim re-exports ``src``).
-- ``src`` — hand-written SDK: ``FinaticServer``, ``FinaticServerCore``, ``v1.V1Client``.
+- ``src`` — hand-written SDK: ``FinaticServer`` and ``src/helpers`` (transport, retry, errors, pagination, portal, session, orders).
 - ``finatic_server`` — generated OpenAPI transport client (``src/openapi/finatic_server``).
-  Prefer ``FinaticServer.v1``.
+  Exposed as ``FinaticServer.accounts_api`` & co.
 
 Portal auth UX runs in the hosted Connect flow (FinaticWeb ``/connect``). This SDK mints one-time tokens and portal URLs
 and exposes post-grant account, order, grant, and webhook APIs.

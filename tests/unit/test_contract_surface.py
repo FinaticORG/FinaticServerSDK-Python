@@ -8,15 +8,6 @@ from pathlib import Path
 import pytest
 
 
-def test_custom_finatic_server_preserves_subclass_marker() -> None:
-    """Regen-safe: verifies hand-authored FinaticServer keeps subclass marker."""
-    root = Path(__file__).resolve().parents[2]
-    source_file = root / "src" / "FinaticServer.py"
-    assert source_file.is_file(), f"Expected {source_file}"
-    body = source_file.read_text(encoding="utf-8")
-    assert "__CUSTOM_CLASS__" in body
-
-
 def test_finatic_server_public_entrypoint() -> None:
     """Stable import path for the server SDK."""
     from finatic_server_python import FinaticServer
@@ -26,21 +17,25 @@ def test_finatic_server_public_entrypoint() -> None:
     assert inspect.iscoroutinefunction(FinaticServer.init)
 
 
-def test_finatic_server_root_is_bootstrap_only() -> None:
-    """Root exposes bootstrap lifecycle; session state lives on finatic.v1."""
+def test_finatic_server_is_one_flat_client() -> None:
+    """Helpers on the client, generated operations on the ``*_api`` readers."""
     from finatic_server_python import FinaticServer
 
     sdk = FinaticServer(api_key="test-api-key")
-    assert hasattr(sdk, "v1")
-    assert hasattr(sdk, "close")
-    assert not hasattr(sdk, "get_session_id")
-    assert hasattr(sdk.v1, "get_session_id")
-    assert inspect.iscoroutinefunction(sdk.v1.start_session)
-    assert hasattr(sdk.v1, "list_accounts")
-    assert inspect.iscoroutinefunction(sdk.v1.list_accounts)
-    assert hasattr(sdk.v1, "list_balances")
-    assert hasattr(sdk.v1, "list_positions")
-    assert inspect.iscoroutinefunction(sdk.v1.get_account_risk_status)
+    assert not hasattr(sdk, "v1")
+    assert inspect.iscoroutinefunction(sdk.start_session)
+    assert inspect.iscoroutinefunction(sdk.close)
+    assert inspect.iscoroutinefunction(sdk.get_account_risk_status)
+    assert inspect.iscoroutinefunction(sdk.accounts_api.list_accounts)
+    assert inspect.iscoroutinefunction(sdk.accounts_api.list_positions)
+    assert hasattr(sdk, "get_session_id")
+
+
+def test_helper_modules_import_in_isolation() -> None:
+    import importlib
+
+    for name in ("errors", "retry", "envelope", "pagination", "portal", "session", "orders"):
+        importlib.import_module(f"src.helpers.{name}")
 
 
 def test_event_contract_models_are_public_and_fail_closed() -> None:

@@ -14,7 +14,7 @@ from src.realtime import (
     RealtimeSocketClosed,
     RealtimeTicket,
 )
-from src.utils.error_handling import ApiError
+from src.helpers.errors import ApiError
 
 
 class FakeSocket:

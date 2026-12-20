@@ -6,18 +6,19 @@
 
 ## Internal Structure
 
-- **Public entrypoints**: `src/__init__.py`, `src/FinaticServer.py`
-- **Core runtime**: `src/FinaticServerCore.py`
-- **Generated API client**: `src/openapi/finatic_server`
-- **Domain wrappers**: `src/wrappers`
-- **Cross-cutting utilities**: `src/utils`
+- **Public entrypoints**: `src/__init__.py`, `finatic_server_python`
+- **Client**: `src/FinaticServer.py` (one flat class: `*_api` readers + session / portal / order / pagination / realtime helpers)
+- **Helper modules** (`src/helpers/`, each testable in isolation): `transport` (SDK header, environment, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders`
+- **Realtime / webhooks**: `src/realtime.py`, `src/webhooks.py`
+- **Generated API client**: `src/openapi/finatic_server` (never edited by hand)
+- **Misc utilities**: `src/utils` (logger, validation, request id, enum coercion)
 
 ## Runtime Flow (High Level)
 
-1. SDK initializes with API key and runtime config.
-2. Session and token methods establish API call context.
-3. Wrapper methods perform domain operations via generated clients.
-4. Utility layers handle retries, validation, and response normalization.
+1. `FinaticServer(api_key, sdk_config)` builds one `FinaticApiClient` (the generated `ApiClient` plus headers, retries and error normalization) and the generated `*_api` readers on it.
+2. `get_token` / `start_session` use the company API key; `start_session` stores the session id, which the generated operations then send as `x-session-id`.
+3. Operations are the generated, typed methods (`accounts_api.list_orders(...)`); a non-2xx answer raises `ApiError`.
+4. Helpers (`create_account_order`, `iterate_*`, `get_portal_url`, `realtime`) compose those calls.
 
 ## Operational Boundaries
 
@@ -50,10 +51,8 @@ re-exports in `src/finatic_fdx_types.py` (see `curate.helper_schemas` in
 tree and the built wheel/sdist for MCP bootstrap/link and broker-credential
 surface.
 
-The public v1 facade intentionally returns ordinary dictionaries. Static
-mapping types in `src/finatic_fdx_typed_dicts.py` are generated directly from
-the same pinned artifact by `scripts/generate_fdx_typeddicts.py`; the drift
-check verifies that output too. Generated Pydantic classes remain available
-for explicit construction and validation, but the raw facade does not claim to
-return those model instances. The hand-authored public facade and aliases live
-in `src/v1.py`, `src/types.py`, and `src/finatic_fdx_types.py`.
+The generated Pydantic models are the typed response surface. The static
+mapping types in `src/finatic_fdx_typed_dicts.py` (webhook payloads and
+subscription bodies) are generated from the same pinned artifact by
+`scripts/generate_fdx_typeddicts.py`; the drift check verifies that output too.
+Public aliases live in `src/finatic_fdx_types.py`.

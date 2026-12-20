@@ -1,4 +1,4 @@
-"""Retry policy for idempotent SDK requests."""
+"""Retry policy for idempotent SDK requests (used by :mod:`.transport`)."""
 
 from __future__ import annotations
 

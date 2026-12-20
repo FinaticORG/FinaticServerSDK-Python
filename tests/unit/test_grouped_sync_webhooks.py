@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from typing import get_args, get_type_hints
-from unittest.mock import AsyncMock
 from uuid import UUID
 
 import pytest
@@ -26,8 +25,15 @@ from finatic_server_python import (
     FDXWebhookSubscriptionCreateDict,
     FDXWebhookSubscriptionUpdate,
     FDXWebhookSubscriptionUpdateDict,
-    FinaticServer,
 )
+from tests.unit._fakes import make_client, ok
+
+SUB_ID = "33333333-3333-4333-8333-333333333333"
+SUB = {
+    "id": SUB_ID,
+    "url": "https://partner.example/webhooks",
+    "eventTypes": [],
+}
 
 EVENTS = ("account.orders.updated", "account.transactions.updated")
 BATCH_ID = "b34e0c2a-4f83-44ea-b268-0f360911268e"
@@ -80,17 +86,19 @@ async def test_subscribe_and_update_grouped_event(event_type: str) -> None:
     update: FDXWebhookSubscriptionUpdateDict = {"eventTypes": [event_type]}
     assert FDXWebhookSubscriptionUpdate.from_dict(update).event_types == [event_type]
 
-    sdk = FinaticServer(api_key="fntc_sandbox_test")
-    sdk.v1._request = AsyncMock(return_value={"data": {"id": "sub-1"}})
-    await sdk.v1.create_webhook_subscription(subscription)
-    sdk.v1._request.assert_awaited_once_with(
-        "POST", "/api/v1/webhooks/subscriptions", body=subscription
+    sdk, script, _ = make_client([ok(SUB), ok(SUB)], api_key="fntc_sandbox_test")
+    await sdk.webhooks_api.create_webhook_subscription(
+        FDXWebhookSubscriptionCreate.from_dict(subscription)
     )
-    sdk.v1._request.reset_mock()
-    await sdk.v1.update_webhook_subscription("sub-1", update)
-    sdk.v1._request.assert_awaited_once_with(
-        "PATCH", "/api/v1/webhooks/subscriptions/sub-1", body=update
+    assert script.calls[0]["method"] == "POST"
+    assert script.calls[0]["url"].endswith("/api/v1/webhooks/subscriptions")
+    assert script.calls[0]["body"]["eventTypes"] == [event_type]
+    await sdk.webhooks_api.update_webhook_subscription(
+        SUB_ID, FDXWebhookSubscriptionUpdate.from_dict(update)
     )
+    assert script.calls[1]["method"] == "PATCH"
+    assert script.calls[1]["url"].endswith(f"/api/v1/webhooks/subscriptions/{SUB_ID}")
+    assert script.calls[1]["body"]["eventTypes"] == [event_type]
 
 
 @pytest.mark.parametrize("event_type", EVENTS)

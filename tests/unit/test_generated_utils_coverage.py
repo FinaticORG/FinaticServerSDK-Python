@@ -11,10 +11,10 @@ from src.config import SdkConfig
 from src.utils import (
     enum_coercion,
     plain_object,
-    url_utils,
     validation,
 )
-from src.utils.error_handling import ValidationError as SdkValidationError
+from src.helpers import portal as url_utils
+from src.helpers.errors import ValidationError as SdkValidationError
 
 
 class _SampleEnum(str, Enum):

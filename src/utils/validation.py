@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from pydantic import ValidationError as PydanticValidationError
 
 from ..config import SdkConfig
-from .error_handling import ValidationError
+from ..helpers.errors import ValidationError
 
 T = TypeVar("T", bound=BaseModel)
 

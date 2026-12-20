@@ -12,7 +12,7 @@ from uuid import NAMESPACE_DNS, uuid4, uuid5
 import aiohttp
 
 if TYPE_CHECKING:
-    from src.v1 import V1Client
+    from src.FinaticServer import FinaticServer
 
 DEVICE_HEADERS: dict[str, str] = {
     "user-agent": "finatic-sdk-integration",
@@ -285,7 +285,7 @@ async def link_portal_user_http(
 
 
 async def create_sandbox_portal_session(
-    v1_client: V1Client,
+    v1_client: FinaticServer,
     api_key: str,
     link_email: str,
     base_url: str = DEFAULT_API_BASE_URL,

@@ -1,7 +1,4 @@
-"""URL utility functions for portal URL manipulation.
-
-Generated - do not edit directly.
-"""
+"""Portal (Finatic Connect) URL building: options appended to the API-issued URL."""
 
 import base64
 import json
@@ -190,3 +187,56 @@ def append_stage_to_url(
         return urlunparse(new_parsed)
     except Exception:
         return base_url
+
+
+def _set_query_param(url: str, name: str, value: str) -> str:
+    parsed = urlparse(url)
+    query_params = parse_qs(parsed.query)
+    query_params[name] = [value]
+    return urlunparse(parsed._replace(query=urlencode(query_params, doseq=True)))
+
+
+def build_portal_url(
+    portal_url: str | None,
+    *,
+    theme: str | dict[str, Any] | None = None,
+    brokers: list[str] | None = None,
+    kind: str | None = None,
+    asset_types: list[str] | None = None,
+    asset_classes: list[str] | None = None,
+    capabilities: list[str] | None = None,
+    stage: list[str] | None = None,
+    email: str | None = None,
+    mode: str | None = None,
+) -> str:
+    """Validate the API-issued portal URL and append the Connect options.
+
+    ``asset_types`` is a deprecated alias of ``asset_classes``. The result is a
+    secret: do not log it.
+    """
+    if not portal_url:
+        raise ValueError("Invalid portal URL response: missing portal_url")
+    parsed = urlparse(portal_url)
+    if not parsed.scheme or not parsed.netloc:
+        raise ValueError(f"Invalid portal URL received from API: {portal_url}")
+    url = portal_url
+    if theme:
+        url = append_theme_to_url(url, theme)
+    if brokers:
+        url = append_broker_filter_to_url(url, brokers)
+    if kind:
+        url = append_kind_to_url(url, kind)
+    if asset_types or asset_classes or capabilities:
+        url = append_asset_types_to_url(
+            url,
+            asset_types=asset_types,
+            asset_classes=asset_classes,
+            capabilities=capabilities,
+        )
+    if stage:
+        url = append_stage_to_url(url, list(stage))
+    if email:
+        url = _set_query_param(url, "email", email)
+    if mode:
+        url = _set_query_param(url, "mode", mode)
+    return url

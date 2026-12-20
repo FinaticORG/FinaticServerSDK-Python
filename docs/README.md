@@ -6,7 +6,8 @@ Codebase-specific deep dives for Python server SDK behavior.
 
 - API-key based server initialization/session handling.
 - One-time token generation for client-side handoffs.
-- Typed Python methods for broker-domain resources.
+- The generated, typed client for every API operation plus a thin helper layer (session, portal URL, orders, pagination, realtime, errors, retries).
+- Migration from 1.x: [MIGRATION.md](../MIGRATION.md).
 
 ## Runtime entrypoints
 
