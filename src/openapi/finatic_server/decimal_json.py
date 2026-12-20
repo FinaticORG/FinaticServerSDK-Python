@@ -2,12 +2,14 @@
 
 Money, price, quantity, balance, fee and rate values never pass through a binary float. Parsing keeps every JSON
 fraction as a ``decimal.Decimal``; writing emits a ``Decimal`` as its exact digits, as a JSON number.
+A native ``float`` in a body is written as its shortest round-trip digits (decimal rule, Floats).
 Copied into the generated package by ``scripts/decimalize_generated.py``; do not edit the copy.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import re
 import secrets
 from decimal import Decimal
@@ -20,6 +22,25 @@ def loads(text: str | bytes | bytearray, **kwargs: Any) -> Any:
     return json.loads(text, **kwargs)
 
 
+def decimal_from_float(value: float) -> Decimal:
+    """A native float as its shortest round-trip decimal (``0.1`` -> ``Decimal("0.1")``), never its binary expansion."""
+    if not math.isfinite(value):
+        raise ValueError("a non-finite float cannot be written as a JSON number")
+    d = Decimal(repr(value))
+    return Decimal(0) if d == 0 else d.normalize()
+
+
+def _floats_to_decimals(value: Any) -> Any:
+    """Order inputs may carry a native float for compatibility; convert it by the shortest round-trip rule."""
+    if isinstance(value, float):
+        return decimal_from_float(value)
+    if isinstance(value, dict):
+        return {k: _floats_to_decimals(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_floats_to_decimals(v) for v in value]
+    return value
+
+
 def dumps(value: Any, **kwargs: Any) -> str:
     """``json.dumps`` that writes a ``Decimal`` as a JSON number with its exact digits.
 
@@ -29,6 +50,7 @@ def dumps(value: Any, **kwargs: Any) -> str:
     """
     if "default" in kwargs:
         return json.dumps(value, **kwargs)
+    value = _floats_to_decimals(value)
     while True:
         token = "\x00dec:" + secrets.token_hex(8) + ":"
         written = 0

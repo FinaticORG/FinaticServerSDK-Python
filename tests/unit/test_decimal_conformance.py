@@ -34,6 +34,7 @@ VECTORS = json.loads(
 )
 PARSE = VECTORS["parse"]
 SERIALIZE = VECTORS["serialize"]
+SERIALIZE_FLOAT = VECTORS["serialize_float"]
 HOOKS = json.loads(
     (Path(__file__).parents[1] / "fixtures" / "webhook-signature-fixtures.json").read_text(encoding="utf-8")
 )
@@ -282,6 +283,19 @@ def test_order_body_writes_the_exact_digits(case: dict[str, Any]) -> None:
     assert isinstance(wire, str)
     assert f'"price": {case["expect_wire_number"]}' in wire, wire
     assert decimal_json.loads(wire)["order"]["price"] == Decimal(case["value"])
+
+
+@pytest.mark.parametrize("case", SERIALIZE_FLOAT, ids=lambda c: c["name"])
+def test_a_native_float_is_written_as_its_shortest_digits(case: dict[str, Any]) -> None:
+    """Floats are accepted on input (compatibility) and converted by the shortest round-trip rule."""
+    wire = decimal_json.dumps({"order": {"price": float(case["double"])}})
+    assert wire == '{"order": {"price": %s}}' % case["expect_wire_number"], wire
+
+
+@pytest.mark.parametrize("text", VECTORS["serialize_float_reject"])
+def test_a_non_finite_float_is_rejected(text: str) -> None:
+    with pytest.raises(ValueError):
+        decimal_json.dumps({"price": float(text)})
 
 
 def test_a_decimal_written_never_becomes_a_string_or_a_float() -> None:
