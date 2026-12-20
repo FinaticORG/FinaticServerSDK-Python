@@ -336,3 +336,19 @@ def test_failed_start_session_clears_previous_authentication() -> None:
     assert client.is_authed() is True and client.get_user_id() == USER
     assert run(client.start_session())["success"] is False
     assert client.is_authed() is False and client.get_user_id() is None
+
+
+def test_config_unknown_key_raises_and_bad_env_numbers_fall_back(monkeypatch) -> None:
+    from src.config import SdkConfig
+    from src.FinaticServer import _merge_sdk_config
+
+    with pytest.raises(ValueError, match="base_ur"):
+        _merge_sdk_config({"base_ur": "https://x.example"})
+    assert _merge_sdk_config({"timeout": 5}).timeout == 5
+    monkeypatch.setenv("FINATIC_TIMEOUT", "30.5")
+    assert SdkConfig().timeout == 30.5
+    for bad in ("abc", "nan", "-3", ""):
+        monkeypatch.setenv("FINATIC_TIMEOUT", bad)
+        assert SdkConfig().timeout == 30.0
+    monkeypatch.setenv("FINATIC_MAX_RETRIES", "x")
+    assert SdkConfig().max_retries == 3
