@@ -128,10 +128,40 @@ def test_paginate_offset_mode_and_stuck_offset() -> None:
     async def collect() -> list[Any]:
         return [r async for r in paginate(fetch, mode="offset")]
 
-    assert run(collect()) == [1, 2] and seen == [0, 1]
+    with pytest.raises(ApiError, match="next_offset"):
+        run(collect())
+    assert seen == [0, 1]
 
 
-def test_paginate_stops_on_repeated_token_and_raises_mid_way() -> None:
+def test_paginate_raises_when_has_more_without_a_cursor() -> None:
+    async def no_token(token: Any) -> Any:
+        return _page([1], has_more=True)
+
+    async def empty_token(token: Any) -> Any:
+        return _page([1], has_more=True, next_page_token="")
+
+    async def drain(fetch: Any) -> None:
+        async for _ in paginate(fetch, label="orders"):
+            pass
+
+    for fetch in (no_token, empty_token):
+        with pytest.raises(ApiError, match="Listing orders failed.*next_page_token"):
+            run(drain(fetch))
+
+
+def test_paginate_raises_when_page_data_is_not_a_list() -> None:
+    async def bad(token: Any) -> Any:
+        return {"data": {"rows": []}, "meta": {"has_more": False}, "errors": []}
+
+    async def drain() -> None:
+        async for _ in paginate(bad):
+            pass
+
+    with pytest.raises(ApiError, match="not a list"):
+        run(drain())
+
+
+def test_paginate_raises_on_repeated_token_and_raises_mid_way() -> None:
     n = 0
 
     async def loop(token: Any) -> Any:
@@ -140,7 +170,8 @@ def test_paginate_stops_on_repeated_token_and_raises_mid_way() -> None:
     async def collect(fetch: Any) -> list[Any]:
         return [r async for r in paginate(fetch)]
 
-    assert run(collect(loop)) == [None, "same"]
+    with pytest.raises(ApiError, match="repeated"):
+        run(collect(loop))
 
     async def broken(token: Any) -> Any:
         nonlocal n
