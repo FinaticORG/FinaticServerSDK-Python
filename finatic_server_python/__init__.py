@@ -25,11 +25,4 @@ and exposes post-grant account, order, grant, and webhook APIs.
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-parent_dir = str(Path(__file__).parent.parent)
-if parent_dir not in sys.path:
-    sys.path.insert(0, parent_dir)
-
 from src import *  # noqa: F403, F401
