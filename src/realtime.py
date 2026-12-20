@@ -20,10 +20,11 @@ import asyncio
 import inspect
 import json
 import random
+import time
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, TypeGuard
 from urllib.parse import quote
 
 PING_INTERVAL_SECONDS = 30.0
@@ -31,7 +32,16 @@ MAX_MISSED_PONGS = 2
 BACKOFF_BASE_SECONDS = 0.5
 BACKOFF_MAX_SECONDS = 30.0
 DEDUPE_CAPACITY = 1000
+# The server drops frames past maxMessagesPerSecond (ready.limits; 10): queue sends to stay under it.
+DEFAULT_MESSAGES_PER_SECOND = 10
+PACING_MARGIN_SECONDS = 0.05
 FATAL_TICKET_STATUSES = frozenset({400, 401, 403, 404, 422})
+
+
+def _is_sequence(value: Any) -> TypeGuard[int]:
+    """A stream position: an integer >= 0 (never a bool)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
 
 RealtimeStatus = Literal[
     "idle", "connecting", "open", "reconnecting", "closed", "error"
@@ -163,6 +173,10 @@ class RealtimeClient:
         self._main_task: asyncio.Task[Any] | None = None
         self._read_task: asyncio.Task[Any] | None = None
         self._ping_task: asyncio.Task[Any] | None = None
+        self._outbox: list[dict[str, Any]] = []
+        self._sent_at: list[float] = []
+        self._rate_limit = DEFAULT_MESSAGES_PER_SECOND
+        self._drain_task: asyncio.Task[Any] | None = None
         self._background: set[asyncio.Task[Any]] = set()
 
     # -- public API ---------------------------------------------------------
@@ -215,7 +229,10 @@ class RealtimeClient:
     def on_resume_gap(
         self, listener: Callable[[dict[str, Any]], Any]
     ) -> Callable[[], None]:
-        """Missed events cannot be replayed: reload state through REST."""
+        """Missed events cannot be replayed: reload state through REST.
+
+        The listener gets ``{action, fromSequence, earliestSequence, latestSequence}``;
+        ``earliestSequence`` is ``None`` when the server holds no events."""
         return self._add(self._gap_listeners, listener)
 
     async def close(self) -> None:
@@ -263,7 +280,10 @@ class RealtimeClient:
         self._cancel_task(self._main_task)
         self._cancel_task(self._read_task)
         self._cancel_task(self._ping_task)
-        self._main_task = self._read_task = self._ping_task = None
+        self._cancel_task(self._drain_task)
+        self._main_task = self._read_task = self._ping_task = self._drain_task = None
+        self._outbox.clear()
+        self._sent_at.clear()
         socket, self._socket = self._socket, None
         return socket
 
@@ -423,6 +443,17 @@ class RealtimeClient:
     async def _handle_ready(self, frame: dict[str, Any]) -> None:
         self._ready = True
         self._attempt = 0
+        limits = frame.get("limits")
+        per_second = (
+            limits.get("maxMessagesPerSecond") if isinstance(limits, dict) else None
+        )
+        self._rate_limit = (
+            per_second
+            if isinstance(per_second, int)
+            and not isinstance(per_second, bool)
+            and per_second > 0
+            else DEFAULT_MESSAGES_PER_SECOND
+        )
         for sub_id in list(self._subscriptions):
             await self._send(self._subscribe_frame(sub_id))
         if self._last_sequence is None:
@@ -443,14 +474,18 @@ class RealtimeClient:
 
     async def _handle_event(self, frame: dict[str, Any]) -> None:
         sequence = frame.get("sequence")
-        if isinstance(sequence, int):
-            self._last_sequence = max(self._last_sequence or 0, sequence)
-        entry = self._subscriptions.get(str(frame.get("subscriptionId")))
+        sub_id = frame.get("subscriptionId")
         event = frame.get("event")
-        if entry is None or not isinstance(event, dict):
+        # A malformed frame is ignored whole: it must not move the resume position.
+        if (
+            not _is_sequence(sequence)
+            or not isinstance(sub_id, str)
+            or not isinstance(event, dict)
+        ):
             return
-        sub_id = str(frame["subscriptionId"])
-        if self._is_duplicate(sub_id, str(event.get("eventId"))):
+        self._last_sequence = max(self._last_sequence or 0, sequence)
+        entry = self._subscriptions.get(sub_id)
+        if entry is None or self._is_duplicate(sub_id, str(event.get("eventId"))):
             return
         try:
             result = entry[1](
@@ -475,15 +510,20 @@ class RealtimeClient:
         return False
 
     def _handle_resume_gap(self, frame: dict[str, Any]) -> None:
+        earliest = frame.get("earliestSequence")
+        if (
+            not _is_sequence(frame.get("fromSequence"))
+            or not _is_sequence(frame.get("latestSequence"))
+            or not (earliest is None or _is_sequence(earliest))
+        ):
+            return
         gap = {
             "action": "refresh_via_rest",
-            "fromSequence": frame.get("fromSequence"),
-            "earliestSequence": frame.get("earliestSequence"),
-            "latestSequence": frame.get("latestSequence"),
+            "fromSequence": frame["fromSequence"],
+            "earliestSequence": earliest,
+            "latestSequence": frame["latestSequence"],
         }
-        latest = gap["latestSequence"]
-        if isinstance(latest, int):
-            self._last_sequence = max(self._last_sequence or 0, latest)
+        self._last_sequence = max(self._last_sequence or 0, gap["latestSequence"])
         for listener in list(self._gap_listeners):
             self._call_listener(listener, gap)
 
@@ -516,13 +556,44 @@ class RealtimeClient:
         return self._subscribe_frame_for(sub_id, self._subscriptions[sub_id][0])
 
     async def _send(self, message: dict[str, Any]) -> None:
+        """Send now if the one-second window has room, else queue (in order) behind it."""
         socket = self._socket
         if socket is None:
             return
+        if not self._outbox and self._window_wait() == 0:
+            await self._write(socket, message)
+            return
+        self._outbox.append(message)
+        if self._drain_task is None or self._drain_task.done():
+            self._drain_task = asyncio.ensure_future(self._drain(socket))
+
+    def _window_wait(self) -> float:
+        """Seconds until a frame may be sent without exceeding the per-second limit."""
+        if len(self._sent_at) < self._rate_limit:
+            return 0.0
+        wait = (
+            self._sent_at[-self._rate_limit]
+            + 1.0
+            + PACING_MARGIN_SECONDS
+            - time.monotonic()
+        )
+        return max(wait, 0.0)
+
+    async def _write(self, socket: RealtimeSocket, message: dict[str, Any]) -> None:
+        self._sent_at.append(time.monotonic())
+        del self._sent_at[: -self._rate_limit]
         try:
             await socket.send(json.dumps(message))
         except Exception:  # noqa: BLE001 - the read loop reports the close
             pass
+
+    async def _drain(self, socket: RealtimeSocket) -> None:
+        while self._outbox and self._socket is socket:
+            wait = self._window_wait()
+            if wait > 0:
+                await asyncio.sleep(wait)
+                continue
+            await self._write(socket, self._outbox.pop(0))
 
     async def _ping_loop(self, interval: float) -> None:
         while True:
