@@ -260,3 +260,13 @@ def test_event_contract_order_preparation_matches_node() -> None:
             )
         )
     assert api.calls == []
+
+
+def test_status_outranks_provider_message_heuristic() -> None:
+    from src.helpers.errors import normalize_error
+
+    assert normalize_error({"message": "Broker account not found"}, 404)["category"] == "NOT_FOUND"
+    assert normalize_error({"message": "broker rejected the field"}, 422)["category"] == "VALIDATION"
+    assert normalize_error({"message": "provider is down"}, 502)["category"] == "PROVIDER_ERROR"
+    assert normalize_error({"message": "broker timeout"}, None)["category"] == "PROVIDER_ERROR"
+    assert normalize_error({"message": "please reauthorize"}, 401)["category"] == "REAUTH_REQUIRED"
