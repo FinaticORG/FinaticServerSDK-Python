@@ -270,11 +270,12 @@ def _category_for(status: int | None, error: Mapping[str, Any]) -> str:
     message = str(error.get("message", "")).lower()
     if "reauth" in message or "re-authoriz" in message:
         return "REAUTH_REQUIRED"
+    if status in _CATEGORY_BY_STATUS:
+        return _CATEGORY_BY_STATUS[status]
+    # Only for 5xx / unknown status: a 404 "Broker account not found" is NOT_FOUND.
     if "provider" in message or "broker" in message:
         return "PROVIDER_ERROR"
-    if status is None:
-        return "INTERNAL"
-    return _CATEGORY_BY_STATUS.get(status, "INTERNAL")
+    return "INTERNAL"
 
 
 def normalize_error(error: Any, status: int | None = None) -> dict[str, Any]:

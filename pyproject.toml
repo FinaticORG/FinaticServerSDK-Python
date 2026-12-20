@@ -100,11 +100,8 @@ ignore_errors = true
 
 [[tool.mypy.overrides]]
 module = [
-    "src.FinaticServerCore",
-    "src.wrappers.*",
     "src.utils.enum_coercion",
     "src.utils.logger",
-    "src.utils.pagination",
 ]
 ignore_errors = true
 
