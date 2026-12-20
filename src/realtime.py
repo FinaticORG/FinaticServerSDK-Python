@@ -23,7 +23,7 @@ import random
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from typing import Any, Literal, Protocol, TypeGuard
 from urllib.parse import quote
 
 PING_INTERVAL_SECONDS = 30.0
@@ -32,6 +32,12 @@ BACKOFF_BASE_SECONDS = 0.5
 BACKOFF_MAX_SECONDS = 30.0
 DEDUPE_CAPACITY = 1000
 FATAL_TICKET_STATUSES = frozenset({400, 401, 403, 404, 422})
+
+
+def _is_sequence(value: Any) -> TypeGuard[int]:
+    """A stream position: an integer >= 0 (never a bool)."""
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
 
 RealtimeStatus = Literal[
     "idle", "connecting", "open", "reconnecting", "closed", "error"
@@ -443,14 +449,18 @@ class RealtimeClient:
 
     async def _handle_event(self, frame: dict[str, Any]) -> None:
         sequence = frame.get("sequence")
-        if isinstance(sequence, int):
-            self._last_sequence = max(self._last_sequence or 0, sequence)
-        entry = self._subscriptions.get(str(frame.get("subscriptionId")))
+        sub_id = frame.get("subscriptionId")
         event = frame.get("event")
-        if entry is None or not isinstance(event, dict):
+        # A malformed frame is ignored whole: it must not move the resume position.
+        if (
+            not _is_sequence(sequence)
+            or not isinstance(sub_id, str)
+            or not isinstance(event, dict)
+        ):
             return
-        sub_id = str(frame["subscriptionId"])
-        if self._is_duplicate(sub_id, str(event.get("eventId"))):
+        self._last_sequence = max(self._last_sequence or 0, sequence)
+        entry = self._subscriptions.get(sub_id)
+        if entry is None or self._is_duplicate(sub_id, str(event.get("eventId"))):
             return
         try:
             result = entry[1](
@@ -475,15 +485,20 @@ class RealtimeClient:
         return False
 
     def _handle_resume_gap(self, frame: dict[str, Any]) -> None:
+        earliest = frame.get("earliestSequence")
+        if (
+            not _is_sequence(frame.get("fromSequence"))
+            or not _is_sequence(frame.get("latestSequence"))
+            or not (earliest is None or _is_sequence(earliest))
+        ):
+            return
         gap = {
             "action": "refresh_via_rest",
-            "fromSequence": frame.get("fromSequence"),
-            "earliestSequence": frame.get("earliestSequence"),
-            "latestSequence": frame.get("latestSequence"),
+            "fromSequence": frame["fromSequence"],
+            "earliestSequence": earliest,
+            "latestSequence": frame["latestSequence"],
         }
-        latest = gap["latestSequence"]
-        if isinstance(latest, int):
-            self._last_sequence = max(self._last_sequence or 0, latest)
+        self._last_sequence = max(self._last_sequence or 0, gap["latestSequence"])
         for listener in list(self._gap_listeners):
             self._call_listener(listener, gap)
 
