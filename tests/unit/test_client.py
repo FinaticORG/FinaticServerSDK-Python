@@ -326,3 +326,13 @@ def test_error_envelope_in_a_200_raises_apierror() -> None:
     client, _, _ = make_client([Resp(200, {"error": {"code": "X", "message": "m"}})])
     with pytest.raises(ApiError):
         run(client.get_token())
+
+
+def test_failed_start_session_clears_previous_authentication() -> None:
+    client, _, _ = make_client(
+        [ok(TOKEN), ok(session_data()), fail(401, code="AUTH_ERROR", message="bad key")]
+    )
+    assert run(client.start_session(user_id=USER))["authenticated"] is True
+    assert client.is_authed() is True and client.get_user_id() == USER
+    assert run(client.start_session())["success"] is False
+    assert client.is_authed() is False and client.get_user_id() is None

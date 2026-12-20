@@ -61,6 +61,34 @@ def normalize_order_asset_type(order: Mapping[str, Any]) -> dict[str, Any]:
     return normalized
 
 
+class EventContractOrderValidationError(ValueError):
+    """An Event Contract order lacks required intent; raised before any request is sent."""
+
+
+def prepare_event_contract_order(order: Mapping[str, Any]) -> dict[str, Any]:
+    """Event Contract rules for an order: canonical asset type, explicit position effect.
+
+    Orders of any other asset type pass through unchanged (the API stays the authority
+    for entitlement and provider enablement). An ``event_contract`` order must carry
+    ``positionEffect`` / ``position_effect`` of ``open`` or ``close``; otherwise
+    :class:`EventContractOrderValidationError` is raised locally.
+    """
+    asset_key = "assetType" if "assetType" in order else "asset_type"
+    asset = order.get(asset_key)
+    asset = getattr(asset, "value", asset)
+    if not isinstance(asset, str) or asset.strip().lower() != "event_contract":
+        return dict(order)
+    effect_key = "positionEffect" if "positionEffect" in order else "position_effect"
+    effect = order.get(effect_key)
+    effect = effect.strip().lower() if isinstance(effect, str) else ""
+    if effect not in ("open", "close"):
+        raise EventContractOrderValidationError(
+            'Event Contract orders require positionEffect "open" or "close"; '
+            "no request was sent."
+        )
+    return {**order, asset_key: "event_contract", effect_key: effect}
+
+
 def new_idempotency_key() -> str:
     """Fresh ``Idempotency-Key`` for an order command (UUID v4). Reuse the same key when you retry a command yourself."""
     return str(uuid.uuid4())
@@ -91,8 +119,13 @@ def order_command_body(
     return body
 
 
-def order_command_request(order: Any, broker: str | None = None) -> Any:
+def order_command_request(
+    order: Any, broker: str | None = None, *, place: bool = False
+) -> Any:
     """The generated ``AccountOrderCommandRequest`` for ``order``.
+
+    ``place=True`` also applies the Event Contract rules
+    (:func:`prepare_event_contract_order`), as a new order requires them.
 
     Provider-specific keys are carried unchanged and keys the caller did not set
     are not sent (no explicit ``null`` identifiers).
@@ -104,6 +137,8 @@ def order_command_request(order: Any, broker: str | None = None) -> Any:
     from finatic_server.models.instrumentid import Instrumentid
 
     fields = order_command_body(order, broker)["order"]
+    if place:
+        fields = prepare_event_contract_order(fields)
     known: dict[str, Any] = {}
     if "finaticInstrumentId" in fields:
         known["finaticInstrumentId"] = fields["finaticInstrumentId"]

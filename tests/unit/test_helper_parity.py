@@ -232,3 +232,31 @@ def test_order_idempotency_header_required_and_retried_on_503() -> None:
         run(client.cancel_account_order(ACCT, "o", idempotency_key=""))
     with pytest.raises(ValueError):
         run(client.modify_account_order(ACCT, "o", {"x": 1}, idempotency_key=""))
+
+
+def test_event_contract_order_preparation_matches_node() -> None:
+    from src.helpers.orders import (
+        EventContractOrderValidationError,
+        prepare_event_contract_order,
+    )
+
+    got = prepare_event_contract_order(
+        {"assetType": "event_contract", "positionEffect": " Open "}
+    )
+    assert got == {"assetType": "event_contract", "positionEffect": "open"}
+    got = prepare_event_contract_order({"asset_type": "EVENT_CONTRACT" , "position_effect": "close"})
+    assert got["asset_type"] == "event_contract"
+    other = {"assetType": "equity"}
+    assert prepare_event_contract_order(other) == other
+    with pytest.raises(EventContractOrderValidationError):
+        prepare_event_contract_order({"assetType": "event_contract"})
+
+    # create applies it before any request; modify does not.
+    client, api, _ = make_client([])
+    with pytest.raises(EventContractOrderValidationError):
+        run(
+            client.create_account_order(
+                ACCT, {"assetType": "EVENT_CONTRACT"}, idempotency_key="k"
+            )
+        )
+    assert api.calls == []
