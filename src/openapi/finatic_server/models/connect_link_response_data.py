@@ -17,18 +17,20 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict
-from typing import Any, ClassVar, Dict, List, Optional
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from typing import Any, ClassVar, Dict, List
 from typing import Optional, Set
 from typing_extensions import Self
 
-class ObjectListPayload(BaseModel):
+class ConnectLinkResponseData(BaseModel):
     """
-    ObjectListPayload
+    A one-time Connect link for the personal key's own owner.
     """ # noqa: E501
-    data: Optional[List[Dict[str, Any]]] = None
-    meta: Optional[Dict[str, Any]] = None
-    __properties: ClassVar[List[str]] = ["data", "meta"]
+    connect_url: StrictStr = Field(description="Open this on finatic.dev as the key's owner. Single use, valid for 15 minutes; the owner signs in, logs in to the broker on Finatic's own page and picks the accounts to share.", alias="connectUrl")
+    expires_at: datetime = Field(alias="expiresAt")
+    session_id: StrictStr = Field(alias="sessionId")
+    __properties: ClassVar[List[str]] = ["connectUrl", "expiresAt", "sessionId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -48,7 +50,7 @@ class ObjectListPayload(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of ObjectListPayload from a JSON string"""
+        """Create an instance of ConnectLinkResponseData from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -69,21 +71,11 @@ class ObjectListPayload(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # set to None if data (nullable) is None
-        # and model_fields_set contains the field
-        if self.data is None and "data" in self.model_fields_set:
-            _dict['data'] = None
-
-        # set to None if meta (nullable) is None
-        # and model_fields_set contains the field
-        if self.meta is None and "meta" in self.model_fields_set:
-            _dict['meta'] = None
-
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of ObjectListPayload from a dict"""
+        """Create an instance of ConnectLinkResponseData from a dict"""
         if obj is None:
             return None
 
@@ -91,7 +83,8 @@ class ObjectListPayload(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "data": obj.get("data"),
-            "meta": obj.get("meta")
+            "connectUrl": obj.get("connectUrl"),
+            "expiresAt": obj.get("expiresAt"),
+            "sessionId": obj.get("sessionId")
         })
         return _obj

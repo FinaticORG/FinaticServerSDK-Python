@@ -38,6 +38,9 @@ class FDXOrderStatus(str, Enum):
     REPLACED = 'REPLACED'
     REJECTED = 'REJECTED'
     EXPIRED = 'EXPIRED'
+    ASSIGNED = 'ASSIGNED'
+    EXERCISED = 'EXERCISED'
+    CORRECTED = 'CORRECTED'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

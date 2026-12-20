@@ -52,7 +52,7 @@ class FDXBrokerOrderDict(TypedDict, total=False):
     orderType: Literal['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT', 'TRAILING_STOP', 'MARKET_IF_TOUCHED'] | str | None
     orderUpdatedAt: str | None
     state: str | None
-    status: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED'] | str
+    status: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED', 'ASSIGNED', 'EXERCISED', 'CORRECTED'] | str
     timeInForce: Literal['DAY', 'GTC', 'GTD', 'IOC', 'FOK'] | str | None
 
 
@@ -78,8 +78,8 @@ class FDXBrokerOrderEventDict(TypedDict, total=False):
     metadata: dict[str, Any] | None
     orderGroupId: str | None
     orderId: str
-    orderStatus: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED'] | str | None
-    previousStatus: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED'] | str | None
+    orderStatus: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED', 'ASSIGNED', 'EXERCISED', 'CORRECTED'] | str | None
+    previousStatus: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED', 'ASSIGNED', 'EXERCISED', 'CORRECTED'] | str | None
     reasonCode: str | None
     recordedAt: str | None
     relatedEventId: str | None

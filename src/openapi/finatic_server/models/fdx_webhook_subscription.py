@@ -32,10 +32,14 @@ class FDXWebhookSubscription(BaseModel):
     environment: Optional[StrictStr] = 'live'
     event_types: Optional[List[StrictStr]] = Field(default=None, alias="eventTypes")
     id: StrictStr
+    paused_at: Optional[datetime] = Field(default=None, alias="pausedAt")
+    paused_reason: Optional[StrictStr] = Field(default=None, alias="pausedReason")
+    secret: Optional[StrictStr] = None
+    secret_rotated_at: Optional[datetime] = Field(default=None, alias="secretRotatedAt")
     status: Optional[StrictStr] = 'active'
     updated_at: Optional[datetime] = Field(default=None, alias="updatedAt")
     url: StrictStr
-    __properties: ClassVar[List[str]] = ["createdAt", "description", "environment", "eventTypes", "id", "status", "updatedAt", "url"]
+    __properties: ClassVar[List[str]] = ["createdAt", "description", "environment", "eventTypes", "id", "pausedAt", "pausedReason", "secret", "secretRotatedAt", "status", "updatedAt", "url"]
 
     @field_validator('environment')
     def environment_validate_enum(cls, value):
@@ -106,6 +110,26 @@ class FDXWebhookSubscription(BaseModel):
         if self.description is None and "description" in self.model_fields_set:
             _dict['description'] = None
 
+        # set to None if paused_at (nullable) is None
+        # and model_fields_set contains the field
+        if self.paused_at is None and "paused_at" in self.model_fields_set:
+            _dict['pausedAt'] = None
+
+        # set to None if paused_reason (nullable) is None
+        # and model_fields_set contains the field
+        if self.paused_reason is None and "paused_reason" in self.model_fields_set:
+            _dict['pausedReason'] = None
+
+        # set to None if secret (nullable) is None
+        # and model_fields_set contains the field
+        if self.secret is None and "secret" in self.model_fields_set:
+            _dict['secret'] = None
+
+        # set to None if secret_rotated_at (nullable) is None
+        # and model_fields_set contains the field
+        if self.secret_rotated_at is None and "secret_rotated_at" in self.model_fields_set:
+            _dict['secretRotatedAt'] = None
+
         # set to None if updated_at (nullable) is None
         # and model_fields_set contains the field
         if self.updated_at is None and "updated_at" in self.model_fields_set:
@@ -128,6 +152,10 @@ class FDXWebhookSubscription(BaseModel):
             "environment": obj.get("environment") if obj.get("environment") is not None else 'live',
             "eventTypes": obj.get("eventTypes"),
             "id": obj.get("id"),
+            "pausedAt": obj.get("pausedAt"),
+            "pausedReason": obj.get("pausedReason"),
+            "secret": obj.get("secret"),
+            "secretRotatedAt": obj.get("secretRotatedAt"),
             "status": obj.get("status") if obj.get("status") is not None else 'active',
             "updatedAt": obj.get("updatedAt"),
             "url": obj.get("url")

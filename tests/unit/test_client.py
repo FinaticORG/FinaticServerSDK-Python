@@ -119,7 +119,7 @@ def test_start_session_preserves_authoritative_active_identity() -> None:
     # The session id authenticates later calls.
     client2, api2, _ = make_client([ok([])])
     client2.session_id = "sess-1"
-    run(client2.accounts_api.get_account_resource(ACCT, "orders"))
+    run(client2.accounts_api.list_orders(ACCT))
     assert api2.calls[0]["headers"]["x-session-id"] == "sess-1"
 
 

@@ -20,6 +20,7 @@ import json
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server.models.fdx_broker_order_fill import FDXBrokerOrderFill
+from finatic_server.models.page_meta import PageMeta
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +29,7 @@ class FDXBrokerOrderFillListPayload(BaseModel):
     FDXBrokerOrderFillListPayload
     """ # noqa: E501
     data: Optional[List[FDXBrokerOrderFill]] = None
-    meta: Optional[Dict[str, Any]] = None
+    meta: Optional[PageMeta] = None
     __properties: ClassVar[List[str]] = ["data", "meta"]
 
     model_config = ConfigDict(
@@ -77,6 +78,9 @@ class FDXBrokerOrderFillListPayload(BaseModel):
                 if _item_data:
                     _items.append(_item_data.to_dict())
             _dict['data'] = _items
+        # override the default output from pydantic by calling `to_dict()` of meta
+        if self.meta:
+            _dict['meta'] = self.meta.to_dict()
         # set to None if data (nullable) is None
         # and model_fields_set contains the field
         if self.data is None and "data" in self.model_fields_set:
@@ -100,6 +104,6 @@ class FDXBrokerOrderFillListPayload(BaseModel):
 
         _obj = cls.model_validate({
             "data": [FDXBrokerOrderFill.from_dict(_item) for _item in obj["data"]] if obj.get("data") is not None else None,
-            "meta": obj.get("meta")
+            "meta": PageMeta.from_dict(obj["meta"]) if obj.get("meta") is not None else None
         })
         return _obj

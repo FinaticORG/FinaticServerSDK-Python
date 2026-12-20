@@ -22,7 +22,7 @@ def run(coro: Any) -> Any:
 
 
 def get_resource(client: Any) -> Any:
-    return client.accounts_api.get_account_resource(ACCT, "orders")
+    return client.accounts_api.list_orders(ACCT)
 
 
 def test_envelope_error_exposes_fields() -> None:
@@ -151,7 +151,7 @@ def test_paginate_raises_when_has_more_without_a_cursor() -> None:
 
 def test_paginate_raises_when_page_data_is_not_a_list() -> None:
     async def bad(token: Any) -> Any:
-        return {"data": {"rows": []}, "meta": {"has_more": False}, "errors": []}
+        return {"data": {"rows": []}, "meta": {"limit": 50, "has_more": False}, "errors": []}
 
     async def drain() -> None:
         async for _ in paginate(bad):
@@ -196,22 +196,20 @@ def test_paginate_raises_on_repeated_token_and_raises_mid_way() -> None:
 
 def test_paginate_wraps_any_generated_list_call() -> None:
     pages = [
-        ok([{"n": 1}], {"has_more": True, "next_page_token": "x"}),
-        ok([{"n": 2}], {"has_more": False}),
+        ok([{"accountId": "a", "orderId": "o1", "status": "NEW"}], {"limit": 50, "has_more": True, "next_page_token": "x"}),
+        ok([{"accountId": "a", "orderId": "o2", "status": "NEW"}], {"limit": 50, "has_more": False}),
     ]
     client, api, _ = make_client(pages)
 
     async def collect() -> list[Any]:
         return [
-            r
+            r.order_id
             async for r in client.paginate(
-                lambda t: client.accounts_api.get_account_resource(
-                    ACCT, "orders", page_token=t
-                )
+                lambda t: client.accounts_api.list_orders(ACCT, page_token=t)
             )
         ]
 
-    assert run(collect()) == [{"n": 1}, {"n": 2}]
+    assert run(collect()) == ["o1", "o2"]
     assert "pageToken=x" in api.calls[1]["url"]
 
 
@@ -260,3 +258,13 @@ def test_event_contract_order_preparation_matches_node() -> None:
             )
         )
     assert api.calls == []
+
+
+def test_success_meta_reads_the_generated_page_meta_model() -> None:
+    from finatic_server.models.page_meta import PageMeta
+
+    from src.helpers.envelope import success_meta
+
+    meta = PageMeta.from_dict({"limit": 50, "has_more": True, "next_page_token": "t"})
+    got = success_meta({"success": {"data": [], "meta": meta}})
+    assert got["has_more"] is True and got["next_page_token"] == "t"

@@ -28,7 +28,7 @@ TRANSACTIONAMOUNT1_ANY_OF_SCHEMAS = ["float", "str"]
 
 class Transactionamount1(BaseModel):
     """
-    Signed amount: negative for money leaving the account.
+    Signed amount: negative for money leaving the account. Null when the broker reported no amount.
     """
 
     # data type: str
@@ -58,6 +58,9 @@ class Transactionamount1(BaseModel):
 
     @field_validator('actual_instance')
     def actual_instance_must_validate_anyof(cls, v):
+        if v is None:
+            return v
+
         instance = Transactionamount1.model_construct()
         error_messages = []
         # validate data type: str
@@ -86,6 +89,9 @@ class Transactionamount1(BaseModel):
     def from_json(cls, json_str: str) -> Self:
         """Returns the object represented by the json string"""
         instance = cls.model_construct()
+        if json_str is None:
+            return instance
+
         error_messages = []
         # deserialize data into str
         try:

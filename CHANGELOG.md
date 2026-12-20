@@ -5,6 +5,8 @@
 ### Breaking
 
 - Webhooks: removed the summary events `account.orders.updated` and `account.transactions.updated` and `decode_grouped_sync_webhook`. Use `order.*`, `account.transaction.created` and the counts on `account.sync.succeeded`. `account.risk.updated` is now in the public catalog (18 events).
+- Removed `iterate_account_resource` and `accounts_api.get_account_resource`: the API dropped `GET /accounts/{accountId}/{resource}`. Use the typed `iterate_orders` / `iterate_positions` / `iterate_balances` / `iterate_transactions` (or `list_*`). Regenerated from FinaticAPI 8d79c77: adds webhook secret rotate/resume/redelivery and connect-link operations.
+- Fixed: `paginate` read paging metadata only from plain dicts, so the generated `PageMeta` model ended iteration after the first page.
 
 ### Features
 
