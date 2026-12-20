@@ -21,10 +21,13 @@ class FakeSocket:
     def __init__(self) -> None:
         self.inbox: asyncio.Queue[Any] = asyncio.Queue()
         self.sent: list[dict[str, Any]] = []
+        self.auth: list[dict[str, Any]] = []
         self.closed_with: int | None = None
 
     async def send(self, data: str) -> None:
-        self.sent.append(json.loads(data))
+        message = json.loads(data)
+        # The ticket auth message is kept apart from protocol frames.
+        (self.auth if message.get("type") == "auth" else self.sent).append(message)
 
     async def recv(self) -> str:
         item = await self.inbox.get()
@@ -104,7 +107,9 @@ def test_ready_event_dedupe_and_handler_error() -> None:
         sub = h.client.subscribe(handler, events=["order.updated"], accounts=["a1"])
         await settle()
         sock = h.sockets[0]
-        assert h.urls == ["wss://rt.example/ws?ticket=tk1"]
+        # The ticket is never in the URL; it is the first message.
+        assert h.urls == ["wss://rt.example/ws"]
+        assert sock.auth == [{"type": "auth", "ticket": "tk1"}]
         sock.push({"type": "ready", "latestSequence": 5, "heartbeatSeconds": 30})
         await settle()
         assert h.client.status == "open"
@@ -142,7 +147,8 @@ def test_reconnect_resumes_and_resume_gap() -> None:
         h.sockets[0].push(1006)  # abnormal close => backoff reconnect
         await settle()
         assert h.sleeps and h.sleeps[0] == pytest.approx(0.5)  # full jitter, random=1
-        assert h.tickets == 2 and h.urls[1].endswith("ticket=tk2")  # fresh ticket
+        assert h.tickets == 2 and h.urls[1] == "wss://rt.example/ws"
+        assert h.sockets[1].auth == [{"type": "auth", "ticket": "tk2"}]  # fresh ticket
         h.sockets[1].push({"type": "ready"})
         await settle()
         assert {"type": "resume", "fromSequence": 4} in h.sockets[1].sent
@@ -285,5 +291,32 @@ def test_failed_socket_open_is_retried_not_fatal() -> None:
         assert h.client.status != "error"
         assert h.tickets == 2 and len(h.sockets) == 1
         await h.client.close()
+
+    asyncio.run(scenario())
+
+
+
+def test_auth_send_failure_reconnects_with_a_fresh_ticket() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        original = FakeSocket.send
+        calls = {"n": 0}
+
+        async def flaky(self: FakeSocket, data: str) -> None:
+            calls["n"] += 1
+            if calls["n"] == 1:  # the socket died before the auth message
+                raise ConnectionError("reset")
+            await original(self, data)
+
+        FakeSocket.send = flaky  # type: ignore[method-assign]
+        try:
+            h.client.subscribe(lambda m: None, events=["order.updated"])
+            await settle()
+            assert h.tickets == 2 and len(h.sockets) == 2
+            assert h.sockets[0].closed_with is not None
+            assert h.sockets[1].auth == [{"type": "auth", "ticket": "tk2"}]
+        finally:
+            FakeSocket.send = original  # type: ignore[method-assign]
+            await h.client.close()
 
     asyncio.run(scenario())
