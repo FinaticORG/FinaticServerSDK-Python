@@ -100,10 +100,11 @@ async def test_scenario(scenario: dict[str, Any], sim_port: int) -> None:
     for step in scenario["client"]["steps"]:
         ((kind, arg),) = ((k, v) for k, v in step.items())
         if kind == "subscribe":
-            sub = client.subscribe(
-                on_event, events=arg.get("events"), accounts=arg.get("accounts")
-            )
-            subs[sub.id] = sub
+            for _ in range(arg.get("count", 1)):
+                sub = client.subscribe(
+                    on_event, events=arg.get("events"), accounts=arg.get("accounts")
+                )
+                subs[sub.id] = sub
         elif kind == "unsubscribe":
             subs[arg].unsubscribe()
         elif kind == "sleep_ms":
@@ -162,6 +163,9 @@ async def test_scenario(scenario: dict[str, Any], sim_port: int) -> None:
             assert gaps == expect["gaps"]
         if "statuses_in_order" in expect:
             assert _subsequence(expect["statuses_in_order"], statuses), statuses
+        ceilings = expect.get("max_reconnect_delay_ms", [])
+        for delay, ceiling in zip(sim["reconnect_delays_ms"], ceilings):
+            assert ceiling is None or delay <= ceiling, sim["reconnect_delays_ms"]
         for key, value in expect.get("sim", {}).items():
             assert sim[key] == value, (key, sim)
     finally:
