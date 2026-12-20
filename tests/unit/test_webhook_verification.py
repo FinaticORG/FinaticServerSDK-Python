@@ -240,12 +240,21 @@ def test_known_contract_includes_fill_events() -> None:
 def test_signed_body_that_breaks_the_model_is_invalid_payload() -> None:
     body, headers = _signed_variant(lambda e: e.pop("companyAccountId"))
     assert _reason(body, headers, now=NOW) == "invalid_payload"
-    body, headers = _signed_variant(lambda e: e["data"].pop("result"))
-    assert _reason(body, headers, now=NOW) == "invalid_payload"
-    body, headers = _signed_variant(
-        lambda e: e["data"]["changeCounts"].pop("fillsCreated")
-    )
-    assert _reason(body, headers, now=NOW) == "invalid_payload"
+
+
+def test_authentic_grouped_event_with_unknown_data_shape_is_not_rejected() -> None:
+    """A valid signature on a grouped event whose data we cannot type must pass."""
+    for mutate in (
+        lambda e: e["data"].pop("result"),
+        lambda e: e["data"]["changeCounts"].pop("fillsCreated"),
+    ):
+        body, headers = _signed_variant(mutate)
+        event = verify_webhook(body, headers, SECRET, now=NOW)
+        assert event.event_type == "account.orders.updated"
+        assert event.grouped_sync_decode_error
+    fixture = _fixture("orders_sync_summary")
+    ok_event = verify_webhook(fixture["body"], fixture["headers"], SECRET, now=NOW)
+    assert ok_event.grouped_sync_decode_error is None
 
 
 def test_decoder_rejects_non_grouped_events() -> None:

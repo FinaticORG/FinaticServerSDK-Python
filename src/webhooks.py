@@ -22,7 +22,7 @@ from collections.abc import Mapping
 from datetime import datetime, timezone
 from typing import Any, get_args, get_type_hints
 
-from pydantic import ValidationError, field_validator
+from pydantic import PrivateAttr, ValidationError, field_validator
 
 from finatic_server.models.data import Data
 from finatic_server.models.fdx_sync_summary_data import FDXSyncSummaryData
@@ -60,6 +60,19 @@ class WebhookEvent(FDXWebhookPayload):
     def event_type_validate_enum(cls, value: str) -> str:  # noqa: N805
         """Accept event types added after this SDK was generated."""
         return value
+
+    _grouped_sync_decode_error: str | None = PrivateAttr(default=None)
+
+    @property
+    def grouped_sync_decode_error(self) -> str | None:
+        """Why a grouped-sync ``data`` could not be typed, else ``None``.
+
+        The signature was valid, so the event is authentic; when its ``data``
+        has a shape this SDK does not know, ``data`` keeps the generic
+        decoding (``event.to_dict()["data"]`` has the raw object) and this
+        explains why :func:`decode_grouped_sync_webhook` failed.
+        """
+        return self._grouped_sync_decode_error
 
     @property
     def is_known_event_type(self) -> bool:
@@ -189,10 +202,11 @@ def _validated_event(event: dict[str, Any]) -> WebhookEvent:
         try:
             summary = decode_grouped_sync_webhook(model)
         except ValueError as error:
-            raise WebhookVerificationError(
-                "invalid_payload", f"invalid grouped-sync event: {error}"
-            ) from error
-        model.data = Data(summary)
+            # An authentic delivery must not be rejected (and retried for
+            # days) because its grouped data is newer than this SDK.
+            model._grouped_sync_decode_error = str(error)
+        else:
+            model.data = Data(summary)
     return model
 
 
@@ -216,7 +230,8 @@ def verify_webhook(
     Returns a ``WebhookEvent`` (an ``FDXWebhookPayload``). An ``eventType``
     newer than this SDK is accepted with ``is_known_event_type == False``;
     grouped-sync events carry an ``FDXSyncSummaryData`` in
-    ``data.actual_instance``. Raises ``WebhookVerificationError`` (with
+    ``data.actual_instance``, or, when that data does not decode, the generic
+    data with ``grouped_sync_decode_error`` set. Raises ``WebhookVerificationError`` (with
     ``reason``) on any failure, including ``invalid_payload`` when the signed
     body does not match the generated model.
 
