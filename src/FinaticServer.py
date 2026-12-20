@@ -26,7 +26,7 @@ from finatic_server.api import (
 from finatic_server.configuration import Configuration
 from finatic_server.models.session_start_request import SessionStartRequest
 
-from .config import SdkConfig, get_config, resolve_environment
+from .config import SdkConfig, apply_overrides, get_config, resolve_environment
 from .helpers.envelope import success_data
 from .helpers.errors import ApiError, FeatureNotSupportedError
 from .helpers.orders import order_command_request, require_idempotency_key
@@ -54,9 +54,7 @@ def _merge_sdk_config(sdk_config: SdkConfig | dict[str, Any] | None) -> SdkConfi
         for field_name in sdk_config.__dataclass_fields__:
             setattr(merged_config, field_name, getattr(sdk_config, field_name))
         return merged_config
-    for key, value in sdk_config.items():
-        if hasattr(merged_config, key):
-            setattr(merged_config, key, value)
+    apply_overrides(merged_config, sdk_config)
     return merged_config
 
 

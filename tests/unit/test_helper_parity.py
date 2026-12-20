@@ -273,3 +273,13 @@ def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
     assert "secret-token-123" not in str(info.value)
     with pytest.raises(Exception):
         append_kind_to_url("http://[bad", "broker")
+
+
+def test_status_outranks_provider_message_heuristic() -> None:
+    from src.helpers.errors import normalize_error
+
+    assert normalize_error({"message": "Broker account not found"}, 404)["category"] == "NOT_FOUND"
+    assert normalize_error({"message": "broker rejected the field"}, 422)["category"] == "VALIDATION"
+    assert normalize_error({"message": "provider is down"}, 502)["category"] == "PROVIDER_ERROR"
+    assert normalize_error({"message": "broker timeout"}, None)["category"] == "PROVIDER_ERROR"
+    assert normalize_error({"message": "please reauthorize"}, 401)["category"] == "REAUTH_REQUIRED"
