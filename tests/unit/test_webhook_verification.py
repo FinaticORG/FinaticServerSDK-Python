@@ -3,8 +3,9 @@
 ``tests/fixtures/webhook-signature-fixtures.json`` was produced by
 FinaticBackground's own ``sign_webhook_body_json`` / ``_webhook_wire_json``
 (``src/outbound/webhooks/outbound_service.py``) over real
-``FinaticWebhookOutboundPayload`` models; see
-``scripts/generate_webhook_signature_fixtures.py``.
+``FinaticWebhookOutboundPayload`` models; regenerate with that repo's
+``scripts/gen_webhook_signature_fixtures.py`` (the shared copy is
+``tests/conformance/webhook-signature.json``).
 """
 
 from __future__ import annotations
