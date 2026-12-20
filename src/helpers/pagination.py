@@ -33,8 +33,10 @@ async def paginate(
     ``meta`` / ``errors``). In ``"token"`` mode the cursor
     is the previous ``meta.next_page_token`` (``None`` on the first call); in
     ``"offset"`` mode it is an ``int`` offset (``0`` on the first call) taken
-    from ``meta.next_offset``. Iteration stops when ``meta.has_more`` is false,
-    the token is empty or repeated, or the offset does not advance. A page with
+    from ``meta.next_offset``. Iteration stops when ``meta.has_more`` is false.
+    A page with ``has_more`` but no advancing cursor (missing, empty or
+    repeated token; offset that does not advance), or whose data is not a list,
+    raises :class:`ApiError` instead of ending silently. A page with
     errors raises :class:`ApiError` (also a ``ValueError``); with ``label`` the text
     reads ``Listing <label> failed: <code>: <message>``.
 
@@ -58,7 +60,15 @@ async def paginate(
         error = envelope_error(page)
         if error is not None:
             raise _labelled(error, label)
-        for row in success_data(page) or []:
+        rows = success_data(page)
+        if rows is None:
+            rows = []
+        elif not isinstance(rows, list):
+            raise _labelled(
+                ApiError(f"page data is not a list (got {type(rows).__name__})"),
+                label,
+            )
+        for row in rows:
             yield row
         meta = success_meta(page)
         if not meta.get("has_more"):
@@ -66,7 +76,13 @@ async def paginate(
         if mode == "token":
             token = meta.get("next_page_token")
             if not isinstance(token, str) or not token or token in seen:
-                return
+                raise _labelled(
+                    ApiError(
+                        "has_more is true but next_page_token is missing, "
+                        "empty or repeated; the list would be incomplete"
+                    ),
+                    label,
+                )
             seen.add(token)
             cursor = token
         else:
@@ -76,7 +92,13 @@ async def paginate(
                 or isinstance(next_offset, bool)
                 or next_offset <= cursor
             ):
-                return
+                raise _labelled(
+                    ApiError(
+                        "has_more is true but next_offset is missing or does "
+                        "not advance; the list would be incomplete"
+                    ),
+                    label,
+                )
             cursor = next_offset
 
 
