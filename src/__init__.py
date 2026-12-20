@@ -18,6 +18,8 @@ try:
     from .helpers.orders import (  # noqa: F401
         ORDER_ASSET_TYPE_ALIASES,
         ORDER_ASSET_TYPES,
+        EventContractOrderValidationError,
+        prepare_event_contract_order,
         new_idempotency_key,
         normalize_order_asset_type,
         to_order_asset_type_wire,

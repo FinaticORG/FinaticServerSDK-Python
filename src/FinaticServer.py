@@ -217,6 +217,8 @@ class FinaticServer:
             )
             result = session_start_result(data)
         except Exception as error:
+            self._authenticated = False
+            self._user_id = None
             return failed_session_start(str(error))
         if result["session_id"]:
             self.session_id = result["session_id"]
@@ -305,11 +307,13 @@ class FinaticServer:
         """Place an order (``POST /accounts/{id}/orders``).
 
         ``order`` holds broker fields (see ``accounts_api.get_order_schemas``);
-        provider-specific keys are sent unchanged. ``idempotency_key`` is required
-        and makes the call safe to retry.
+        provider-specific keys are sent unchanged. An ``event_contract`` order must
+        carry ``positionEffect`` ``open`` or ``close`` (``EventContractOrderValidationError``
+        otherwise, before any request). ``idempotency_key`` is required and makes the
+        call safe to retry.
         """
         key = require_idempotency_key(idempotency_key)
-        body = order_command_request(order, broker)
+        body = order_command_request(order, broker, place=True)
         return await self.accounts_api.place_order(account_id, key, body)
 
     async def modify_account_order(
