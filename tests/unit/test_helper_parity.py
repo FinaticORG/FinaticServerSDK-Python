@@ -260,3 +260,16 @@ def test_event_contract_order_preparation_matches_node() -> None:
             )
         )
     assert api.calls == []
+
+
+def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
+    from src.helpers.portal import append_kind_to_url, build_portal_url
+
+    url = build_portal_url("https://connect.example/p?token=abc&flag=", kind="broker")
+    assert "flag=" in url and "type=broker" in url
+    assert "flag=" in append_kind_to_url("https://x.example/?flag=", "exchange")
+    with pytest.raises(ValueError) as info:
+        build_portal_url("secret-token-123")
+    assert "secret-token-123" not in str(info.value)
+    with pytest.raises(Exception):
+        append_kind_to_url("http://[bad", "broker")
