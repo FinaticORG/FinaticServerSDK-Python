@@ -1,58 +1,43 @@
-# FinaticServerSDK-Python Architecture and Runtime
+# FinaticServerSDK-Python: architecture overview
 
-## Package Role
+Last verified against `develop` on 2026-12-20.
 
-`FinaticServerSDK-Python` provides server-side Python integration with API-key/session flows and broker-domain operations.
+## Role in Finatic
 
-## Internal Structure
+Finatic is a multi-service broker aggregation platform (FinaticWeb on Vercel, FinaticAPI on ECS, FinaticBackground workers, FinaticCore library, Database on Supabase). This SDK is a language binding for the public `/v1` API. `finatic-server-python` is the server-side Python SDK (async): company API key, sessions, Connect URL, account-first reads, order commands, webhooks and realtime. Generated Pydantic client plus a hand-written `FinaticServer` class and helpers.
 
-- **Public entrypoints**: `src/__init__.py`, `finatic_server_python`
-- **Client**: `src/FinaticServer.py` (one flat class: `*_api` readers + session / portal / order / pagination / realtime helpers)
-- **Helper modules** (`src/helpers/`, each testable in isolation): `transport` (SDK header, environment, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders`
-- **Realtime / webhooks**: `src/realtime.py`, `src/webhooks.py`
-- **Generated API client**: `src/openapi/finatic_server` (never edited by hand)
-- **Misc utilities**: `src/utils` (logger, validation, request id, enum coercion)
+Shared by all SDKs and documented once: generation from the OpenAPI contract, auth, webhook signature scheme and release/publish flow. See the [FinaticORG/.github architecture doc](https://github.com/FinaticORG/.github/blob/develop/docs/ARCHITECTURE.md#shared-sdk-facts-single-home-sdk-repos-link-here).
 
-## Runtime Flow (High Level)
+## Generated vs handwritten
 
-1. `FinaticServer(api_key, sdk_config)` builds one `FinaticApiClient` (the generated `ApiClient` plus headers, retries and error normalization) and the generated `*_api` readers on it.
-2. `get_token` / `start_session` use the company API key; `start_session` stores the session id, which the generated operations then send as `x-session-id`.
-3. Operations are the generated, typed methods (`accounts_api.list_orders(...)`); a non-2xx answer raises `ApiError`.
-4. Helpers (`create_account_order`, `iterate_*`, `get_portal_url`, `realtime`) compose those calls.
+| Path | What it is | Hand-written |
+|---|---|---|
+| `src/openapi/finatic_server/` | Generated Python client and Pydantic models (never edited) | No |
+| `src/FinaticServer.py` | One flat class: generated `*_api` readers plus `get_token`, `start_session`, `get_portal_url`, order, pagination and realtime helpers | Yes |
+| `src/helpers/` | `transport` (SDK header, environment, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` | Yes |
+| `src/webhooks.py`, `src/realtime.py` | Webhook verification; WebSocket realtime | Yes |
+| `src/finatic_fdx_typed_dicts.py` | Webhook and subscription TypedDicts, generated from the pinned artifact by `scripts/generate_fdx_typeddicts.py` | Generated |
+| `src/finatic_fdx_types.py` | Public type aliases | Yes |
+| `finatic_server/`, `finatic_server_python/` | Import shims so `finatic_server` and `finatic_server_python` resolve to `src/` | Yes |
 
-## Operational Boundaries
+Generator: `python`, library `asyncio` and regenerates `src/finatic_fdx_typed_dicts.py`; `scripts/verify_surface.py` also scans the tree and built wheel/sdist for MCP bootstrap or broker-credential surface.
 
-- Browser-focused portal UX ownership is outside this package.
-- Backend service authority remains in `finaticAPI`.
+## Modules and behavior
 
-## OpenAPI provenance
+Operations are typed methods such as `accounts_api.list_orders(...)`; a non-2xx answer raises `ApiError`. `FinaticServer(api_key, sdk_config)` builds one `FinaticApiClient` (generated client plus headers, retries and error normalization).
 
-The committed v1 artifact is pinned in `spec/finaticapi-v1.json`;
-`spec/finaticapi-v1.provenance.json` is the machine-checked source record
-(FinaticAPI commit and SHA-256).
+Webhook verification: `verify_webhook(...)`. Scheme and headers: see the shared doc.
 
-Every Finatic SDK follows one rule. `curate_spec.py` (shared FinaticORG/.github sdk-tooling) keeps only the
-operations whose `x-sdk-audiences` contains `sdk`, then prunes
-`components.schemas` to what those operations reference (transitively), and
-refuses to continue if a credential-accepting route or model survives
-(`BrokerConnectionRequest`, hosted-MT credentials, and similar). The result is
-`spec/curated/server.json`. `scripts/generate.sh` feeds it to OpenAPI Generator
-`7.18.0` (pinned in `openapitools.json`, run through Docker) and replaces the
-whole `src/openapi/finatic_server` package; nothing there is edited by hand.
+## Testing
 
-```bash
-scripts/generate.sh        # curate + regenerate
-scripts/tooling.sh check_drift     # what CI runs: regenerate and fail on any diff
-```
+`uv run pytest -q -m "not integration"` (unit, conformance, fixtures under `tests/`), `uv run python scripts/verify_surface.py`, `uv run python -m build`; `quality_check.py` runs the local gate. Integration tests are opt-in.
 
-The only schemas kept beyond the operations' closure are the public type
-re-exports in `src/finatic_fdx_types.py` (see `curate.helper_schemas` in
-`sdk-tooling.json`). `scripts/verify_surface.py` additionally scans the shipped
-tree and the built wheel/sdist for MCP bootstrap/link and broker-credential
-surface.
+## Release
 
-The generated Pydantic models are the typed response surface. The static
-mapping types in `src/finatic_fdx_typed_dicts.py` (webhook payloads and
-subscription bodies) are generated from the same pinned artifact by
-`scripts/generate_fdx_typeddicts.py`; the drift check verifies that output too.
-Public aliases live in `src/finatic_fdx_types.py`.
+Registry: PyPI (`finatic-server-python`) via trusted publishing (bound to `release.yml`). Version source: `pyproject.toml` (see `sdk-tooling.json` for mirrors). Flow: shared doc.
+
+## Links
+
+- [README](../README.md), [CHANGELOG](../CHANGELOG.md)
+- [FinaticORG/.github architecture doc](https://github.com/FinaticORG/.github/blob/develop/docs/ARCHITECTURE.md)
+- Public docs: https://finatic.dev/docs
