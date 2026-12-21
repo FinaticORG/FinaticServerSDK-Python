@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Breaking
+
+- Webhooks: removed the summary events `account.orders.updated` and `account.transactions.updated` and `decode_grouped_sync_webhook`. Use `order.*`, `account.transaction.created` and the counts on `account.sync.succeeded`. `account.risk.updated` is now in the public catalog (18 events).
+- Removed `iterate_account_resource` and `accounts_api.get_account_resource`: the API dropped `GET /accounts/{accountId}/{resource}`. Use the typed `iterate_orders` / `iterate_positions` / `iterate_balances` / `iterate_transactions` (or `list_*`). Regenerated from FinaticAPI 8d79c77: adds webhook secret rotate/resume/redelivery and connect-link operations.
+- Fixed: `paginate` read paging metadata only from plain dicts, so the generated `PageMeta` model ended iteration after the first page.
+
+### Features
+
+- `verify_webhook` supports signature v2 (`Finatic-Signature-Timestamp` + `Finatic-Signature-V2`, HMAC over `<send time>.<body>`). The replay window is checked against the signed send time, never the body `createdAt`, so late/backlog deliveries verify. v1-only deliveries still verify (no window). `secret` may be a list of secrets for rotation overlap. `missing_timestamp` is no longer raised.
+
 ### Changes
 
 - The generated `finatic_server` package now follows the same rule as every other Finatic SDK: `scripts/curate_spec.py` keeps only operations whose `x-sdk-audiences` contains `sdk`, prunes components to what those operations reference, and `scripts/generate.sh` regenerates the whole package from `spec/curated/server.json`. The legacy snapshot tree, its manifests and the hand-patched `owner_portal_api.py` are gone. The owner-portal, portal, consents and default API clients and every credential-accepting model (`BrokerConnectionRequest`, hosted-MT credentials and connect offer) no longer ship; none were part of the `FinaticServer` / `src` public API. Generated models now match the current API spec (for example `FDXAccountGrantUpdate` no longer carries `_id`).

@@ -41,7 +41,6 @@ from .helpers.transport import FinaticApiClient
 from .realtime import RealtimeClient, RealtimeTicket
 from .utils.logger import get_logger
 
-ACCOUNT_RESOURCES = frozenset({"balances", "positions", "transactions", "orders"})
 _COMPANY_KEY = "FinaticCompanyApiKey"
 _SESSION_KEY = "FinaticSession"
 
@@ -366,26 +365,6 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Lazy rows of ANY generated list call (see :func:`paginate`)."""
         return paginate(fetch_page, mode=mode, start=start, label=label)
-
-    def iterate_account_resource(
-        self,
-        account_id: str,
-        resource: str,
-        *,
-        limit: int | None = None,
-        page_token: str | None = None,
-    ) -> AsyncIterator[Any]:
-        """Every row of ``balances`` / ``positions`` / ``transactions`` / ``orders`` as
-        plain dicts (keyset pagination). Prefer the typed ``iterate_orders`` & co."""
-        if resource not in ACCOUNT_RESOURCES:
-            raise ValueError(f"Unsupported account resource: {resource}")
-        return paginate(
-            lambda token: self.accounts_api.get_account_resource(
-                account_id, resource, limit=limit, page_token=token
-            ),
-            start=page_token,
-            label=resource,
-        )
 
     def _iterate_typed(
         self,

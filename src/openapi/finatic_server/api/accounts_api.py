@@ -39,7 +39,6 @@ from finatic_server.models.fdxv1_balance_list_envelope import FDXV1BalanceListEn
 from finatic_server.models.fdxv1_transaction_list_envelope import FDXV1TransactionListEnvelope
 from finatic_server.models.holding_changes_envelope import HoldingChangesEnvelope
 from finatic_server.models.holdings_as_of_envelope import HoldingsAsOfEnvelope
-from finatic_server.models.object_list_envelope import ObjectListEnvelope
 from finatic_server.models.position_concentration_envelope import PositionConcentrationEnvelope
 from finatic_server.models.risk_adjusted_returns_envelope import RiskAdjustedReturnsEnvelope
 from finatic_server.models.trading_behavior_envelope import TradingBehaviorEnvelope
@@ -2119,376 +2118,6 @@ class AccountsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/api/v1/accounts/{accountId}/realized-pnl',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    async def get_account_resource(
-        self,
-        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        resource: StrictStr,
-        limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
-        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ObjectListEnvelope:
-        """List Account Resource
-
-        List account-scoped balances, positions, transactions, or orders.
-
-        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-        :type account_id: UUID
-        :param resource: (required)
-        :type resource: str
-        :param limit:
-        :type limit: int
-        :param offset:
-        :type offset: int
-        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-        :type page_token: str
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_account_resource_serialize(
-            account_id=account_id,
-            resource=resource,
-            limit=limit,
-            offset=offset,
-            page_token=page_token,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ObjectListEnvelope",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        await response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    async def get_account_resource_with_http_info(
-        self,
-        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        resource: StrictStr,
-        limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
-        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[ObjectListEnvelope]:
-        """List Account Resource
-
-        List account-scoped balances, positions, transactions, or orders.
-
-        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-        :type account_id: UUID
-        :param resource: (required)
-        :type resource: str
-        :param limit:
-        :type limit: int
-        :param offset:
-        :type offset: int
-        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-        :type page_token: str
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_account_resource_serialize(
-            account_id=account_id,
-            resource=resource,
-            limit=limit,
-            offset=offset,
-            page_token=page_token,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ObjectListEnvelope",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        await response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    async def get_account_resource_without_preload_content(
-        self,
-        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        resource: StrictStr,
-        limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
-        page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
-        x_finatic_environment: Optional[StrictStr] = None,
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """List Account Resource
-
-        List account-scoped balances, positions, transactions, or orders.
-
-        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
-        :type account_id: UUID
-        :param resource: (required)
-        :type resource: str
-        :param limit:
-        :type limit: int
-        :param offset:
-        :type offset: int
-        :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
-        :type page_token: str
-        :param x_finatic_environment:
-        :type x_finatic_environment: str
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._get_account_resource_serialize(
-            account_id=account_id,
-            resource=resource,
-            limit=limit,
-            offset=offset,
-            page_token=page_token,
-            x_finatic_environment=x_finatic_environment,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '200': "ObjectListEnvelope",
-            '400': "FinaticAPIErrorResponse",
-            '401': "FinaticAPIErrorResponse",
-            '403': "FinaticAPIErrorResponse",
-            '404': "FinaticAPIErrorResponse",
-            '409': "FinaticAPIErrorResponse",
-            '422': "FinaticAPIErrorResponse",
-            '429': "FinaticAPIErrorResponse",
-            '500': "FinaticAPIErrorResponse",
-            '502': "FinaticAPIErrorResponse",
-        }
-        response_data = await self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _get_account_resource_serialize(
-        self,
-        account_id,
-        resource,
-        limit,
-        offset,
-        page_token,
-        x_finatic_environment,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if account_id is not None:
-            _path_params['accountId'] = account_id
-        if resource is not None:
-            _path_params['resource'] = resource
-        # process the query parameters
-        if limit is not None:
-
-            _query_params.append(('limit', limit))
-
-        if offset is not None:
-
-            _query_params.append(('offset', offset))
-
-        if page_token is not None:
-
-            _query_params.append(('pageToken', page_token))
-
-        # process the header parameters
-        if x_finatic_environment is not None:
-            _header_params['X-Finatic-Environment'] = x_finatic_environment
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'FinaticSession',
-            'FinaticSessionBearer'
-        ]
-
-        return self.api_client.param_serialize(
-            method='GET',
-            resource_path='/api/v1/accounts/{accountId}/{resource}',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -7377,7 +7006,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -7401,7 +7030,7 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -7469,7 +7098,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -7493,7 +7122,7 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -7561,7 +7190,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -7585,7 +7214,7 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -8442,7 +8071,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -8467,7 +8096,7 @@ class AccountsApi:
         :type order_id: str
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -8534,7 +8163,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -8559,7 +8188,7 @@ class AccountsApi:
         :type order_id: str
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -8626,7 +8255,7 @@ class AccountsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -8651,7 +8280,7 @@ class AccountsApi:
         :type order_id: str
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -8794,9 +8423,9 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
-        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        cursor: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True)]], Field(description="Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -8821,11 +8450,11 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param sync_batch_id:
         :type sync_batch_id: UUID
-        :param cursor:
+        :param cursor: Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
         :type cursor: str
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -8898,9 +8527,9 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
-        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        cursor: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True)]], Field(description="Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -8925,11 +8554,11 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param sync_batch_id:
         :type sync_batch_id: UUID
-        :param cursor:
+        :param cursor: Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
         :type cursor: str
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9002,9 +8631,9 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
-        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        cursor: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True)]], Field(description="Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         client_order_id: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account's most recent orders; cannot be combined with paging or sync-batch parameters.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -9029,11 +8658,11 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param sync_batch_id:
         :type sync_batch_id: UUID
-        :param cursor:
+        :param cursor: Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
         :type cursor: str
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9200,7 +8829,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9224,7 +8853,7 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9292,7 +8921,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9316,7 +8945,7 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9384,7 +9013,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9408,7 +9037,7 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9555,9 +9184,9 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
-        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        cursor: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True)]], Field(description="Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9581,11 +9210,11 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param sync_batch_id:
         :type sync_batch_id: UUID
-        :param cursor:
+        :param cursor: Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
         :type cursor: str
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9655,9 +9284,9 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
-        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        cursor: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True)]], Field(description="Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9681,11 +9310,11 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param sync_batch_id:
         :type sync_batch_id: UUID
-        :param cursor:
+        :param cursor: Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
         :type cursor: str
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str
@@ -9755,9 +9384,9 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
-        offset: Optional[Annotated[int, Field(strict=True, ge=0)]] = None,
+        offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
-        cursor: Optional[Annotated[str, Field(min_length=1, strict=True)]] = None,
+        cursor: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True)]], Field(description="Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.")] = None,
         page_token: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=1024)]], Field(description="Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9781,11 +9410,11 @@ class AccountsApi:
         :type account_id: UUID
         :param limit:
         :type limit: int
-        :param offset:
+        :param offset: Deprecated: use pageToken (meta.next_page_token). Still accepted.
         :type offset: int
         :param sync_batch_id:
         :type sync_batch_id: UUID
-        :param cursor:
+        :param cursor: Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.
         :type cursor: str
         :param page_token: Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.
         :type page_token: str

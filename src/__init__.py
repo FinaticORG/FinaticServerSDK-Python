@@ -29,7 +29,6 @@ from .webhooks import (  # noqa: F401
     KNOWN_WEBHOOK_EVENT_TYPES,
     WebhookEvent,
     WebhookVerificationError,
-    decode_grouped_sync_webhook,
     verify_webhook,
 )
 
@@ -57,14 +56,6 @@ from .finatic_fdx_types import (
     FDXBrokerTransaction,
     FDXFutureInstrumentDetails,
     FDXInstrumentDescriptor,
-    FDXOrdersSyncSummaryChangeCounts,
-    FDXOrdersSyncSummaryChangeCountsDict,
-    FDXSyncSummaryChangeCounts,
-    FDXSyncSummaryChangeCountsDict,
-    FDXSyncSummaryData,
-    FDXSyncSummaryDataDict,
-    FDXSyncSummaryResult,
-    FDXSyncSummaryResultDict,
     FDXWebhookPayload,
     FDXWebhookPayloadDict,
     FDXWebhookPayloadResource,

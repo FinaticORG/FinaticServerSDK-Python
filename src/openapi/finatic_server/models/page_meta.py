@@ -17,21 +17,24 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
-from finatic_server.models.fdx_history_coverage_receipt import FDXHistoryCoverageReceipt
-from finatic_server.models.fdx_persistence_audit_receipt import FDXPersistenceAuditReceipt
 from typing import Optional, Set
 from typing_extensions import Self
 
-class FDXSyncCompletionEvidence(BaseModel):
+class PageMeta(BaseModel):
     """
-    Versioned, privacy-safe order completion evidence.
+    Paging block (``meta``) of every paged account list.  ``next_page_token`` is the only forward cursor: pass it back as ``pageToken``. ``offset``, ``next_offset`` and ``cursor`` are kept for existing clients and are deprecated. Fields a route does not use are left out of the response.
     """ # noqa: E501
-    history_coverage: Optional[FDXHistoryCoverageReceipt] = Field(alias="historyCoverage")
-    persistence_audit: FDXPersistenceAuditReceipt = Field(alias="persistenceAudit")
+    cursor: Optional[StrictStr] = None
+    has_more: StrictBool = Field(description="True when another page can be fetched.")
+    limit: StrictInt = Field(description="Page size used for this response.")
+    next_offset: Optional[StrictInt] = None
+    next_page_token: Optional[StrictStr] = None
+    offset: Optional[StrictInt] = None
+    sync_batch_id: Optional[StrictStr] = None
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["historyCoverage", "persistenceAudit"]
+    __properties: ClassVar[List[str]] = ["cursor", "has_more", "limit", "next_offset", "next_page_token", "offset", "sync_batch_id"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -51,7 +54,7 @@ class FDXSyncCompletionEvidence(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of FDXSyncCompletionEvidence from a JSON string"""
+        """Create an instance of PageMeta from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -74,27 +77,41 @@ class FDXSyncCompletionEvidence(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of history_coverage
-        if self.history_coverage:
-            _dict['historyCoverage'] = self.history_coverage.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of persistence_audit
-        if self.persistence_audit:
-            _dict['persistenceAudit'] = self.persistence_audit.to_dict()
         # puts key-value pairs in additional_properties in the top level
         if self.additional_properties is not None:
             for _key, _value in self.additional_properties.items():
                 _dict[_key] = _value
 
-        # set to None if history_coverage (nullable) is None
+        # set to None if cursor (nullable) is None
         # and model_fields_set contains the field
-        if self.history_coverage is None and "history_coverage" in self.model_fields_set:
-            _dict['historyCoverage'] = None
+        if self.cursor is None and "cursor" in self.model_fields_set:
+            _dict['cursor'] = None
+
+        # set to None if next_offset (nullable) is None
+        # and model_fields_set contains the field
+        if self.next_offset is None and "next_offset" in self.model_fields_set:
+            _dict['next_offset'] = None
+
+        # set to None if next_page_token (nullable) is None
+        # and model_fields_set contains the field
+        if self.next_page_token is None and "next_page_token" in self.model_fields_set:
+            _dict['next_page_token'] = None
+
+        # set to None if offset (nullable) is None
+        # and model_fields_set contains the field
+        if self.offset is None and "offset" in self.model_fields_set:
+            _dict['offset'] = None
+
+        # set to None if sync_batch_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.sync_batch_id is None and "sync_batch_id" in self.model_fields_set:
+            _dict['sync_batch_id'] = None
 
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of FDXSyncCompletionEvidence from a dict"""
+        """Create an instance of PageMeta from a dict"""
         if obj is None:
             return None
 
@@ -102,8 +119,13 @@ class FDXSyncCompletionEvidence(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "historyCoverage": FDXHistoryCoverageReceipt.from_dict(obj["historyCoverage"]) if obj.get("historyCoverage") is not None else None,
-            "persistenceAudit": FDXPersistenceAuditReceipt.from_dict(obj["persistenceAudit"]) if obj.get("persistenceAudit") is not None else None
+            "cursor": obj.get("cursor"),
+            "has_more": obj.get("has_more"),
+            "limit": obj.get("limit"),
+            "next_offset": obj.get("next_offset"),
+            "next_page_token": obj.get("next_page_token"),
+            "offset": obj.get("offset"),
+            "sync_batch_id": obj.get("sync_batch_id")
         })
         # store additional fields in additional_properties
         for _key in obj.keys():

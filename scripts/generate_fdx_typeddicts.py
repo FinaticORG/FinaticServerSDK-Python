@@ -12,10 +12,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "spec/finaticapi-v1.json"
 OUTPUT = ROOT / "src/finatic_fdx_typed_dicts.py"
 ROOT_SCHEMAS = (
-    "FDXOrdersSyncSummaryChangeCounts",
-    "FDXSyncSummaryChangeCounts",
-    "FDXSyncSummaryData",
-    "FDXSyncSummaryResult",
     "FDXWebhookPayload",
     "FDXWebhookPayloadResource",
     "FDXWebhookSubscriptionCreate",

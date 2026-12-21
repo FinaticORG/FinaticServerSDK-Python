@@ -17,23 +17,21 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
-from typing import Any, ClassVar, Dict, List
-from typing_extensions import Annotated
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional
+from finatic_server.models.connect_link_response_data_payload import ConnectLinkResponseDataPayload
 from typing import Optional, Set
 from typing_extensions import Self
 
-class FDXOrdersSyncSummaryChangeCounts(BaseModel):
+class ConnectLinkResponseDataEnvelope(BaseModel):
     """
-    Order changes with fills folded into the grouped order event.
+    ConnectLinkResponseDataEnvelope
     """ # noqa: E501
-    created: Annotated[int, Field(strict=True, ge=0)]
-    deleted: Annotated[int, Field(strict=True, ge=0)]
-    fills_created: Annotated[int, Field(strict=True, ge=0)] = Field(alias="fillsCreated")
-    unchanged: Annotated[int, Field(strict=True, ge=0)]
-    updated: Annotated[int, Field(strict=True, ge=0)]
-    additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["created", "deleted", "fillsCreated", "unchanged", "updated"]
+    error: Optional[Dict[str, Any]] = None
+    success: Optional[ConnectLinkResponseDataPayload] = None
+    trace_id: Optional[StrictStr] = Field(default='', description="Request trace identifier for tracking and debugging. Auto-generated if not provided.")
+    warning: Optional[List[Dict[str, Any]]] = None
+    __properties: ClassVar[List[str]] = ["error", "success", "trace_id", "warning"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -53,7 +51,7 @@ class FDXOrdersSyncSummaryChangeCounts(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of FDXOrdersSyncSummaryChangeCounts from a JSON string"""
+        """Create an instance of ConnectLinkResponseDataEnvelope from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -65,10 +63,8 @@ class FDXOrdersSyncSummaryChangeCounts(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
-        * Fields in `self.additional_properties` are added to the output dict.
         """
         excluded_fields: Set[str] = set([
-            "additional_properties",
         ])
 
         _dict = self.model_dump(
@@ -76,16 +72,29 @@ class FDXOrdersSyncSummaryChangeCounts(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # puts key-value pairs in additional_properties in the top level
-        if self.additional_properties is not None:
-            for _key, _value in self.additional_properties.items():
-                _dict[_key] = _value
+        # override the default output from pydantic by calling `to_dict()` of success
+        if self.success:
+            _dict['success'] = self.success.to_dict()
+        # set to None if error (nullable) is None
+        # and model_fields_set contains the field
+        if self.error is None and "error" in self.model_fields_set:
+            _dict['error'] = None
+
+        # set to None if success (nullable) is None
+        # and model_fields_set contains the field
+        if self.success is None and "success" in self.model_fields_set:
+            _dict['success'] = None
+
+        # set to None if warning (nullable) is None
+        # and model_fields_set contains the field
+        if self.warning is None and "warning" in self.model_fields_set:
+            _dict['warning'] = None
 
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of FDXOrdersSyncSummaryChangeCounts from a dict"""
+        """Create an instance of ConnectLinkResponseDataEnvelope from a dict"""
         if obj is None:
             return None
 
@@ -93,15 +102,9 @@ class FDXOrdersSyncSummaryChangeCounts(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "created": obj.get("created"),
-            "deleted": obj.get("deleted"),
-            "fillsCreated": obj.get("fillsCreated"),
-            "unchanged": obj.get("unchanged"),
-            "updated": obj.get("updated")
+            "error": obj.get("error"),
+            "success": ConnectLinkResponseDataPayload.from_dict(obj["success"]) if obj.get("success") is not None else None,
+            "trace_id": obj.get("trace_id") if obj.get("trace_id") is not None else '',
+            "warning": obj.get("warning")
         })
-        # store additional fields in additional_properties
-        for _key in obj.keys():
-            if _key not in cls.__properties:
-                _obj.additional_properties[_key] = obj.get(_key)
-
         return _obj

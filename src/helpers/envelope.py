@@ -51,7 +51,13 @@ def success_meta(envelope: Any) -> dict[str, Any]:
     """Paging metadata (``has_more``, ``next_page_token``, ``next_offset``) or ``{}``."""
     success = _get(envelope, "success")
     meta = _get(success, "meta") if success is not None else _get(envelope, "meta")
-    return dict(meta) if isinstance(meta, Mapping) else {}
+    if isinstance(meta, Mapping):
+        return dict(meta)
+    to_dict = getattr(meta, "to_dict", None)  # generated PageMeta model
+    if callable(to_dict):
+        result = to_dict()
+        return dict(result) if isinstance(result, Mapping) else {}
+    return {}
 
 
 def envelope_warnings(envelope: Any) -> list[Any]:

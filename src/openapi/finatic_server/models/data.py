@@ -20,12 +20,11 @@ import re  # noqa: F401
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from typing import Any, Dict, Optional
 from finatic_server.models.fdx_sync_succeeded_data import FDXSyncSucceededData
-from finatic_server.models.fdx_sync_summary_data import FDXSyncSummaryData
 from typing import Union, Any, List, Set, TYPE_CHECKING, Optional, Dict
 from typing_extensions import Literal, Self
 from pydantic import Field
 
-DATA_ANY_OF_SCHEMAS = ["Dict[str, object]", "FDXSyncSucceededData", "FDXSyncSummaryData"]
+DATA_ANY_OF_SCHEMAS = ["Dict[str, object]", "FDXSyncSucceededData"]
 
 class Data(BaseModel):
     """
@@ -34,15 +33,13 @@ class Data(BaseModel):
 
     # data type: Dict[str, object]
     anyof_schema_1_validator: Optional[Dict[str, Any]] = None
-    # data type: FDXSyncSummaryData
-    anyof_schema_2_validator: Optional[FDXSyncSummaryData] = None
     # data type: FDXSyncSucceededData
-    anyof_schema_3_validator: Optional[FDXSyncSucceededData] = None
+    anyof_schema_2_validator: Optional[FDXSyncSucceededData] = None
     if TYPE_CHECKING:
-        actual_instance: Optional[Union[Dict[str, object], FDXSyncSucceededData, FDXSyncSummaryData]] = None
+        actual_instance: Optional[Union[Dict[str, object], FDXSyncSucceededData]] = None
     else:
         actual_instance: Any = None
-    any_of_schemas: Set[str] = { "Dict[str, object]", "FDXSyncSucceededData", "FDXSyncSummaryData" }
+    any_of_schemas: Set[str] = { "Dict[str, object]", "FDXSyncSucceededData" }
 
     model_config = {
         "validate_assignment": True,
@@ -69,12 +66,6 @@ class Data(BaseModel):
             return v
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        # validate data type: FDXSyncSummaryData
-        if not isinstance(v, FDXSyncSummaryData):
-            error_messages.append(f"Error! Input type `{type(v)}` is not `FDXSyncSummaryData`")
-        else:
-            return v
-
         # validate data type: FDXSyncSucceededData
         if not isinstance(v, FDXSyncSucceededData):
             error_messages.append(f"Error! Input type `{type(v)}` is not `FDXSyncSucceededData`")
@@ -83,7 +74,7 @@ class Data(BaseModel):
 
         if error_messages:
             # no match
-            raise ValueError("No match found when setting the actual_instance in Data with anyOf schemas: Dict[str, object], FDXSyncSucceededData, FDXSyncSummaryData. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting the actual_instance in Data with anyOf schemas: Dict[str, object], FDXSyncSucceededData. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -105,13 +96,7 @@ class Data(BaseModel):
             return instance
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        # anyof_schema_2_validator: Optional[FDXSyncSummaryData] = None
-        try:
-            instance.actual_instance = FDXSyncSummaryData.from_json(json_str)
-            return instance
-        except (ValidationError, ValueError) as e:
-             error_messages.append(str(e))
-        # anyof_schema_3_validator: Optional[FDXSyncSucceededData] = None
+        # anyof_schema_2_validator: Optional[FDXSyncSucceededData] = None
         try:
             instance.actual_instance = FDXSyncSucceededData.from_json(json_str)
             return instance
@@ -120,7 +105,7 @@ class Data(BaseModel):
 
         if error_messages:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into Data with anyOf schemas: Dict[str, object], FDXSyncSucceededData, FDXSyncSummaryData. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into Data with anyOf schemas: Dict[str, object], FDXSyncSucceededData. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -134,7 +119,7 @@ class Data(BaseModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], Dict[str, object], FDXSyncSucceededData, FDXSyncSummaryData]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], Dict[str, object], FDXSyncSucceededData]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

@@ -19,7 +19,8 @@ from tests.unit._fakes import Resp, fail, make_client, ok
 
 ACCT = "11111111-1111-4111-8111-111111111111"
 GRANT = "22222222-2222-4222-8222-222222222222"
-ROWS = [{"id": 1}]
+ORDER = {"accountId": "a", "orderId": "o1", "status": "NEW"}
+ROWS = [ORDER]
 COMMAND_RESULT = {
     "accepted": True,
     "action": "CANCEL",
@@ -28,7 +29,7 @@ COMMAND_RESULT = {
 
 
 def read(client: Any) -> Any:
-    return client.accounts_api.get_account_resource(ACCT, "orders")
+    return client.accounts_api.list_orders(ACCT)
 
 
 def run(coro: Any) -> Any:
@@ -57,7 +58,7 @@ def test_config_max_retries_reaches_client(monkeypatch: pytest.MonkeyPatch) -> N
 def test_get_retries_retryable_status(status: int) -> None:
     client, api, sleeps = make_client([Resp(status), Resp(status), ok(ROWS)])
     result = run(read(client))
-    assert result.success.data == ROWS
+    assert [o.order_id for o in result.success.data] == ["o1"]
     assert len(api.calls) == 3 and len(sleeps) == 2
 
 
@@ -151,8 +152,8 @@ def test_policy_helpers() -> None:
 
 
 def test_iterate_order_fills_follows_next_offset() -> None:
-    fill = {"data": [], "meta": {"has_more": True, "next_offset": 2}}
-    client, api, _ = make_client([ok(fill["data"], fill["meta"]), ok([], {"has_more": False})])
+    fill = {"data": [], "meta": {"limit": 50, "has_more": True, "next_offset": 2}}
+    client, api, _ = make_client([ok(fill["data"], fill["meta"]), ok([], {"limit": 50, "has_more": False})])
 
     async def collect() -> list[Any]:
         return [f async for f in client.iterate_order_fills(ACCT, "o", limit=2)]
@@ -172,24 +173,24 @@ def test_iterate_order_fills_raises_on_error_and_stops_on_stuck_offset() -> None
         run(collect())
 
 
-def test_account_resource_iterator_uses_page_tokens() -> None:
+def test_orders_iterator_uses_page_tokens() -> None:
     pages = [
-        ok([{"n": 1}], {"has_more": True, "next_page_token": "t1"}),
-        ok([{"n": 2}], {"has_more": False}),
+        ok([{**ORDER, "orderId": "o1"}], {"limit": 50, "has_more": True, "next_page_token": "t1"}),
+        ok([{**ORDER, "orderId": "o2"}], {"limit": 50, "has_more": False}),
     ]
     client, api, _ = make_client(pages)
 
     async def collect() -> list[Any]:
-        return [o async for o in client.iterate_account_resource(ACCT, "orders")]
+        return [o async for o in client.iterate_orders(ACCT)]
 
-    assert run(collect()) == [{"n": 1}, {"n": 2}]
+    assert [o.order_id for o in run(collect())] == ["o1", "o2"]
     assert f"/accounts/{ACCT}/orders" in api.calls[0]["url"]
     assert "pageToken=t1" in api.calls[1]["url"]
 
 
 @pytest.mark.parametrize("name", ["orders", "positions", "balances", "transactions"])
 def test_typed_iterators_hit_their_resource(name: str) -> None:
-    client, api, _ = make_client([ok([], {"has_more": False})])
+    client, api, _ = make_client([ok([], {"limit": 50, "has_more": False})])
 
     async def drain() -> list[Any]:
         return [r async for r in getattr(client, f"iterate_{name}")(ACCT, limit=5)]
@@ -197,12 +198,6 @@ def test_typed_iterators_hit_their_resource(name: str) -> None:
     assert run(drain()) == []
     assert f"/accounts/{ACCT}/{name}" in api.calls[0]["url"]
     assert "limit=5" in api.calls[0]["url"]
-
-
-def test_iterate_account_resource_rejects_unknown_resource() -> None:
-    client, _, _ = make_client([])
-    with pytest.raises(ValueError, match="Unsupported account resource"):
-        client.iterate_account_resource(ACCT, "secrets")
 
 
 def test_field_from_details_errors_loc() -> None:

@@ -17,22 +17,20 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field
+from datetime import datetime
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List
-from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
-class FDXSyncSummaryChangeCounts(BaseModel):
+class ConnectLinkResponseData(BaseModel):
     """
-    Non-negative resource changes committed by one sync batch.
+    A one-time Connect link for the personal key's own owner.
     """ # noqa: E501
-    created: Annotated[int, Field(strict=True, ge=0)]
-    deleted: Annotated[int, Field(strict=True, ge=0)]
-    unchanged: Annotated[int, Field(strict=True, ge=0)]
-    updated: Annotated[int, Field(strict=True, ge=0)]
-    additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["created", "deleted", "unchanged", "updated"]
+    connect_url: StrictStr = Field(description="Open this on finatic.dev as the key's owner. Single use, valid for 15 minutes; the owner signs in, logs in to the broker on Finatic's own page and picks the accounts to share.", alias="connectUrl")
+    expires_at: datetime = Field(alias="expiresAt")
+    session_id: StrictStr = Field(alias="sessionId")
+    __properties: ClassVar[List[str]] = ["connectUrl", "expiresAt", "sessionId"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -52,7 +50,7 @@ class FDXSyncSummaryChangeCounts(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of FDXSyncSummaryChangeCounts from a JSON string"""
+        """Create an instance of ConnectLinkResponseData from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -64,10 +62,8 @@ class FDXSyncSummaryChangeCounts(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
-        * Fields in `self.additional_properties` are added to the output dict.
         """
         excluded_fields: Set[str] = set([
-            "additional_properties",
         ])
 
         _dict = self.model_dump(
@@ -75,16 +71,11 @@ class FDXSyncSummaryChangeCounts(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # puts key-value pairs in additional_properties in the top level
-        if self.additional_properties is not None:
-            for _key, _value in self.additional_properties.items():
-                _dict[_key] = _value
-
         return _dict
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of FDXSyncSummaryChangeCounts from a dict"""
+        """Create an instance of ConnectLinkResponseData from a dict"""
         if obj is None:
             return None
 
@@ -92,14 +83,8 @@ class FDXSyncSummaryChangeCounts(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "created": obj.get("created"),
-            "deleted": obj.get("deleted"),
-            "unchanged": obj.get("unchanged"),
-            "updated": obj.get("updated")
+            "connectUrl": obj.get("connectUrl"),
+            "expiresAt": obj.get("expiresAt"),
+            "sessionId": obj.get("sessionId")
         })
-        # store additional fields in additional_properties
-        for _key in obj.keys():
-            if _key not in cls.__properties:
-                _obj.additional_properties[_key] = obj.get(_key)
-
         return _obj

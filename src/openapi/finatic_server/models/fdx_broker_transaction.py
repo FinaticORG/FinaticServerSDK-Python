@@ -38,7 +38,7 @@ class FDXBrokerTransaction(BaseModel):
     metadata: Optional[Dict[str, Any]] = None
     posted_date: Optional[datetime] = Field(default=None, alias="postedDate")
     status: StrictStr = Field(description="Transaction status (PENDING, POSTED, CANCELLED, etc.)")
-    transaction_amount: Transactionamount = Field(alias="transactionAmount")
+    transaction_amount: Optional[Transactionamount] = Field(default=None, alias="transactionAmount")
     transaction_date: datetime = Field(description="Transaction date", alias="transactionDate")
     transaction_id: Optional[StrictStr] = Field(default=None, alias="transactionId")
     transaction_type: StrictStr = Field(description="Transaction type (DEPOSIT, WITHDRAWAL, DIVIDEND, etc.)", alias="transactionType")
@@ -119,6 +119,11 @@ class FDXBrokerTransaction(BaseModel):
         # and model_fields_set contains the field
         if self.posted_date is None and "posted_date" in self.model_fields_set:
             _dict['postedDate'] = None
+
+        # set to None if transaction_amount (nullable) is None
+        # and model_fields_set contains the field
+        if self.transaction_amount is None and "transaction_amount" in self.model_fields_set:
+            _dict['transactionAmount'] = None
 
         # set to None if transaction_id (nullable) is None
         # and model_fields_set contains the field
