@@ -20,9 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "spec/finaticapi-v1.json"
 PROVENANCE = ROOT / "spec/finaticapi-v1.provenance.json"
 CURATED = ROOT / "spec/curated/server.json"
-GENERATED_ROOT = ROOT / "src/openapi"
+GENERATED_ROOT = ROOT / "finatic_server_python"
 DISTRIBUTION_ROOT = ROOT / "dist"
-PACKAGE_ROOT = Path("finatic_server")
+PACKAGE_ROOT = Path("openapi")
 GENERATOR_VERSION = "7.18.0"
 FORBIDDEN_MCP_PATH_PREFIX = "/api/v1/session/mcp"
 FORBIDDEN_MCP_PUBLIC_MARKERS = (
@@ -32,7 +32,6 @@ FORBIDDEN_MCP_PUBLIC_MARKERS = (
 SHIPPED_PACKAGE_ROOTS = (
     ROOT / "finatic_server",
     ROOT / "finatic_server_python",
-    ROOT / "src",
 )
 
 
@@ -156,7 +155,6 @@ def is_shipped_archive_member(member_name: str) -> bool:
     return bool(parts) and parts[0] in {
         "finatic_server",
         "finatic_server_python",
-        "src",
     }
 
 

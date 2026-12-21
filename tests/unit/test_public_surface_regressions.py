@@ -14,7 +14,7 @@ README = Path(__file__).resolve().parents[2] / "README.md"
 
 def test_feature_not_supported_error_is_exported_from_the_package_root() -> None:
     import finatic_server_python as root
-    from src.helpers.errors import ApiError, FeatureNotSupportedError
+    from finatic_server_python.helpers.errors import ApiError, FeatureNotSupportedError
 
     assert root.FeatureNotSupportedError is FeatureNotSupportedError
     assert issubclass(FeatureNotSupportedError, ApiError)
@@ -27,7 +27,7 @@ def test_readme_documents_account_risk_status_and_its_error() -> None:
 
 
 def test_session_sync_status_docstring_describes_its_own_operation() -> None:
-    from finatic_server.api.sessions_api import SessionsApi
+    from finatic_server_python.openapi.api.sessions_api import SessionsApi
 
     doc = inspect.getdoc(SessionsApi.get_session_sync_status) or ""
     assert doc.startswith("Get Session Sync Status")

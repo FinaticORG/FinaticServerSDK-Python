@@ -8,13 +8,13 @@ from typing import Any
 
 import pytest
 
-from src.realtime import (
+from finatic_server_python.realtime import (
     RealtimeClient,
     RealtimeError,
     RealtimeSocketClosed,
     RealtimeTicket,
 )
-from src.helpers.errors import ApiError
+from finatic_server_python.helpers.errors import ApiError
 
 
 class FakeSocket:

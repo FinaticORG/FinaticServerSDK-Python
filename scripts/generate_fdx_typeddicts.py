@@ -10,7 +10,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACT = ROOT / "spec/finaticapi-v1.json"
-OUTPUT = ROOT / "src/finatic_fdx_typed_dicts.py"
+OUTPUT = ROOT / "finatic_server_python/finatic_fdx_typed_dicts.py"
 ROOT_SCHEMAS = (
     "FDXWebhookPayload",
     "FDXWebhookPayloadResource",

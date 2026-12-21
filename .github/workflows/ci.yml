@@ -51,7 +51,7 @@ jobs:
 
       - name: Compile package
         if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || startsWith(github.event.pull_request.title, 'chore(release):') == false)
-        run: uv run python -m compileall finatic_server_python src tests
+        run: uv run python -m compileall finatic_server_python finatic_server tests
 
       - name: Verify the shipped SDK surface (no MCP routes, no credential models)
         if: matrix.python-version == '3.12' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || startsWith(github.event.pull_request.title, 'chore(release):') == false)
@@ -61,7 +61,6 @@ jobs:
         if: github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || startsWith(github.event.pull_request.title, 'chore(release):') == false)
         run: >
           uv run pytest -q -m "not integration"
-          --cov=src
           --cov=finatic_server_python
           --cov-report=term-missing:skip-covered
           --cov-fail-under=91

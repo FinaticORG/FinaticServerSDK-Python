@@ -11,7 +11,7 @@ Codebase-specific deep dives for Python server SDK behavior.
 
 ## Runtime entrypoints
 
-- Package source: `src` and `finatic_server_python`
+- Package source: `finatic_server_python` (hand-written; generated client in `finatic_server_python/openapi`); `finatic_server` is a compatibility alias
 - Public package docs: `README.md`
 
 ## Related docs
@@ -27,5 +27,5 @@ Codebase-specific deep dives for Python server SDK behavior.
 
 - **Where docs live:** `README.md` is for SDK consumers; `docs/architecture-and-runtime.md` is this overview; `CHANGELOG.md` is written from conventional commits at release; shared SDK facts (generation, auth, webhooks, release) live once in the [FinaticORG/.github architecture doc](https://github.com/FinaticORG/.github/blob/develop/docs/ARCHITECTURE.md).
 - **Who owns what:** the API contract belongs to FinaticAPI (OpenAPI), so generated code is never hand-edited, shared tooling to FinaticORG/.github `sdk-tooling/`, shared test vectors to `sdk-conformance/`. Cross-repo truths (service ownership, credentials, flags) are in the cross-repo sources-of-truth map (workspace file `knowledgebase/arch-review/SOURCES_OF_TRUTH.md`, not in this repo).
-- **Reuse before writing new:** `src/helpers/` (`transport`, `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders`), `src/utils/`, `src/webhooks.py`. Do not add a second retry, pagination, decimal or error layer.
+- **Reuse before writing new:** `finatic_server_python/helpers/` (`transport`, `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders`), `finatic_server_python/utils/`, `finatic_server_python/webhooks.py`. Do not add a second retry, pagination, decimal or error layer.
 - **Docs rule:** a PR that changes behavior, config or flags, endpoints, schemas or service-to-service auth updates the matching doc in the same PR (PR template line: "Docs updated, or not needed because").

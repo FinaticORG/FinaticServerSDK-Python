@@ -133,7 +133,7 @@ Order asset types: the API's lowercase canonical values are the wire contract (`
 `assetType` / `asset_type` on `create_account_order` and `modify_account_order` accepts the
 canonical value or the uppercase `FDXAssetType` names (deprecated aliases, e.g. `OPTION` maps to
 `equity_option`), and the SDK always sends the canonical lowercase value. Unrecognized values pass
-through for the API to reject. Helpers live in `src.helpers.orders` and are re-exported:
+through for the API to reject. Helpers live in `finatic_server_python.helpers.orders` and are re-exported:
 `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `to_order_asset_type_wire`.
 
 ### Decimals, never a binary float
@@ -335,17 +335,17 @@ can tell which SDK versions are in use. It carries no user data.
 |------|------|
 | `finatic-server-python` | PyPI package |
 | `finatic_server_python` | Public import |
-| `src/FinaticServer.py` | The one hand-written client: session, portal, orders, pagination, realtime helpers |
-| `src/helpers/` | Isolated helper modules: `transport` (headers, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` |
-| `src/realtime.py`, `src/webhooks.py` | Realtime WebSocket client; webhook signature verification |
-| `finatic_server` | Generated OpenAPI client (`src/openapi/finatic_server`, never edited by hand) |
+| `finatic_server_python/FinaticServer.py` | The one hand-written client: session, portal, orders, pagination, realtime helpers |
+| `finatic_server_python/helpers/` | Isolated helper modules: `transport` (headers, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` |
+| `finatic_server_python/realtime.py`, `finatic_server_python/webhooks.py` | Realtime WebSocket client; webhook signature verification |
+| `finatic_server_python/openapi/` | Generated OpenAPI client (never edited by hand); the older import name `finatic_server` is an alias of it |
 
 ## Hand-written vs generated files
 
 | Kind | Files |
 |------|-------|
-| Hand-written (edit these) | `src/FinaticServer.py`, `src/helpers/`, `src/realtime.py`, `src/webhooks.py`, `src/config.py`, `src/utils/`, `src/internal/`, `src/finatic_fdx_types.py`, `src/version.py`, and the shims `finatic_server/__init__.py`, `finatic_server_python/__init__.py` |
-| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `src/openapi/**` (never edit), `src/finatic_fdx_typed_dicts.py` (from `scripts/generate_fdx_typeddicts.py`) |
+| Hand-written (edit these) | `finatic_server_python/FinaticServer.py`, `helpers/`, `realtime.py`, `webhooks.py`, `config.py`, `utils/`, `internal/`, `finatic_fdx_types.py`, `version.py`, `__init__.py`, and the alias `finatic_server/__init__.py` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `finatic_server_python/openapi/**` (never edit), `finatic_server_python/finatic_fdx_typed_dicts.py` (from `scripts/generate_fdx_typeddicts.py`) |
 | Pinned spec | `spec/` (artifact, provenance, curated server spec) |
 
 `.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.

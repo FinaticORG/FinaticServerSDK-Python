@@ -4,12 +4,12 @@ import importlib
 import runpy
 from pathlib import Path
 
-import src.openapi.path_bootstrap  # noqa: F401
+pass
 
 
 def test_import_generated_models_for_public_surface_coverage() -> None:
     root = Path(__file__).resolve().parents[2]
-    models_dir = root / "src" / "openapi" / "finatic_server" / "models"
+    models_dir = root / "finatic_server_python" / "openapi" / "models"
     model_modules = sorted(
         module_path.stem
         for module_path in models_dir.glob("*.py")
@@ -29,7 +29,7 @@ def test_import_generated_models_for_public_surface_coverage() -> None:
     imported_count = 0
     for module_name in model_modules:
         try:
-            importlib.import_module(f"finatic_server.models.{module_name}")
+            importlib.import_module(f"finatic_server_python.openapi.models.{module_name}")
             imported_count += 1
         except Exception:
             module_path = models_dir / f"{module_name}.py"

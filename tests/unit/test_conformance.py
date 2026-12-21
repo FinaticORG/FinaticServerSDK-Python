@@ -17,11 +17,11 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from multidict import CIMultiDict
 
-from src.helpers import retry
-from src.helpers.errors import ApiError, error_from_response
-from src.helpers.pagination import paginate
-from src.helpers.portal import build_portal_url
-from src.realtime import (
+from finatic_server_python.helpers import retry
+from finatic_server_python.helpers.errors import ApiError, error_from_response
+from finatic_server_python.helpers.pagination import paginate
+from finatic_server_python.helpers.portal import build_portal_url
+from finatic_server_python.realtime import (
     BACKOFF_BASE_SECONDS,
     BACKOFF_MAX_SECONDS,
     DEDUPE_CAPACITY,
@@ -147,7 +147,7 @@ def test_backoff(case: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:
 def test_idempotency_keys() -> None:
     import re
 
-    from src.helpers.orders import new_idempotency_key, require_idempotency_key
+    from finatic_server_python.helpers.orders import new_idempotency_key, require_idempotency_key
 
     rules = RETRY["idempotency"]
     assert rules["blank_key_rejected"]

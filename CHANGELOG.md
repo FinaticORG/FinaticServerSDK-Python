@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Structure
+
+- One real package. The hand-written SDK that used to live in `src/` (and was installed as the top-level package `src`) is now `finatic_server_python` itself, and the generated client moved from `src/openapi/finatic_server` to `finatic_server_python/openapi`. `pip install finatic-server-python` installs exactly two top-level packages: `finatic_server_python` and the compatibility alias `finatic_server`. `from finatic_server_python import ...` is unchanged; `from finatic_server.models.x import X` still works and yields the same module/classes as `finatic_server_python.openapi.models.x`. Migration: only code that imported the accidental top-level `src` (`from src.helpers.errors import ApiError`) must change to `finatic_server_python.helpers.errors`. `scripts/generate.sh`, the decimal post-process, the drift paths in `sdk-tooling.json` and the coverage/lint configs use the new paths.
+
 ### Breaking
 
 - Pagination (SDK-CL8): the stalled-cursor `ApiError` from `paginate` (`has_more` with a missing, empty or repeated token, or an offset that does not advance) now carries `code == "PAGINATION_STALLED"`, the same code in every Finatic SDK; it had no code before. Rows already read are still yielded first.

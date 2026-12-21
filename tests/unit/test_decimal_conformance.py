@@ -20,12 +20,12 @@ from typing import Any
 import pytest
 from multidict import CIMultiDict
 
-from finatic_server import decimal_json
-from finatic_server.api_client import ApiClient
-from finatic_server.configuration import Configuration
+from finatic_server_python.openapi import decimal_json
+from finatic_server_python.openapi.api_client import ApiClient
+from finatic_server_python.openapi.configuration import Configuration
 from finatic_server_python import verify_webhook
-from src.FinaticServer import FinaticServer
-from src.realtime import RealtimeClient, RealtimeTicket
+from finatic_server_python.FinaticServer import FinaticServer
+from finatic_server_python.realtime import RealtimeClient, RealtimeTicket
 from tests.unit.test_client import ACCT, ORDER_RESULT
 from tests.unit.test_realtime import FakeSocket, settle
 
@@ -163,7 +163,7 @@ def test_rest_model_dumps_back_the_same_digits() -> None:
         "SYMBOL",
         "BUY",
     )
-    from finatic_server.models.fdx_order_leg import FDXOrderLeg
+    from finatic_server_python.openapi.models.fdx_order_leg import FDXOrderLeg
 
     leg = FDXOrderLeg.from_json(text)
     assert leg is not None and "0.1000000000000000055511" in leg.to_json()
@@ -206,7 +206,7 @@ class RawSocket(FakeSocket):
 
 async def super_recv(sock: FakeSocket, item: Any) -> str:
     if isinstance(item, int):
-        from src.realtime import RealtimeSocketClosed
+        from finatic_server_python.realtime import RealtimeSocketClosed
 
         raise RealtimeSocketClosed(item)
     return json.dumps(item)

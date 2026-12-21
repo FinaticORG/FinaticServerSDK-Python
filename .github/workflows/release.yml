@@ -28,7 +28,7 @@ jobs:
         uv venv
         uv pip install -e ".[dev]"
       test_cmd: |
-        uv run python -m compileall finatic_server_python src tests
+        uv run python -m compileall finatic_server_python finatic_server tests
         uv run pytest -q
       build_cmd: |
         uv run python -m build

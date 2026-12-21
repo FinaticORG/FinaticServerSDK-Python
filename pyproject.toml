@@ -59,29 +59,29 @@ Repository = "https://github.com/FinaticORG/FinaticServerSDK-Python"
 Issues = "https://github.com/FinaticORG/FinaticServerSDK-Python/issues"
 
 [tool.hatch.build.targets.wheel]
-packages = ["finatic_server_python", "finatic_server", "src"]
+packages = ["finatic_server_python", "finatic_server"]
 include = ["/LICENSE", "/NOTICE", "/CHANGELOG.md"]
 
 [tool.hatch.build.targets.editable]
-packages = ["finatic_server_python", "finatic_server", "src"]
+packages = ["finatic_server_python", "finatic_server"]
 
 [tool.black]
 line-length = 88
 target-version = ['py38']
 include = '\.pyi?$'
-exclude = 'src/openapi/finatic_server'
+exclude = 'finatic_server_python/openapi'
 
 [tool.isort]
 profile = "black"
 multi_line_output = 3
 line_length = 88
-skip_glob = ["src/openapi/*"]
+skip_glob = ["finatic_server_python/openapi/*"]
 
 [tool.mypy]
 python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
-exclude = "(?x)(^tests/|^demo-app/|^src/openapi/finatic_server/)"
+exclude = "(?x)(^tests/|^demo-app/|^finatic_server_python/openapi/)"
 # Relaxed settings for generated code
 disallow_untyped_defs = false
 check_untyped_defs = true
@@ -95,13 +95,13 @@ show_error_codes = true
 
 # Generated OpenAPI code and smoke tests are not held to the same mypy bar as hand-written SDK code.
 [[tool.mypy.overrides]]
-module = ["finatic_server.*"]
+module = ["finatic_server_python.openapi.*", "finatic_server.*"]
 ignore_errors = true
 
 [[tool.mypy.overrides]]
 module = [
-    "src.utils.enum_coercion",
-    "src.utils.logger",
+    "finatic_server_python.utils.enum_coercion",
+    "finatic_server_python.utils.logger",
 ]
 ignore_errors = true
 
@@ -116,27 +116,24 @@ exclude = [
     "*.egg-info",
     ".venv",
     "venv",
-    "src/openapi/finatic_server",
+    "finatic_server_python/openapi",
 ]
 import-order-style = "google"
-application-import-names = ["src"]
+application-import-names = ["finatic_server_python"]
 
 [tool.ruff]
-exclude = ["src/openapi/finatic_server"]
+exclude = ["finatic_server_python/openapi"]
 
 [tool.pytest.ini_options]
 markers = ["integration: live-stack tests requiring finaticAPI + Supabase"]
 asyncio_mode = "auto"
 
 [tool.coverage.run]
-source = [
-    "src",
-    "finatic_server_python",
-]
+source = ["finatic_server_python"]
 omit = [
     "*/tests/*",
     "*/test_*",
-    "src/openapi/*",
+    "finatic_server_python/openapi/*",
 ]
 
 [tool.coverage.report]
@@ -147,4 +144,4 @@ skip_covered = true
 
 [tool.ruff.lint.per-file-ignores]
 # Star re-exports from OpenAPI client package; names are re-exported intentionally.
-"src/__init__.py" = ["F403", "F401", "F405"]
+"finatic_server_python/__init__.py" = ["F403", "F401", "F405"]

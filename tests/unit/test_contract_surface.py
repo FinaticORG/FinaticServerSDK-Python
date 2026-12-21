@@ -35,7 +35,7 @@ def test_helper_modules_import_in_isolation() -> None:
     import importlib
 
     for name in ("errors", "retry", "envelope", "pagination", "portal", "session", "orders"):
-        importlib.import_module(f"src.helpers.{name}")
+        importlib.import_module(f"finatic_server_python.helpers.{name}")
 
 
 def test_event_contract_models_are_public_and_fail_closed() -> None:
