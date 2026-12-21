@@ -14,25 +14,17 @@
 
 from __future__ import annotations
 from finatic_server_python.openapi import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server_python.openapi.models.assettype import Assettype
-from finatic_server_python.openapi.models.closedquantity import Closedquantity
-from finatic_server_python.openapi.models.closepriceavg import Closepriceavg
-from finatic_server_python.openapi.models.costbasis1 import Costbasis1
-from finatic_server_python.openapi.models.costbasiswithcommission1 import Costbasiswithcommission1
 from finatic_server_python.openapi.models.fdx_broker_position_lot_fill import FDXBrokerPositionLotFill
 from finatic_server_python.openapi.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
-from finatic_server_python.openapi.models.openprice import Openprice
-from finatic_server_python.openapi.models.openquantity import Openquantity
-from finatic_server_python.openapi.models.realizedprofitloss1 import Realizedprofitloss1
-from finatic_server_python.openapi.models.realizedprofitlosswithcommission1 import Realizedprofitlosswithcommission1
-from finatic_server_python.openapi.models.remainingquantity import Remainingquantity
 from finatic_server_python.openapi.models.side2 import Side2
 from typing import Optional, Set
 from typing_extensions import Self
@@ -43,24 +35,24 @@ class FDXBrokerPositionLot(BaseModel):
     """ # noqa: E501
     account_id: StrictStr = Field(description="Broker account identifier", alias="accountId")
     asset_type: Assettype = Field(alias="assetType")
-    close_price_avg: Optional[Closepriceavg] = Field(default=None, alias="closePriceAvg")
+    close_price_avg: Optional[Decimal] = Field(default=None, alias="closePriceAvg")
     closed_at: Optional[datetime] = Field(default=None, alias="closedAt")
-    closed_quantity: Closedquantity = Field(alias="closedQuantity")
+    closed_quantity: Decimal = Field(description="Closed quantity", alias="closedQuantity")
     connection_id: Optional[StrictStr] = Field(default=None, alias="connectionId")
-    cost_basis: Costbasis1 = Field(alias="costBasis")
-    cost_basis_with_commission: Costbasiswithcommission1 = Field(alias="costBasisWithCommission")
+    cost_basis: Decimal = Field(description="Lot cost basis", alias="costBasis")
+    cost_basis_with_commission: Decimal = Field(description="Cost basis with commissions", alias="costBasisWithCommission")
     instrument: Optional[FDXInstrumentDescriptor] = None
     internal_account_id: Optional[StrictStr] = Field(default=None, alias="internalAccountId")
     lot_id: StrictStr = Field(description="Lot identifier", alias="lotId")
     metadata: Optional[Dict[str, Any]] = None
-    open_price: Openprice = Field(alias="openPrice")
-    open_quantity: Openquantity = Field(alias="openQuantity")
+    open_price: Decimal = Field(description="Lot open price", alias="openPrice")
+    open_quantity: Decimal = Field(description="Original lot quantity", alias="openQuantity")
     opened_at: datetime = Field(description="When lot was opened", alias="openedAt")
     position_id: Optional[StrictStr] = Field(default=None, alias="positionId")
     position_lot_fills: Optional[List[FDXBrokerPositionLotFill]] = Field(default=None, description="Fills associated with this lot", alias="positionLotFills")
-    realized_profit_loss: Realizedprofitloss1 = Field(alias="realizedProfitLoss")
-    realized_profit_loss_with_commission: Realizedprofitlosswithcommission1 = Field(alias="realizedProfitLossWithCommission")
-    remaining_quantity: Remainingquantity = Field(alias="remainingQuantity")
+    realized_profit_loss: Decimal = Field(description="Realized profit/loss", alias="realizedProfitLoss")
+    realized_profit_loss_with_commission: Decimal = Field(description="Realized P&L with commissions", alias="realizedProfitLossWithCommission")
+    remaining_quantity: Decimal = Field(description="Remaining open quantity", alias="remainingQuantity")
     security_id: StrictStr = Field(description="Security identifier", alias="securityId")
     side: Optional[Side2] = None
     __properties: ClassVar[List[str]] = ["accountId", "assetType", "closePriceAvg", "closedAt", "closedQuantity", "connectionId", "costBasis", "costBasisWithCommission", "instrument", "internalAccountId", "lotId", "metadata", "openPrice", "openQuantity", "openedAt", "positionId", "positionLotFills", "realizedProfitLoss", "realizedProfitLossWithCommission", "remainingQuantity", "securityId", "side"]
@@ -107,27 +99,9 @@ class FDXBrokerPositionLot(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of asset_type
         if self.asset_type:
             _dict['assetType'] = self.asset_type.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of close_price_avg
-        if self.close_price_avg:
-            _dict['closePriceAvg'] = self.close_price_avg.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of closed_quantity
-        if self.closed_quantity:
-            _dict['closedQuantity'] = self.closed_quantity.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of cost_basis
-        if self.cost_basis:
-            _dict['costBasis'] = self.cost_basis.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of cost_basis_with_commission
-        if self.cost_basis_with_commission:
-            _dict['costBasisWithCommission'] = self.cost_basis_with_commission.to_dict()
         # override the default output from pydantic by calling `to_dict()` of instrument
         if self.instrument:
             _dict['instrument'] = self.instrument.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of open_price
-        if self.open_price:
-            _dict['openPrice'] = self.open_price.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of open_quantity
-        if self.open_quantity:
-            _dict['openQuantity'] = self.open_quantity.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in position_lot_fills (list)
         _items = []
         if self.position_lot_fills:
@@ -135,15 +109,6 @@ class FDXBrokerPositionLot(BaseModel):
                 if _item_position_lot_fills:
                     _items.append(_item_position_lot_fills.to_dict())
             _dict['positionLotFills'] = _items
-        # override the default output from pydantic by calling `to_dict()` of realized_profit_loss
-        if self.realized_profit_loss:
-            _dict['realizedProfitLoss'] = self.realized_profit_loss.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of realized_profit_loss_with_commission
-        if self.realized_profit_loss_with_commission:
-            _dict['realizedProfitLossWithCommission'] = self.realized_profit_loss_with_commission.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of remaining_quantity
-        if self.remaining_quantity:
-            _dict['remainingQuantity'] = self.remaining_quantity.to_dict()
         # override the default output from pydantic by calling `to_dict()` of side
         if self.side:
             _dict['side'] = self.side.to_dict()
@@ -201,24 +166,24 @@ class FDXBrokerPositionLot(BaseModel):
         _obj = cls.model_validate({
             "accountId": obj.get("accountId"),
             "assetType": Assettype.from_dict(obj["assetType"]) if obj.get("assetType") is not None else None,
-            "closePriceAvg": Closepriceavg.from_dict(obj["closePriceAvg"]) if obj.get("closePriceAvg") is not None else None,
+            "closePriceAvg": obj.get("closePriceAvg"),
             "closedAt": obj.get("closedAt"),
-            "closedQuantity": Closedquantity.from_dict(obj["closedQuantity"]) if obj.get("closedQuantity") is not None else None,
+            "closedQuantity": obj.get("closedQuantity"),
             "connectionId": obj.get("connectionId"),
-            "costBasis": Costbasis1.from_dict(obj["costBasis"]) if obj.get("costBasis") is not None else None,
-            "costBasisWithCommission": Costbasiswithcommission1.from_dict(obj["costBasisWithCommission"]) if obj.get("costBasisWithCommission") is not None else None,
+            "costBasis": obj.get("costBasis"),
+            "costBasisWithCommission": obj.get("costBasisWithCommission"),
             "instrument": FDXInstrumentDescriptor.from_dict(obj["instrument"]) if obj.get("instrument") is not None else None,
             "internalAccountId": obj.get("internalAccountId"),
             "lotId": obj.get("lotId"),
             "metadata": obj.get("metadata"),
-            "openPrice": Openprice.from_dict(obj["openPrice"]) if obj.get("openPrice") is not None else None,
-            "openQuantity": Openquantity.from_dict(obj["openQuantity"]) if obj.get("openQuantity") is not None else None,
+            "openPrice": obj.get("openPrice"),
+            "openQuantity": obj.get("openQuantity"),
             "openedAt": obj.get("openedAt"),
             "positionId": obj.get("positionId"),
             "positionLotFills": [FDXBrokerPositionLotFill.from_dict(_item) for _item in obj["positionLotFills"]] if obj.get("positionLotFills") is not None else None,
-            "realizedProfitLoss": Realizedprofitloss1.from_dict(obj["realizedProfitLoss"]) if obj.get("realizedProfitLoss") is not None else None,
-            "realizedProfitLossWithCommission": Realizedprofitlosswithcommission1.from_dict(obj["realizedProfitLossWithCommission"]) if obj.get("realizedProfitLossWithCommission") is not None else None,
-            "remainingQuantity": Remainingquantity.from_dict(obj["remainingQuantity"]) if obj.get("remainingQuantity") is not None else None,
+            "realizedProfitLoss": obj.get("realizedProfitLoss"),
+            "realizedProfitLossWithCommission": obj.get("realizedProfitLossWithCommission"),
+            "remainingQuantity": obj.get("remainingQuantity"),
             "securityId": obj.get("securityId"),
             "side": Side2.from_dict(obj["side"]) if obj.get("side") is not None else None
         })

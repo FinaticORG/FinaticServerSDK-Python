@@ -33,6 +33,7 @@ from finatic_server_python.openapi.models.fdx_broker_order_event_list_envelope i
 from finatic_server_python.openapi.models.fdx_broker_order_fill_list_envelope import FDXBrokerOrderFillListEnvelope
 from finatic_server_python.openapi.models.fdx_broker_order_list_envelope import FDXBrokerOrderListEnvelope
 from finatic_server_python.openapi.models.fdx_broker_position_list_envelope import FDXBrokerPositionListEnvelope
+from finatic_server_python.openapi.models.fdx_position_action_result_envelope import FDXPositionActionResultEnvelope
 from finatic_server_python.openapi.models.fdxv1_account_envelope import FDXV1AccountEnvelope
 from finatic_server_python.openapi.models.fdxv1_account_list_envelope import FDXV1AccountListEnvelope
 from finatic_server_python.openapi.models.fdxv1_balance_list_envelope import FDXV1BalanceListEnvelope
@@ -66,7 +67,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -158,7 +159,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -250,7 +251,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -397,6 +398,708 @@ class AccountsApi:
         return self.api_client.param_serialize(
             method='DELETE',
             resource_path='/api/v1/accounts/{accountId}/orders/{orderId}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def do_not_exercise_position(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FDXPositionActionResultEnvelope:
+        """Do Not Exercise Account Position
+
+        Tell the broker not to auto-exercise an option position.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param position_id: Broker position or contract id from GET positions. (required)
+        :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
+        :param broker: Optional broker id hint; must match account grant if set.
+        :type broker: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._do_not_exercise_position_serialize(
+            account_id=account_id,
+            position_id=position_id,
+            idempotency_key=idempotency_key,
+            broker=broker,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXPositionActionResultEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def do_not_exercise_position_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FDXPositionActionResultEnvelope]:
+        """Do Not Exercise Account Position
+
+        Tell the broker not to auto-exercise an option position.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param position_id: Broker position or contract id from GET positions. (required)
+        :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
+        :param broker: Optional broker id hint; must match account grant if set.
+        :type broker: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._do_not_exercise_position_serialize(
+            account_id=account_id,
+            position_id=position_id,
+            idempotency_key=idempotency_key,
+            broker=broker,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXPositionActionResultEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def do_not_exercise_position_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Do Not Exercise Account Position
+
+        Tell the broker not to auto-exercise an option position.
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param position_id: Broker position or contract id from GET positions. (required)
+        :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
+        :param broker: Optional broker id hint; must match account grant if set.
+        :type broker: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._do_not_exercise_position_serialize(
+            account_id=account_id,
+            position_id=position_id,
+            idempotency_key=idempotency_key,
+            broker=broker,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXPositionActionResultEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _do_not_exercise_position_serialize(
+        self,
+        account_id,
+        position_id,
+        idempotency_key,
+        broker,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        if position_id is not None:
+            _path_params['position_id'] = position_id
+        # process the query parameters
+        if broker is not None:
+
+            _query_params.append(('broker', broker))
+
+        # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def exercise_position(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> FDXPositionActionResultEnvelope:
+        """Exercise Account Position
+
+        Exercise a long option position (needs trading permission).
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param position_id: Broker position or contract id from GET positions. (required)
+        :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
+        :param broker: Optional broker id hint; must match account grant if set.
+        :type broker: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._exercise_position_serialize(
+            account_id=account_id,
+            position_id=position_id,
+            idempotency_key=idempotency_key,
+            broker=broker,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXPositionActionResultEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def exercise_position_with_http_info(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[FDXPositionActionResultEnvelope]:
+        """Exercise Account Position
+
+        Exercise a long option position (needs trading permission).
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param position_id: Broker position or contract id from GET positions. (required)
+        :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
+        :param broker: Optional broker id hint; must match account grant if set.
+        :type broker: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._exercise_position_serialize(
+            account_id=account_id,
+            position_id=position_id,
+            idempotency_key=idempotency_key,
+            broker=broker,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXPositionActionResultEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def exercise_position_without_preload_content(
+        self,
+        account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Exercise Account Position
+
+        Exercise a long option position (needs trading permission).
+
+        :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
+        :type account_id: UUID
+        :param position_id: Broker position or contract id from GET positions. (required)
+        :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
+        :param broker: Optional broker id hint; must match account grant if set.
+        :type broker: str
+        :param x_finatic_environment:
+        :type x_finatic_environment: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._exercise_position_serialize(
+            account_id=account_id,
+            position_id=position_id,
+            idempotency_key=idempotency_key,
+            broker=broker,
+            x_finatic_environment=x_finatic_environment,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "FDXPositionActionResultEnvelope",
+            '400': "FinaticAPIErrorResponse",
+            '401': "FinaticAPIErrorResponse",
+            '403': "FinaticAPIErrorResponse",
+            '404': "FinaticAPIErrorResponse",
+            '409': "FinaticAPIErrorResponse",
+            '422': "FinaticAPIErrorResponse",
+            '429': "FinaticAPIErrorResponse",
+            '500': "FinaticAPIErrorResponse",
+            '502': "FinaticAPIErrorResponse",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _exercise_position_serialize(
+        self,
+        account_id,
+        position_id,
+        idempotency_key,
+        broker,
+        x_finatic_environment,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if account_id is not None:
+            _path_params['accountId'] = account_id
+        if position_id is not None:
+            _path_params['position_id'] = position_id
+        # process the query parameters
+        if broker is not None:
+
+            _query_params.append(('broker', broker))
+
+        # process the header parameters
+        if idempotency_key is not None:
+            _header_params['Idempotency-Key'] = idempotency_key
+        if x_finatic_environment is not None:
+            _header_params['X-Finatic-Environment'] = x_finatic_environment
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'FinaticSession',
+            'FinaticSessionBearer'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/api/v1/accounts/{accountId}/positions/{position_id}/exercise',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -2880,7 +3583,7 @@ class AccountsApi:
     async def get_allocation(
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2902,7 +3605,7 @@ class AccountsApi:
 
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -2968,7 +3671,7 @@ class AccountsApi:
     async def get_allocation_with_http_info(
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2990,7 +3693,7 @@ class AccountsApi:
 
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -3056,7 +3759,7 @@ class AccountsApi:
     async def get_allocation_without_preload_content(
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -3078,7 +3781,7 @@ class AccountsApi:
 
         :param as_of: Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.
         :type as_of: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -3230,7 +3933,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3252,7 +3955,7 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -3317,7 +4020,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3339,7 +4042,7 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -3404,7 +4107,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3426,7 +4129,7 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -3585,7 +4288,7 @@ class AccountsApi:
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3607,7 +4310,7 @@ class AccountsApi:
         :type as_of: date
         :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
         :type top: int
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -3672,7 +4375,7 @@ class AccountsApi:
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3694,7 +4397,7 @@ class AccountsApi:
         :type as_of: date
         :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
         :type top: int
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -3759,7 +4462,7 @@ class AccountsApi:
         self,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3781,7 +4484,7 @@ class AccountsApi:
         :type as_of: date
         :param top: How many of the largest symbols the top-N share covers (default 5, at most 25).
         :type top: int
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -4588,7 +5291,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -4612,7 +5315,7 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -4680,7 +5383,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -4704,7 +5407,7 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -4772,7 +5475,7 @@ class AccountsApi:
         self,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -4796,7 +5499,7 @@ class AccountsApi:
         :type start_date: date
         :param end_date: Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).
         :type end_date: date
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -4964,7 +5667,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -4988,7 +5691,7 @@ class AccountsApi:
         :type end_date: date
         :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
         :type risk_free_rate: float
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -5055,7 +5758,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -5079,7 +5782,7 @@ class AccountsApi:
         :type end_date: date
         :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
         :type risk_free_rate: float
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -5146,7 +5849,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -5170,7 +5873,7 @@ class AccountsApi:
         :type end_date: date
         :param risk_free_rate: Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).
         :type risk_free_rate: float
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -5640,7 +6343,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -5666,7 +6369,7 @@ class AccountsApi:
         :type end_date: date
         :param group_by: Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.
         :type group_by: str
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -5736,7 +6439,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -5762,7 +6465,7 @@ class AccountsApi:
         :type end_date: date
         :param group_by: Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.
         :type group_by: str
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -5832,7 +6535,7 @@ class AccountsApi:
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         group_by: Annotated[Optional[StrictStr], Field(description="Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.")] = None,
-        account_mode: Annotated[Optional[StrictStr], Field(description="Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.")] = None,
+        account_mode: Annotated[Optional[StrictStr], Field(description="live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -5858,7 +6561,7 @@ class AccountsApi:
         :type end_date: date
         :param group_by: Add one rollup per account or per end user (latest value, returns and risk over each group's own history) under each currency's groups.
         :type group_by: str
-        :param account_mode: Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live.
+        :param account_mode: live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live.
         :type account_mode: str
         :param base_currency: Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.
         :type base_currency: str
@@ -9573,7 +10276,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9665,7 +10368,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9757,7 +10460,7 @@ class AccountsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -9934,7 +10637,7 @@ class AccountsApi:
     async def place_order(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -10022,7 +10725,7 @@ class AccountsApi:
     async def place_order_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -10110,7 +10813,7 @@ class AccountsApi:
     async def place_order_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        idempotency_key: StrictStr,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         account_order_command_request: AccountOrderCommandRequest,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[

@@ -14,15 +14,15 @@
 
 from __future__ import annotations
 from finatic_server_python.openapi import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server_python.openapi.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
-from finatic_server_python.openapi.models.transactionamount import Transactionamount
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -39,7 +39,7 @@ class FDXBrokerTransaction(BaseModel):
     metadata: Optional[Dict[str, Any]] = None
     posted_date: Optional[datetime] = Field(default=None, alias="postedDate")
     status: StrictStr = Field(description="Transaction status (PENDING, POSTED, CANCELLED, etc.)")
-    transaction_amount: Optional[Transactionamount] = Field(default=None, alias="transactionAmount")
+    transaction_amount: Optional[Decimal] = Field(default=None, alias="transactionAmount")
     transaction_date: datetime = Field(description="Transaction date", alias="transactionDate")
     transaction_id: Optional[StrictStr] = Field(default=None, alias="transactionId")
     transaction_type: StrictStr = Field(description="Transaction type (DEPOSIT, WITHDRAWAL, DIVIDEND, etc.)", alias="transactionType")
@@ -88,9 +88,6 @@ class FDXBrokerTransaction(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of instrument
         if self.instrument:
             _dict['instrument'] = self.instrument.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of transaction_amount
-        if self.transaction_amount:
-            _dict['transactionAmount'] = self.transaction_amount.to_dict()
         # set to None if currency (nullable) is None
         # and model_fields_set contains the field
         if self.currency is None and "currency" in self.model_fields_set:
@@ -152,7 +149,7 @@ class FDXBrokerTransaction(BaseModel):
             "metadata": obj.get("metadata"),
             "postedDate": obj.get("postedDate"),
             "status": obj.get("status"),
-            "transactionAmount": Transactionamount.from_dict(obj["transactionAmount"]) if obj.get("transactionAmount") is not None else None,
+            "transactionAmount": obj.get("transactionAmount"),
             "transactionDate": obj.get("transactionDate"),
             "transactionId": obj.get("transactionId"),
             "transactionType": obj.get("transactionType"),
