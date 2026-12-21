@@ -340,6 +340,16 @@ can tell which SDK versions are in use. It carries no user data.
 | `src/realtime.py`, `src/webhooks.py` | Realtime WebSocket client; webhook signature verification |
 | `finatic_server` | Generated OpenAPI client (`src/openapi/finatic_server`, never edited by hand) |
 
+## Hand-written vs generated files
+
+| Kind | Files |
+|------|-------|
+| Hand-written (edit these) | `src/FinaticServer.py`, `src/helpers/`, `src/realtime.py`, `src/webhooks.py`, `src/config.py`, `src/utils/`, `src/internal/`, `src/finatic_fdx_types.py`, `src/version.py`, and the shims `finatic_server/__init__.py`, `finatic_server_python/__init__.py` |
+| Generated from the FinaticAPI OpenAPI contract (do not edit; regenerate with `scripts/generate.sh`) | `src/openapi/**` (never edit), `src/finatic_fdx_typed_dicts.py` (from `scripts/generate_fdx_typeddicts.py`) |
+| Pinned spec | `spec/` (artifact, provenance, curated server spec) |
+
+`.gitattributes` marks the generated paths `linguist-generated`, so GitHub collapses them in diffs and leaves them out of language statistics. Keep it in step with this table when generated paths change.
+
 ## Examples
 
 [`examples/quickstart.py`](examples/quickstart.py) and
