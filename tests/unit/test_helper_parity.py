@@ -7,9 +7,11 @@ from typing import Any
 
 import pytest
 
-from src.utils.error_handling import ApiError, extract_error_field
-from src.utils.pagination import paginate
-from tests.unit.test_retries_pagination_sdk_header import Resp, make_client
+from finatic_server_python.helpers.errors import ApiError, extract_error_field
+from finatic_server_python.helpers.pagination import paginate
+from tests.unit._fakes import Resp, fail, make_client, ok
+
+ACCT = "11111111-1111-4111-8111-111111111111"
 
 
 def run(coro: Any) -> Any:
@@ -19,32 +21,32 @@ def run(coro: Any) -> Any:
 # -- errors -------------------------------------------------------------------
 
 
+def get_resource(client: Any) -> Any:
+    return client.accounts_api.list_orders(ACCT)
+
+
 def test_envelope_error_exposes_fields() -> None:
     client, _, _ = make_client(
         [
-            Resp(
+            fail(
                 400,
-                {
-                    "error": {
-                        "type": "validation_error",
-                        "code": "INVALID_ORDER",
-                        "message": "bad qty",
-                        "details": {"field": "order.quantity"},
-                    },
-                    "trace_id": "tr_1",
-                },
+                type="validation_error",
+                code="INVALID_ORDER",
+                message="bad qty",
+                details={"field": "order.quantity"},
             )
         ]
     )
-    response = run(client.get_account("a"))
-    err = ApiError.from_envelope(response)
-    assert err is not None
+    with pytest.raises(ApiError) as info:
+        run(get_resource(client))
+    err = info.value
     assert (err.status, err.code, err.field, err.trace_id) == (
         400,
         "INVALID_ORDER",
         "order.quantity",
         "tr_1",
     )
+    assert err.category == "VALIDATION"
     assert err.details == {"field": "order.quantity"}
     assert "bad qty" in err.message
     assert isinstance(err, ValueError)
@@ -65,19 +67,20 @@ def test_fastapi_422_detail_field_and_non_json_body() -> None:
     client, _, _ = make_client(
         [Resp(422, {"detail": [{"loc": ["body", "qty"], "msg": "bad"}]})], max_retries=0
     )
-    err = ApiError.from_envelope(run(client.get_account("a")))
-    assert err is not None and err.status == 422 and err.field == "body.qty"
+    with pytest.raises(ApiError) as info:
+        run(get_resource(client))
+    assert info.value.status == 422 and info.value.field == "body.qty"
 
     class Html(Resp):
         def __init__(self) -> None:
-            self.status = 502
+            super().__init__(502)
             self.data = b"<html>Bad Gateway</html>"
-            self.headers = {}
 
     client, _, _ = make_client([Html()], max_retries=0)
-    err = ApiError.from_envelope(run(client.get_account("a")))
-    assert err is not None and err.status == 502 and "Bad Gateway" in err.message
-    assert not err.field
+    with pytest.raises(ApiError) as info:
+        run(get_resource(client))
+    err = info.value
+    assert err.status == 502 and "Bad Gateway" in err.message and not err.field
 
 
 # -- pagination ---------------------------------------------------------------
@@ -125,10 +128,40 @@ def test_paginate_offset_mode_and_stuck_offset() -> None:
     async def collect() -> list[Any]:
         return [r async for r in paginate(fetch, mode="offset")]
 
-    assert run(collect()) == [1, 2] and seen == [0, 1]
+    with pytest.raises(ApiError, match="next_offset"):
+        run(collect())
+    assert seen == [0, 1]
 
 
-def test_paginate_stops_on_repeated_token_and_raises_mid_way() -> None:
+def test_paginate_raises_when_has_more_without_a_cursor() -> None:
+    async def no_token(token: Any) -> Any:
+        return _page([1], has_more=True)
+
+    async def empty_token(token: Any) -> Any:
+        return _page([1], has_more=True, next_page_token="")
+
+    async def drain(fetch: Any) -> None:
+        async for _ in paginate(fetch, label="orders"):
+            pass
+
+    for fetch in (no_token, empty_token):
+        with pytest.raises(ApiError, match="Listing orders failed.*next_page_token"):
+            run(drain(fetch))
+
+
+def test_paginate_raises_when_page_data_is_not_a_list() -> None:
+    async def bad(token: Any) -> Any:
+        return {"data": {"rows": []}, "meta": {"limit": 50, "has_more": False}, "errors": []}
+
+    async def drain() -> None:
+        async for _ in paginate(bad):
+            pass
+
+    with pytest.raises(ApiError, match="not a list"):
+        run(drain())
+
+
+def test_paginate_raises_on_repeated_token_and_raises_mid_way() -> None:
     n = 0
 
     async def loop(token: Any) -> Any:
@@ -137,7 +170,8 @@ def test_paginate_stops_on_repeated_token_and_raises_mid_way() -> None:
     async def collect(fetch: Any) -> list[Any]:
         return [r async for r in paginate(fetch)]
 
-    assert run(collect(loop)) == [None, "same"]
+    with pytest.raises(ApiError, match="repeated"):
+        run(collect(loop))
 
     async def broken(token: Any) -> Any:
         nonlocal n
@@ -162,29 +196,98 @@ def test_paginate_stops_on_repeated_token_and_raises_mid_way() -> None:
 
 def test_paginate_wraps_any_generated_list_call() -> None:
     pages = [
-        Resp(200, {"data": [1], "meta": {"has_more": True, "next_page_token": "x"}}),
-        Resp(200, {"data": [2], "meta": {"has_more": False}}),
+        ok([{"accountId": "a", "orderId": "o1", "status": "NEW"}], {"limit": 50, "has_more": True, "next_page_token": "x"}),
+        ok([{"accountId": "a", "orderId": "o2", "status": "NEW"}], {"limit": 50, "has_more": False}),
     ]
     client, api, _ = make_client(pages)
 
     async def collect() -> list[Any]:
         return [
-            r async for r in paginate(lambda t: client.list_orders("a", page_token=t))
+            r.order_id
+            async for r in client.paginate(
+                lambda t: client.accounts_api.list_orders(ACCT, page_token=t)
+            )
         ]
 
-    assert run(collect()) == [1, 2] and "pageToken=x" in api.calls[1]["url"]
+    assert run(collect()) == ["o1", "o2"]
+    assert "pageToken=x" in api.calls[1]["url"]
 
 
 # -- idempotency ----------------------------------------------------------------
 
 
 def test_order_idempotency_header_required_and_retried_on_503() -> None:
-    client, api, sleeps = make_client([Resp(503), Resp(200, {"data": {"ok": True}})])
-    run(client.create_account_order("a", {"symbol": "X"}, idempotency_key="key-1"))
+    result = {
+        "accepted": True,
+        "action": "PLACE",
+        "order": {"orderId": "o1", "accountId": ACCT, "status": "NEW"},
+    }
+    client, api, sleeps = make_client([Resp(503), ok(result)])
+    run(client.create_account_order(ACCT, {"symbol": "X"}, idempotency_key="key-1"))
     assert len(api.calls) == 2 and len(sleeps) == 1
     assert all(c["headers"]["Idempotency-Key"] == "key-1" for c in api.calls)
     with pytest.raises(ValueError):
-        run(client.cancel_account_order("a", "o", idempotency_key=""))
-    for call in (client.modify_account_order("a", "o", {"x": 1}, idempotency_key=""),):
-        with pytest.raises(ValueError):
-            run(call)
+        run(client.cancel_account_order(ACCT, "o", idempotency_key=""))
+    with pytest.raises(ValueError):
+        run(client.modify_account_order(ACCT, "o", {"x": 1}, idempotency_key=""))
+
+
+def test_event_contract_order_preparation_matches_node() -> None:
+    from finatic_server_python.helpers.orders import (
+        EventContractOrderValidationError,
+        prepare_event_contract_order,
+    )
+
+    got = prepare_event_contract_order(
+        {"assetType": "event_contract", "positionEffect": " Open "}
+    )
+    assert got == {"assetType": "event_contract", "positionEffect": "open"}
+    got = prepare_event_contract_order({"asset_type": "EVENT_CONTRACT" , "position_effect": "close"})
+    assert got["asset_type"] == "event_contract"
+    other = {"assetType": "equity"}
+    assert prepare_event_contract_order(other) == other
+    with pytest.raises(EventContractOrderValidationError):
+        prepare_event_contract_order({"assetType": "event_contract"})
+
+    # create applies it before any request; modify does not.
+    client, api, _ = make_client([])
+    with pytest.raises(EventContractOrderValidationError):
+        run(
+            client.create_account_order(
+                ACCT, {"assetType": "EVENT_CONTRACT"}, idempotency_key="k"
+            )
+        )
+    assert api.calls == []
+
+
+def test_success_meta_reads_the_generated_page_meta_model() -> None:
+    from finatic_server_python.openapi.models.page_meta import PageMeta
+
+    from finatic_server_python.helpers.envelope import success_meta
+
+    meta = PageMeta.from_dict({"limit": 50, "has_more": True, "next_page_token": "t"})
+    got = success_meta({"success": {"data": [], "meta": meta}})
+    assert got["has_more"] is True and got["next_page_token"] == "t"
+
+
+def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
+    from finatic_server_python.helpers.portal import append_kind_to_url, build_portal_url
+
+    url = build_portal_url("https://connect.example/p?token=abc&flag=", kind="broker")
+    assert "flag=" in url and "type=broker" in url
+    assert "flag=" in append_kind_to_url("https://x.example/?flag=", "exchange")
+    with pytest.raises(ValueError) as info:
+        build_portal_url("secret-token-123")
+    assert "secret-token-123" not in str(info.value)
+    with pytest.raises(Exception):
+        append_kind_to_url("http://[bad", "broker")
+
+
+def test_status_outranks_provider_message_heuristic() -> None:
+    from finatic_server_python.helpers.errors import normalize_error
+
+    assert normalize_error({"message": "Broker account not found"}, 404)["category"] == "NOT_FOUND"
+    assert normalize_error({"message": "broker rejected the field"}, 422)["category"] == "VALIDATION"
+    assert normalize_error({"message": "provider is down"}, 502)["category"] == "PROVIDER_ERROR"
+    assert normalize_error({"message": "broker timeout"}, None)["category"] == "PROVIDER_ERROR"
+    assert normalize_error({"message": "please reauthorize"}, 401)["category"] == "REAUTH_REQUIRED"

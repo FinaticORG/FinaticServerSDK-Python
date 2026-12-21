@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+### Structure
+
+- One real package. The hand-written SDK that used to live in `src/` (and was installed as the top-level package `src`) is now `finatic_server_python` itself, and the generated client moved from `src/openapi/finatic_server` to `finatic_server_python/openapi`. `pip install finatic-server-python` installs exactly two top-level packages: `finatic_server_python` and the compatibility alias `finatic_server`. `from finatic_server_python import ...` is unchanged; `from finatic_server.models.x import X` still works and yields the same module/classes as `finatic_server_python.openapi.models.x`. Migration: only code that imported the accidental top-level `src` (`from src.helpers.errors import ApiError`) must change to `finatic_server_python.helpers.errors`. `scripts/generate.sh`, the decimal post-process, the drift paths in `sdk-tooling.json` and the coverage/lint configs use the new paths.
+
+### Breaking
+
+- Pagination (SDK-CL8): the stalled-cursor `ApiError` from `paginate` (`has_more` with a missing, empty or repeated token, or an offset that does not advance) now carries `code == "PAGINATION_STALLED"`, the same code in every Finatic SDK; it had no code before. Rows already read are still yielded first.
+- Decimal-preserving JSON (COV15-04, FinaticORG/.github `sdk-conformance/decimal-rule.md`): money, price, quantity, balance, fee and rate values never pass through a binary float. Generated model fields that were `float` / `StrictFloat | StrictInt` are now `decimal.Decimal` (and `Decimal | str` in the anyOf wrapper models such as `Price` and `Currentbalance`); `FinaticServer` webhook events (`verify_webhook`), realtime event frames and `finatic_server.decimal_json` decode every fractional number as `Decimal`; a `Decimal` in an order body is written as its exact digits (a JSON number). The `finatic_fdx_typed_dicts` mapping types use `Decimal` for numbers. Code that did arithmetic on these fields as floats must use `Decimal`; build order prices from strings (`Decimal("187.25")`), not float arithmetic. A native float in an order body is accepted for compatibility and converted to its shortest round-trip digits (`0.1` is sent as `0.1`, never `0.1000000000000000055511`); `NaN`/`Infinity` raise `ValueError`. The shared vectors are vendored as `tests/conformance/decimal.json`; tooling is pinned to the merged `.github` #49 sha (ca4c809).
+- Webhooks: removed the summary events `account.orders.updated` and `account.transactions.updated` and `decode_grouped_sync_webhook`. Use `order.*`, `account.transaction.created` and the counts on `account.sync.succeeded`. `account.risk.updated` is now in the public catalog (18 events).
+- Removed `iterate_account_resource` and `accounts_api.get_account_resource`: the API dropped `GET /accounts/{accountId}/{resource}`. Use the typed `iterate_orders` / `iterate_positions` / `iterate_balances` / `iterate_transactions` (or `list_*`). Regenerated from FinaticAPI 8d79c77: adds webhook secret rotate/resume/redelivery and connect-link operations.
+- Fixed: `paginate` read paging metadata only from plain dicts, so the generated `PageMeta` model ended iteration after the first page.
+
+### Features
+
+- `verify_webhook` supports signature v2 (`Finatic-Signature-Timestamp` + `Finatic-Signature-V2`, HMAC over `<send time>.<body>`). The replay window is checked against the signed send time, never the body `createdAt`, so late/backlog deliveries verify. v1-only deliveries still verify (no window). `secret` may be a list of secrets for rotation overlap. `missing_timestamp` is no longer raised.
+
+### Changes
+
+- The generated `finatic_server` package now follows the same rule as every other Finatic SDK: `scripts/curate_spec.py` keeps only operations whose `x-sdk-audiences` contains `sdk`, prunes components to what those operations reference, and `scripts/generate.sh` regenerates the whole package from `spec/curated/server.json`. The legacy snapshot tree, its manifests and the hand-patched `owner_portal_api.py` are gone. The owner-portal, portal, consents and default API clients and every credential-accepting model (`BrokerConnectionRequest`, hosted-MT credentials and connect offer) no longer ship; none were part of the `FinaticServer` / `src` public API. Generated models now match the current API spec (for example `FDXAccountGrantUpdate` no longer carries `_id`).
+
+### Fixes
+
+- Iterator errors read `Listing <resource> failed: <code>: <message>` again, as before 1.4.0 (still an `ApiError`, a `ValueError`, with `code`, `field` and `trace_id`).
+- `field` is also read from the first `error.details.errors[].loc` (where the API puts validation failures); the README order sample uses the valid order body.
+- A failed websocket open (handshake timeout, reset) now backs off and reconnects with a new ticket instead of ending the realtime stream with an error.
+
 ## 1.4.1
 
 ### Fixes

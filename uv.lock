@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -485,6 +485,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "types-cachetools" },
     { name = "types-python-dateutil" },
+    { name = "websockets" },
 ]
 integration = [
     { name = "psycopg", extra = ["binary"] },
@@ -516,6 +517,7 @@ requires-dist = [
     { name = "types-python-dateutil", marker = "extra == 'dev'", specifier = ">=2.9.0.20260807" },
     { name = "typing-extensions", specifier = ">=4.16.0" },
     { name = "urllib3", specifier = ">=2.7.0" },
+    { name = "websockets", marker = "extra == 'dev'", specifier = ">=13.0" },
     { name = "websockets", marker = "extra == 'realtime'", specifier = ">=13.0" },
 ]
 provides-extras = ["dev", "integration", "realtime"]

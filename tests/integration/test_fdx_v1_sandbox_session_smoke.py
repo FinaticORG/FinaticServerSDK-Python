@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from finatic_server.api_client import ApiClient
-from finatic_server.configuration import Configuration
-from src.v1 import V1Client
+from finatic_server_python.FinaticServer import FinaticServer
 from tests.integration.helpers.fdx_sandbox import (
     DEFAULT_API_BASE_URL,
     DEVICE_HEADERS,
@@ -24,23 +22,20 @@ pytestmark = [
 ]
 
 
-def _build_v1_client(api_key: str) -> V1Client:
-    configuration = Configuration(host=DEFAULT_API_BASE_URL)
-    api_client = ApiClient(configuration=configuration)
-    api_client.default_headers.update(DEVICE_HEADERS)
-    return V1Client(
-        api_client=api_client,
-        config=configuration,
-        api_key=api_key,
-        environment="sandbox",
+def _build_client(api_key: str) -> FinaticServer:
+    client = FinaticServer(
+        api_key, {"base_url": DEFAULT_API_BASE_URL, "environment": "sandbox"}
     )
+    for name, value in DEVICE_HEADERS.items():
+        client.api_client.set_default_header(name, value)
+    return client
 
 
 @pytest.mark.asyncio
 async def test_v1_starts_sandbox_session_with_api_key() -> None:
     await assert_api_reachable()
     bootstrap, cleanup = await bootstrap_sandbox_api_key()
-    v1_client = _build_v1_client(bootstrap.sandbox_api_key)
+    v1_client = _build_client(bootstrap.sandbox_api_key)
 
     try:
         session = await v1_client.start_session()

@@ -9,13 +9,9 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-ARTIFACT = ROOT / "artifacts/openapi/finaticapi-v1.json"
-OUTPUT = ROOT / "src/finatic_fdx_typed_dicts.py"
+ARTIFACT = ROOT / "spec/finaticapi-v1.json"
+OUTPUT = ROOT / "finatic_server_python/finatic_fdx_typed_dicts.py"
 ROOT_SCHEMAS = (
-    "FDXOrdersSyncSummaryChangeCounts",
-    "FDXSyncSummaryChangeCounts",
-    "FDXSyncSummaryData",
-    "FDXSyncSummaryResult",
     "FDXWebhookPayload",
     "FDXWebhookPayloadResource",
     "FDXWebhookSubscriptionCreate",
@@ -63,7 +59,7 @@ def annotation(schema: dict[str, Any], schemas: dict[str, Any]) -> str:
     return {
         "boolean": "bool",
         "integer": "int",
-        "number": "float",
+        "number": "Decimal",
         "null": "None",
         "string": "str",
     }.get(kind, "Any")
@@ -109,6 +105,7 @@ def render() -> str:
         "",
         "from __future__ import annotations",
         "",
+        "from decimal import Decimal",
         "from typing import Any, Literal",
         "",
         "from typing_extensions import TypedDict",

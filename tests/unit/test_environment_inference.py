@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.config import SdkConfig, resolve_environment
-from src.FinaticServerCore import FinaticServer
+from finatic_server_python.config import SdkConfig, resolve_environment
+from finatic_server_python.FinaticServer import FinaticServer
 
 
 @pytest.fixture(autouse=True)
@@ -26,24 +26,24 @@ def test_explicit_wins():
 
 
 def test_client_infers_from_key():
-    assert FinaticServer("fntc_sandbox_abc").v1.environment == "sandbox"
-    assert FinaticServer("fntc_live_abc").v1.environment == "live"
+    assert FinaticServer("fntc_sandbox_abc").environment() == "sandbox"
+    assert FinaticServer("fntc_live_abc").environment() == "live"
 
 
 def test_client_explicit_config_overrides_key():
     client = FinaticServer("fntc_sandbox_abc", {"environment": "live"})
-    assert client.v1.environment == "live"
+    assert client.environment() == "live"
     client = FinaticServer("fntc_sandbox_abc", SdkConfig(environment="live"))
-    assert client.v1.environment == "live"
+    assert client.environment() == "live"
 
 
 def test_env_var_overrides_key(monkeypatch):
     monkeypatch.setenv("FINATIC_API_ENVIRONMENT", "live")
-    assert FinaticServer("fntc_sandbox_abc").v1.environment == "live"
+    assert FinaticServer("fntc_sandbox_abc").environment() == "live"
 
 
 def test_environment_accessor_and_header():
     client = FinaticServer("fntc_sandbox_abc")
     assert client.environment() == "sandbox"
-    assert client.v1._headers()["X-Finatic-Environment"] == "sandbox"
+    assert client.api_client.default_headers["X-Finatic-Environment"] == "sandbox"
     assert FinaticServer("fntc_live_abc").environment() == "live"

@@ -12,29 +12,12 @@ import pytest
 
 
 def _load_generator():
-    script = Path(__file__).resolve().parents[2] / "scripts" / "regenerate_openapi.py"
-    spec = importlib.util.spec_from_file_location("regenerate_openapi", script)
+    script = Path(__file__).resolve().parents[2] / "scripts" / "verify_surface.py"
+    spec = importlib.util.spec_from_file_location("verify_surface", script)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-def _manifest(
-    path: Path, content: bytes, *, legacy_provenance: str
-) -> dict[str, object]:
-    return {
-        "version": 1,
-        "current_artifact": {},
-        "legacy_snapshot": legacy_provenance,
-        "files": [
-            {
-                "path": path.as_posix(),
-                "provenance": "legacy_snapshot",
-                "sha256": hashlib.sha256(content).hexdigest(),
-            }
-        ],
-    }
 
 
 def _configure_surface_guard(
@@ -42,93 +25,14 @@ def _configure_surface_guard(
 ) -> tuple[Path, Path]:
     artifact_path = tmp_path / "artifact.json"
     artifact_path.write_text(json.dumps(artifact), encoding="utf-8")
-    generated_root = tmp_path / "src" / "openapi"
+    generated_root = tmp_path / "finatic_server_python"
     generated_root.mkdir(parents=True)
-    manifest = tmp_path / "openapi-generated-tree-manifest.json"
-    manifest.write_text('{"files": []}', encoding="utf-8")
     shipped_root = tmp_path / "public-package"
     shipped_root.mkdir()
     monkeypatch.setattr(generator, "ARTIFACT", artifact_path)
     monkeypatch.setattr(generator, "GENERATED_ROOT", generated_root)
-    monkeypatch.setattr(generator, "COMPLETE_MANIFEST", manifest)
     monkeypatch.setattr(generator, "SHIPPED_PACKAGE_ROOTS", (shipped_root,))
     return generated_root, shipped_root
-
-
-@pytest.mark.parametrize("mutation", ["edit", "add", "remove"])
-def test_complete_generated_tree_manifest_rejects_unmanaged_drift(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
-) -> None:
-    generator = _load_generator()
-    generated_root = tmp_path / "src" / "openapi"
-    legacy = generated_root / "finatic_server" / "models" / "legacy.py"
-    legacy.parent.mkdir(parents=True)
-    original = b"legacy = True\n"
-    legacy.write_bytes(original)
-    manifest = tmp_path / "manifest.json"
-    manifest.write_text(
-        json.dumps(
-            _manifest(
-                legacy.relative_to(generated_root),
-                original,
-                legacy_provenance=generator.LEGACY_PROVENANCE,
-            )
-        ),
-        encoding="utf-8",
-    )
-    provenance = tmp_path / "provenance.json"
-    provenance.write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(generator, "GENERATED_ROOT", generated_root)
-    monkeypatch.setattr(generator, "COMPLETE_MANIFEST", manifest)
-    monkeypatch.setattr(generator, "PROVENANCE", provenance)
-    monkeypatch.setattr(
-        generator,
-        "legacy_snapshot_content",
-        lambda relative: (
-            original if relative == legacy.relative_to(generated_root) else None
-        ),
-    )
-
-    assert generator.verify_complete_manifest(set())
-
-    if mutation == "edit":
-        legacy.write_text("legacy = False\n", encoding="utf-8")
-    elif mutation == "add":
-        (legacy.parent / "unexpected.py").write_text("value = 1\n", encoding="utf-8")
-    else:
-        legacy.unlink()
-
-    assert not generator.verify_complete_manifest(set())
-
-
-def test_complete_manifest_rejects_new_file_mislabeled_as_legacy(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    generator = _load_generator()
-    generated_root = tmp_path / "src" / "openapi"
-    generated = generated_root / "finatic_server" / "models" / "new_model.py"
-    generated.parent.mkdir(parents=True)
-    generated_content = b"new_model = True\n"
-    generated.write_bytes(generated_content)
-    manifest = tmp_path / "manifest.json"
-    manifest.write_text(
-        json.dumps(
-            _manifest(
-                generated.relative_to(generated_root),
-                generated_content,
-                legacy_provenance=generator.LEGACY_PROVENANCE,
-            )
-        ),
-        encoding="utf-8",
-    )
-    provenance = tmp_path / "provenance.json"
-    provenance.write_text("{}", encoding="utf-8")
-    monkeypatch.setattr(generator, "GENERATED_ROOT", generated_root)
-    monkeypatch.setattr(generator, "COMPLETE_MANIFEST", manifest)
-    monkeypatch.setattr(generator, "PROVENANCE", provenance)
-    monkeypatch.setattr(generator, "legacy_snapshot_content", lambda relative: None)
-
-    assert not generator.verify_complete_manifest(set())
 
 
 @pytest.mark.parametrize(
@@ -182,32 +86,11 @@ def test_public_surface_guard_rejects_generated_module(
         monkeypatch,
         {"paths": {}, "components": {"schemas": {}}},
     )
-    module = generated_root / "finatic_server/models/mcp_bootstrap_request.py"
+    module = generated_root / "openapi/models/mcp_bootstrap_request.py"
     module.parent.mkdir(parents=True)
     module.write_text("class MCPBootstrapRequest: pass\n", encoding="utf-8")
 
     with pytest.raises(RuntimeError, match="mcp_bootstrap_request"):
-        generator.verify_no_forbidden_mcp_public_surface()
-
-
-def test_public_surface_guard_rejects_complete_manifest_entry(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    generator = _load_generator()
-    _configure_surface_guard(
-        generator,
-        tmp_path,
-        monkeypatch,
-        {"paths": {}, "components": {"schemas": {}}},
-    )
-    generator.COMPLETE_MANIFEST.write_text(
-        json.dumps(
-            {"files": [{"path": "finatic_server/models/link_user_to_mcp_session.py"}]}
-        ),
-        encoding="utf-8",
-    )
-
-    with pytest.raises(RuntimeError, match="openapi-generated-tree-manifest"):
         generator.verify_no_forbidden_mcp_public_surface()
 
 
@@ -223,7 +106,7 @@ def test_public_surface_guard_rejects_public_import_root(
     )
     public_import = shipped_root / "__init__.py"
     public_import.write_text(
-        "from finatic_server.models.mcp_bootstrap_request import MCPBootstrapRequest\n",
+        "from finatic_server_python.openapi.models.mcp_bootstrap_request import MCPBootstrapRequest\n",
         encoding="utf-8",
     )
 
@@ -239,7 +122,7 @@ def test_distribution_guard_rejects_forbidden_archive_member(
 ) -> None:
     generator = _load_generator()
     monkeypatch.setattr(generator, "DISTRIBUTION_ROOT", tmp_path)
-    member_name = "finatic_server/models/link_user_to_mcp_session.py"
+    member_name = "finatic_server_python/openapi/models/link_user_to_mcp_session.py"
     content = b"class LinkUserToMCPSessionRequest: pass\n"
     if archive_kind == "wheel":
         archive = tmp_path / "package.whl"
@@ -254,3 +137,44 @@ def test_distribution_guard_rejects_forbidden_archive_member(
 
     with pytest.raises(RuntimeError, match="built distributions"):
         generator.verify_built_distributions()
+
+
+def test_credential_model_guard_rejects_generated_credential_module(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    generator = _load_generator()
+    generated_root, _ = _configure_surface_guard(
+        generator,
+        tmp_path,
+        monkeypatch,
+        {"paths": {}, "components": {"schemas": {}}},
+    )
+    module = generated_root / "openapi/models/broker_connection_request.py"
+    module.parent.mkdir(parents=True)
+    module.write_text("class BrokerConnectionRequest: pass\n", encoding="utf-8")
+
+    with pytest.raises(RuntimeError, match="broker_connection_request"):
+        generator.verify_no_credential_models()
+
+
+def test_generated_tree_matches_curated_operations() -> None:
+    """Every generated API route is a curated sdk operation (and vice versa)."""
+    import re
+
+    root = Path(__file__).resolve().parents[2]
+    curated = json.loads((root / "spec/curated/server.json").read_text("utf-8"))
+    expected = {
+        (method.upper(), re.sub(r"\{[^}]+\}", "{}", path))
+        for path, item in curated["paths"].items()
+        for method in item
+        if method in {"get", "put", "post", "patch", "delete"}
+    }
+    found = set()
+    for api in (root / "finatic_server_python/openapi/api").glob("*_api.py"):
+        text = api.read_text("utf-8")
+        for method, path in re.findall(
+            r"method='(GET|PUT|POST|PATCH|DELETE)',\s*resource_path='(/api/v1/[^']+)'",
+            text,
+        ):
+            found.add((method, re.sub(r"\{[^}]+\}", "{}", path)))
+    assert found == expected

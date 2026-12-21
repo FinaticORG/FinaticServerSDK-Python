@@ -8,23 +8,26 @@ from typing import Any
 
 import pytest
 
-from src.realtime import (
+from finatic_server_python.realtime import (
     RealtimeClient,
     RealtimeError,
     RealtimeSocketClosed,
     RealtimeTicket,
 )
-from src.utils.error_handling import ApiError
+from finatic_server_python.helpers.errors import ApiError
 
 
 class FakeSocket:
     def __init__(self) -> None:
         self.inbox: asyncio.Queue[Any] = asyncio.Queue()
         self.sent: list[dict[str, Any]] = []
+        self.auth: list[dict[str, Any]] = []
         self.closed_with: int | None = None
 
     async def send(self, data: str) -> None:
-        self.sent.append(json.loads(data))
+        message = json.loads(data)
+        # The ticket auth message is kept apart from protocol frames.
+        (self.auth if message.get("type") == "auth" else self.sent).append(message)
 
     async def recv(self) -> str:
         item = await self.inbox.get()
@@ -104,7 +107,9 @@ def test_ready_event_dedupe_and_handler_error() -> None:
         sub = h.client.subscribe(handler, events=["order.updated"], accounts=["a1"])
         await settle()
         sock = h.sockets[0]
-        assert h.urls == ["wss://rt.example/ws?ticket=tk1"]
+        # The ticket is never in the URL; it is the first message.
+        assert h.urls == ["wss://rt.example/ws"]
+        assert sock.auth == [{"type": "auth", "ticket": "tk1"}]
         sock.push({"type": "ready", "latestSequence": 5, "heartbeatSeconds": 30})
         await settle()
         assert h.client.status == "open"
@@ -142,7 +147,8 @@ def test_reconnect_resumes_and_resume_gap() -> None:
         h.sockets[0].push(1006)  # abnormal close => backoff reconnect
         await settle()
         assert h.sleeps and h.sleeps[0] == pytest.approx(0.5)  # full jitter, random=1
-        assert h.tickets == 2 and h.urls[1].endswith("ticket=tk2")  # fresh ticket
+        assert h.tickets == 2 and h.urls[1] == "wss://rt.example/ws"
+        assert h.sockets[1].auth == [{"type": "auth", "ticket": "tk2"}]  # fresh ticket
         h.sockets[1].push({"type": "ready"})
         await settle()
         assert {"type": "resume", "fromSequence": 4} in h.sockets[1].sent
@@ -284,6 +290,142 @@ def test_failed_socket_open_is_retried_not_fatal() -> None:
         await settle(60)
         assert h.client.status != "error"
         assert h.tickets == 2 and len(h.sockets) == 1
+        await h.client.close()
+
+    asyncio.run(scenario())
+
+
+
+def test_auth_send_failure_reconnects_with_a_fresh_ticket() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        original = FakeSocket.send
+        calls = {"n": 0}
+
+        async def flaky(self: FakeSocket, data: str) -> None:
+            calls["n"] += 1
+            if calls["n"] == 1:  # the socket died before the auth message
+                raise ConnectionError("reset")
+            await original(self, data)
+
+        FakeSocket.send = flaky  # type: ignore[method-assign]
+        try:
+            h.client.subscribe(lambda m: None, events=["order.updated"])
+            await settle()
+            assert h.tickets == 2 and len(h.sockets) == 2
+            assert h.sockets[0].closed_with is not None
+            assert h.sockets[1].auth == [{"type": "auth", "ticket": "tk2"}]
+        finally:
+            FakeSocket.send = original  # type: ignore[method-assign]
+            await h.client.close()
+
+
+def test_insecure_ticket_url_is_fatal_and_localhost_ws_is_allowed() -> None:
+    async def scenario() -> None:
+        for url, ok in (
+            ("ws://rt.example/ws", False),
+            ("http://rt.example/ws", False),
+            ("ws://localhost:8080/ws", True),
+            ("ws://127.0.0.1/ws", True),
+            ("wss://rt.example/ws", True),
+        ):
+            urls: list[str] = []
+
+            async def get_ticket(url: str = url) -> RealtimeTicket:
+                return RealtimeTicket("tk", url)
+
+            async def factory(u: str, urls: list[str] = urls) -> FakeSocket:
+                urls.append(u)
+                return FakeSocket()
+
+            client = RealtimeClient(get_ticket, socket_factory=factory)
+            client.subscribe(lambda m: None)
+            await settle()
+            if ok:
+                assert urls and client.status != "error", url
+            else:
+                assert not urls and client.status == "error", url
+                assert client.error is not None and client.error.code == "insecure_url"
+            await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_ticket_is_redacted_from_socket_factory_errors() -> None:
+    async def scenario() -> None:
+        async def get_ticket() -> RealtimeTicket:
+            return RealtimeTicket("sec ret/1", "wss://rt.example/ws")
+
+        async def factory(url: str) -> FakeSocket:
+            raise RealtimeError(f"invalid uri {url} (ticket=sec%20ret%2F1)", "bad_uri")
+
+        client = RealtimeClient(get_ticket, socket_factory=factory)
+        client.subscribe(lambda m: None)
+        await settle()
+        assert client.status == "error" and client.error is not None
+        assert "sec" not in client.error.message and "ret" not in client.error.message.replace("[redacted]", "")
+        assert "ticket=[redacted]" in client.error.message
+        await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_events_without_string_event_id_are_not_deduped() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        got: list[int] = []
+        sub = h.client.subscribe(lambda m: got.append(m["sequence"]))
+        await settle()
+        sock = h.sockets[0]
+        sock.push({"type": "ready", "latestSequence": 0, "heartbeatSeconds": 30})
+        for seq in (1, 2, 3):
+            sock.push({"type": "event", "sequence": seq, "subscriptionId": sub.id, "event": {}})
+        await settle()
+        assert got == [1, 2, 3]
+        await h.client.close()
+
+    asyncio.run(scenario())
+
+
+def test_zero_heartbeat_does_not_make_a_tight_ping_loop() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        h.client.subscribe(lambda m: None)
+        await settle()
+        sock = h.sockets[0]
+        sock.push({"type": "ready", "latestSequence": 0, "heartbeatSeconds": 0})
+        await settle()
+        assert not [f for f in sock.sent if f.get("type") == "ping"]
+        assert h.client._heartbeat_seconds >= 0.05
+        await h.client.close()
+
+    asyncio.run(scenario())
+
+
+def test_slow_handler_does_not_block_pong_handling() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        release = asyncio.Event()
+        got: list[int] = []
+
+        async def slow(m: dict[str, Any]) -> None:
+            await release.wait()
+            got.append(m["sequence"])
+
+        sub = h.client.subscribe(slow)
+        await settle()
+        sock = h.sockets[0]
+        sock.push({"type": "ready", "latestSequence": 0, "heartbeatSeconds": 30})
+        sock.push(event_frame(1, sub.id, "e1"))
+        sock.push(event_frame(2, sub.id, "e2"))
+        await settle()
+        h.client._pending_pings = 2
+        sock.push({"type": "pong"})
+        await settle()
+        assert h.client._pending_pings == 0  # read loop still serviced the pong
+        release.set()
+        await settle()
+        assert got == [1, 2]  # in order
         await h.client.close()
 
     asyncio.run(scenario())

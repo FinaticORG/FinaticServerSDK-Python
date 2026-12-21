@@ -1,0 +1,37 @@
+{
+  "$comment": "Per-SDK settings for FinaticORG/.github sdk-tooling (see sdk-tooling/README.md). The tooling ref is pinned in .github/workflows/*.yml (tooling_ref), never here.",
+  "profile": "server",
+  "curate": {
+    "collapse_freeform": false,
+    "helper_schemas": [
+      "FDXBrokerOrderGroup",
+      "FDXBrokerPositionLot",
+      "FDXBrokerPositionLotFill",
+      "FDXBrokerTransaction",
+      "FinaticV1Error",
+      "FinaticV1ErrorCategory"
+    ]
+  },
+  "version": {
+    "source": {
+      "file": "pyproject.toml",
+      "pattern": "(?m)^version = \"(?P<v>[^\"]+)\"$"
+    },
+    "mirrors": [
+      {
+        "file": "uv.lock",
+        "pattern": "name = \"finatic-server-python\"\\nversion = \"(?P<v>[^\"]+)\""
+      }
+    ]
+  },
+  "drift": {
+    "paths": [
+      "finatic_server_python/openapi",
+      "spec/curated",
+      "finatic_server_python/finatic_fdx_typed_dicts.py"
+    ],
+    "pre": [
+      "python3 scripts/generate_fdx_typeddicts.py --check"
+    ]
+  }
+}
