@@ -270,6 +270,19 @@ def test_success_meta_reads_the_generated_page_meta_model() -> None:
     assert got["has_more"] is True and got["next_page_token"] == "t"
 
 
+def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
+    from src.helpers.portal import append_kind_to_url, build_portal_url
+
+    url = build_portal_url("https://connect.example/p?token=abc&flag=", kind="broker")
+    assert "flag=" in url and "type=broker" in url
+    assert "flag=" in append_kind_to_url("https://x.example/?flag=", "exchange")
+    with pytest.raises(ValueError) as info:
+        build_portal_url("secret-token-123")
+    assert "secret-token-123" not in str(info.value)
+    with pytest.raises(Exception):
+        append_kind_to_url("http://[bad", "broker")
+
+
 def test_status_outranks_provider_message_heuristic() -> None:
     from src.helpers.errors import normalize_error
 

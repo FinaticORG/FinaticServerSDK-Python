@@ -6,6 +6,15 @@ from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 
+def _parse_query(query: str) -> dict[str, list[str]]:
+    # keep_blank_values: blank params already in the API-issued URL must survive.
+    return parse_qs(query, keep_blank_values=True)
+
+
+def _rebuild(parsed: Any, query_params: dict[str, list[str]]) -> str:
+    return urlunparse(parsed._replace(query=urlencode(query_params, doseq=True)))
+
+
 def append_theme_to_url(
     base_url: str, theme: str | dict[str, Any] | None = None
 ) -> str:
@@ -15,6 +24,8 @@ def append_theme_to_url(
         base_url: The base portal URL (may already have query parameters)
         theme: The theme configuration (preset string or custom dict)
 
+    Raises on malformed input rather than silently dropping the option.
+
     Returns:
         The portal URL with theme parameters appended
 
@@ -22,31 +33,25 @@ def append_theme_to_url(
     if not theme:
         return base_url
 
-    try:
-        parsed = urlparse(base_url)
-        query_params = parse_qs(parsed.query)
+    parsed = urlparse(base_url)
+    query_params = _parse_query(parsed.query)
 
-        if isinstance(theme, str):
-            # Preset theme
-            query_params["theme"] = [theme]
-        elif isinstance(theme, dict):
-            if theme.get("preset"):
-                # Preset theme from object
-                query_params["theme"] = [theme["preset"]]
-            elif theme.get("custom"):
-                # Custom theme
-                encoded_theme = base64.b64encode(
-                    json.dumps(theme["custom"]).encode()
-                ).decode()
-                query_params["theme"] = ["custom"]
-                query_params["themeObject"] = [encoded_theme]
+    if isinstance(theme, str):
+        # Preset theme
+        query_params["theme"] = [theme]
+    elif isinstance(theme, dict):
+        if theme.get("preset"):
+            # Preset theme from object
+            query_params["theme"] = [theme["preset"]]
+        elif theme.get("custom"):
+            # Custom theme
+            encoded_theme = base64.b64encode(
+                json.dumps(theme["custom"]).encode()
+            ).decode()
+            query_params["theme"] = ["custom"]
+            query_params["themeObject"] = [encoded_theme]
 
-        new_query = urlencode(query_params, doseq=True)
-        new_parsed = parsed._replace(query=new_query)
-        return urlunparse(new_parsed)
-    except Exception:
-        # If URL parsing fails, return original URL
-        return base_url
+    return _rebuild(parsed, query_params)
 
 
 def append_broker_filter_to_url(
@@ -58,6 +63,8 @@ def append_broker_filter_to_url(
         base_url: The base portal URL (may already have query parameters)
         broker_names: Array of broker names/IDs to filter by
 
+    Raises on malformed input rather than silently dropping the option.
+
     Returns:
         The portal URL with broker filter parameters appended
 
@@ -65,17 +72,11 @@ def append_broker_filter_to_url(
     if not broker_names or len(broker_names) == 0:
         return base_url
 
-    try:
-        parsed = urlparse(base_url)
-        query_params = parse_qs(parsed.query)
-        encoded_brokers = base64.b64encode(json.dumps(broker_names).encode()).decode()
-        query_params["brokers"] = [encoded_brokers]
-        new_query = urlencode(query_params, doseq=True)
-        new_parsed = parsed._replace(query=new_query)
-        return urlunparse(new_parsed)
-    except Exception:
-        # If URL parsing fails, return original URL
-        return base_url
+    parsed = urlparse(base_url)
+    query_params = _parse_query(parsed.query)
+    encoded_brokers = base64.b64encode(json.dumps(broker_names).encode()).decode()
+    query_params["brokers"] = [encoded_brokers]
+    return _rebuild(parsed, query_params)
 
 
 def append_kind_to_url(base_url: str, kind: str | None = None) -> str:
@@ -85,6 +86,8 @@ def append_kind_to_url(base_url: str, kind: str | None = None) -> str:
         base_url: The base portal URL (may already have query parameters)
         kind: Filter by provider type: 'broker' or 'exchange'
 
+    Raises on malformed input rather than silently dropping the option.
+
     Returns:
         The portal URL with type parameter appended
 
@@ -92,15 +95,10 @@ def append_kind_to_url(base_url: str, kind: str | None = None) -> str:
     if not kind:
         return base_url
 
-    try:
-        parsed = urlparse(base_url)
-        query_params = parse_qs(parsed.query)
-        query_params["type"] = [kind]
-        new_query = urlencode(query_params, doseq=True)
-        new_parsed = parsed._replace(query=new_query)
-        return urlunparse(new_parsed)
-    except Exception:
-        return base_url
+    parsed = urlparse(base_url)
+    query_params = _parse_query(parsed.query)
+    query_params["type"] = [kind]
+    return _rebuild(parsed, query_params)
 
 
 def _normalize_filter_values(*groups: list[str] | None) -> list[str]:
@@ -135,6 +133,8 @@ def append_asset_types_to_url(
         asset_classes: Asset classes (e.g. ['equity', 'crypto', 'options'])
         capabilities: Functional capabilities
 
+    Raises on malformed input rather than silently dropping the option.
+
     Returns:
         The portal URL with the filter parameters appended
 
@@ -144,18 +144,13 @@ def append_asset_types_to_url(
     if not classes and not functional:
         return base_url
 
-    try:
-        parsed = urlparse(base_url)
-        query_params = parse_qs(parsed.query)
-        if classes:
-            query_params["asset_classes"] = [",".join(classes)]
-        if functional:
-            query_params["functional_capabilities"] = [",".join(functional)]
-        new_query = urlencode(query_params, doseq=True)
-        new_parsed = parsed._replace(query=new_query)
-        return urlunparse(new_parsed)
-    except Exception:
-        return base_url
+    parsed = urlparse(base_url)
+    query_params = _parse_query(parsed.query)
+    if classes:
+        query_params["asset_classes"] = [",".join(classes)]
+    if functional:
+        query_params["functional_capabilities"] = [",".join(functional)]
+    return _rebuild(parsed, query_params)
 
 
 def append_stage_to_url(
@@ -171,6 +166,8 @@ def append_stage_to_url(
         base_url: The base portal URL (may already have query parameters)
         stages: One or more of 'production' | 'beta' | 'alpha'
 
+    Raises on malformed input rather than silently dropping the option.
+
     Returns:
         The portal URL with stage parameter appended
 
@@ -178,22 +175,17 @@ def append_stage_to_url(
     if not stages or len(stages) == 0:
         return base_url
 
-    try:
-        parsed = urlparse(base_url)
-        query_params = parse_qs(parsed.query)
-        query_params["stage"] = [",".join(stages)]
-        new_query = urlencode(query_params, doseq=True)
-        new_parsed = parsed._replace(query=new_query)
-        return urlunparse(new_parsed)
-    except Exception:
-        return base_url
+    parsed = urlparse(base_url)
+    query_params = _parse_query(parsed.query)
+    query_params["stage"] = [",".join(stages)]
+    return _rebuild(parsed, query_params)
 
 
 def _set_query_param(url: str, name: str, value: str) -> str:
     parsed = urlparse(url)
-    query_params = parse_qs(parsed.query)
+    query_params = _parse_query(parsed.query)
     query_params[name] = [value]
-    return urlunparse(parsed._replace(query=urlencode(query_params, doseq=True)))
+    return _rebuild(parsed, query_params)
 
 
 def build_portal_url(
@@ -218,7 +210,11 @@ def build_portal_url(
         raise ValueError("Invalid portal URL response: missing portal_url")
     parsed = urlparse(portal_url)
     if not parsed.scheme or not parsed.netloc:
-        raise ValueError(f"Invalid portal URL received from API: {portal_url}")
+        # The URL is a secret: name only its shape, never its text.
+        raise ValueError(
+            "Invalid portal URL received from API: expected an absolute URL "
+            f"(scheme={parsed.scheme!r}, host={'present' if parsed.netloc else 'missing'})"
+        )
     url = portal_url
     if theme:
         url = append_theme_to_url(url, theme)
