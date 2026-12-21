@@ -1,6 +1,62 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
+
+### Breaking changes
+
+- **sdk:** decimal-preserving JSON, Decimal for money/price/quantity (COV15-04) (#238)
+- generated client + thin helper layer (drop hand-written V1Client) (#220)
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 4c04e6b51d19 (#247)
+- **webhooks:** signature v2 (send-time), multi-secret verify, 18-event catalog (#221)
+- **orders:** port Event Contract preparation, clear auth state on failed start_session (COV20-180) (#232)
+- **spec:** regenerate from FinaticAPI 18aca0457a39
+- **spec:** generate from the sdk-curated spec; drop the legacy snapshot tree
+- **spec:** regenerate from FinaticAPI 8c5baeb53037
+- **spec:** regenerate from FinaticAPI a48f378d79fa (#216)
+- **spec:** regenerate from FinaticAPI 60f1d6f0f2dc (#215)
+- **spec:** regenerate from FinaticAPI 8924fc98946d (#208)
+- **spec:** regenerate from FinaticAPI 331e51abaa99 (#206)
+
+### Fixes
+
+- **realtime:** wss-only ticket url, redact ticket, no dedupe without eventId, heartbeat floor, off-loop handlers (COV20-181) (#236)
+- **portal:** keep the secret URL out of errors, raise instead of dropping options, keep blank query values (COV20-183) (#234)
+- **config:** raise on unknown sdk_config keys, fall back on malformed FINATIC_TIMEOUT (COV20-186) (#235)
+- **errors:** consult the HTTP status map before the provider/broker message heuristic (COV20-182) (#233)
+- **webhooks:** return flagged event instead of invalid_payload when grouped data decode fails (COV20-179) (#231)
+- **pagination:** raise when has_more has no advancing cursor or data is not a list (COV20-87) (#230)
+- **ci:** generate.sh falls back to /tmp when the local scratch dir is absent
+- **sdk:** remove credential-accepting owner-portal brokers/connect from legacy owner portal API
+- **openapi:** prune generated models the artifact no longer emits; regenerate from FinaticAPI ab8847b886e3 (#204)
+
+### Other changes
+
+- Sync main into develop before release (12-21) (#248)
+- refresh broker matrix from the live catalog
+- re-pin shared .github workflows to main d0e7a15 (#244)
+- one real package, finatic_server_python (no top-level src); generated client in finatic_server_python/openapi (#245)
+- fix stale [tool.coverage] config and document the gate (COV-22) (#243)
+- structure cleanup (linguist-generated, hand-written table, workflow test out of tests/) (#242)
+- **conformance:** run the shared pagination vectors (SDK-CL8) (#241)
+- architecture overview, how we work, docs checklist (#240)
+- coverage floor just under current actual (COV-22) (#239)
+- ticket as first auth message, not in the URL (OUT-20) (#226)
+- **packaging:** stop sys.path insert, narrow import guards, delete dead files and stale mypy overrides (COV20-184) (#237)
+- **ci:** re-pin sdk-tooling to .github 6ba4153 (realtime conformance, gitleaks test-data allowlist) (#229)
+- **realtime:** run the client against the shared protocol simulator (SDK-F5 / SDK-CL15) (#228)
+- guard the FU-08 public-surface defects (error export, risk-status docs, sync-status docstring) (#227)
+- check the conformance vector copy in CI (conformance_dir) (#225)
+- **conformance:** shared cross-SDK vectors + fixes (retryable, idempotency key) (#224)
+- **tooling:** shared sdk-tooling, thin workflows, one release system (#223)
+- the API contract is the one owner of this SDK's surface (#222)
+- **spec-sync:** regenerate only when the FinaticAPI spec hash changed (#211)
+- bring broker-matrix workflow fix (FIN-18385) to main
+- **broker-matrix:** dispatch CI on the bot branch and enable auto-merge
+
+### Notes
 
 ### Structure
 
