@@ -25,7 +25,6 @@ from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, TypeGuard
-from urllib.parse import quote
 
 PING_INTERVAL_SECONDS = 30.0
 MAX_MISSED_PONGS = 2
@@ -324,8 +323,10 @@ class RealtimeClient:
         self._set_status("connecting" if self._attempt == 0 else "reconnecting")
         try:
             ticket = await self._get_ticket()
-            sep = "&" if "?" in ticket.url else "?"
-            url = f"{ticket.url}{sep}ticket={quote(ticket.ticket, safe='')}"
+            # The ticket is sent as the first message, never in the URL: URLs end up
+            # in proxy and access logs.
+            url = ticket.url
+            auth = json.dumps({"type": "auth", "ticket": ticket.ticket})
         except asyncio.CancelledError:
             raise
         except Exception as exc:  # noqa: BLE001
@@ -350,6 +351,15 @@ class RealtimeClient:
             return
         if generation != self._generation:
             await self._close_socket(socket)
+            return
+        try:
+            await socket.send(auth)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 - the socket died before it was used
+            await self._close_socket(socket)
+            if generation == self._generation:
+                self._schedule_reconnect(False)
             return
         self._socket = socket
         self._read_task = asyncio.ensure_future(self._read_loop(socket, generation))
