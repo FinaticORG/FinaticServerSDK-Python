@@ -11,10 +11,10 @@ import aiohttp
 import pytest
 
 from finatic_server_python import SDK_HEADER_VALUE, SDK_VERSION
-from src.config import SdkConfig
-from src.FinaticServer import FinaticServer
-from src.helpers.errors import ApiError
-from src.helpers.retry import backoff_delay, is_retryable_request, parse_retry_after
+from finatic_server_python.config import SdkConfig
+from finatic_server_python.FinaticServer import FinaticServer
+from finatic_server_python.helpers.errors import ApiError
+from finatic_server_python.helpers.retry import backoff_delay, is_retryable_request, parse_retry_after
 from tests.unit._fakes import Resp, fail, make_client, ok
 
 ACCT = "11111111-1111-4111-8111-111111111111"

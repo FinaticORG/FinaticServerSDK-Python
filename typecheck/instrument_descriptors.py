@@ -2,8 +2,8 @@
 
 from typing_extensions import assert_type
 
-from src.FinaticServer import FinaticServer
-from src.helpers.envelope import success_data
+from finatic_server_python.FinaticServer import FinaticServer
+from finatic_server_python.helpers.envelope import success_data
 
 
 async def consume_descriptors(client: FinaticServer) -> None:

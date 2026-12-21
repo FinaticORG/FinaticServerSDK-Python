@@ -25,7 +25,7 @@ def _configure_surface_guard(
 ) -> tuple[Path, Path]:
     artifact_path = tmp_path / "artifact.json"
     artifact_path.write_text(json.dumps(artifact), encoding="utf-8")
-    generated_root = tmp_path / "src" / "openapi"
+    generated_root = tmp_path / "finatic_server_python"
     generated_root.mkdir(parents=True)
     shipped_root = tmp_path / "public-package"
     shipped_root.mkdir()
@@ -86,7 +86,7 @@ def test_public_surface_guard_rejects_generated_module(
         monkeypatch,
         {"paths": {}, "components": {"schemas": {}}},
     )
-    module = generated_root / "finatic_server/models/mcp_bootstrap_request.py"
+    module = generated_root / "openapi/models/mcp_bootstrap_request.py"
     module.parent.mkdir(parents=True)
     module.write_text("class MCPBootstrapRequest: pass\n", encoding="utf-8")
 
@@ -106,7 +106,7 @@ def test_public_surface_guard_rejects_public_import_root(
     )
     public_import = shipped_root / "__init__.py"
     public_import.write_text(
-        "from finatic_server.models.mcp_bootstrap_request import MCPBootstrapRequest\n",
+        "from finatic_server_python.openapi.models.mcp_bootstrap_request import MCPBootstrapRequest\n",
         encoding="utf-8",
     )
 
@@ -122,7 +122,7 @@ def test_distribution_guard_rejects_forbidden_archive_member(
 ) -> None:
     generator = _load_generator()
     monkeypatch.setattr(generator, "DISTRIBUTION_ROOT", tmp_path)
-    member_name = "finatic_server/models/link_user_to_mcp_session.py"
+    member_name = "finatic_server_python/openapi/models/link_user_to_mcp_session.py"
     content = b"class LinkUserToMCPSessionRequest: pass\n"
     if archive_kind == "wheel":
         archive = tmp_path / "package.whl"
@@ -149,7 +149,7 @@ def test_credential_model_guard_rejects_generated_credential_module(
         monkeypatch,
         {"paths": {}, "components": {"schemas": {}}},
     )
-    module = generated_root / "finatic_server/models/broker_connection_request.py"
+    module = generated_root / "openapi/models/broker_connection_request.py"
     module.parent.mkdir(parents=True)
     module.write_text("class BrokerConnectionRequest: pass\n", encoding="utf-8")
 
@@ -170,7 +170,7 @@ def test_generated_tree_matches_curated_operations() -> None:
         if method in {"get", "put", "post", "patch", "delete"}
     }
     found = set()
-    for api in (root / "src/openapi/finatic_server/api").glob("*_api.py"):
+    for api in (root / "finatic_server_python/openapi/api").glob("*_api.py"):
         text = api.read_text("utf-8")
         for method, path in re.findall(
             r"method='(GET|PUT|POST|PATCH|DELETE)',\s*resource_path='(/api/v1/[^']+)'",

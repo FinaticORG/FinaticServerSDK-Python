@@ -8,7 +8,7 @@ from typing import Any
 
 from multidict import CIMultiDict
 
-from src.FinaticServer import FinaticServer
+from finatic_server_python.FinaticServer import FinaticServer
 
 
 class Resp:

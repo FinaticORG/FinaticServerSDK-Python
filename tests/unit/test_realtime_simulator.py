@@ -19,8 +19,8 @@ from typing import Any
 
 import pytest
 
-from src.helpers.errors import ApiError
-from src.realtime import RealtimeClient, RealtimeTicket
+from finatic_server_python.helpers.errors import ApiError
+from finatic_server_python.realtime import RealtimeClient, RealtimeTicket
 
 DIR = Path(__file__).resolve().parent.parent / "conformance"
 SCENARIOS = json.loads((DIR / "realtime-sim.json").read_text())["scenarios"]

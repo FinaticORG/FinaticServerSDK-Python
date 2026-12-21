@@ -133,7 +133,7 @@ Order asset types: the API's lowercase canonical values are the wire contract (`
 `assetType` / `asset_type` on `create_account_order` and `modify_account_order` accepts the
 canonical value or the uppercase `FDXAssetType` names (deprecated aliases, e.g. `OPTION` maps to
 `equity_option`), and the SDK always sends the canonical lowercase value. Unrecognized values pass
-through for the API to reject. Helpers live in `src.helpers.orders` and are re-exported:
+through for the API to reject. Helpers live in `finatic_server_python.helpers.orders` and are re-exported:
 `ORDER_ASSET_TYPES`, `ORDER_ASSET_TYPE_ALIASES`, `to_order_asset_type_wire`.
 
 ### Decimals, never a binary float
@@ -335,10 +335,10 @@ can tell which SDK versions are in use. It carries no user data.
 |------|------|
 | `finatic-server-python` | PyPI package |
 | `finatic_server_python` | Public import |
-| `src/FinaticServer.py` | The one hand-written client: session, portal, orders, pagination, realtime helpers |
-| `src/helpers/` | Isolated helper modules: `transport` (headers, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` |
-| `src/realtime.py`, `src/webhooks.py` | Realtime WebSocket client; webhook signature verification |
-| `finatic_server` | Generated OpenAPI client (`src/openapi/finatic_server`, never edited by hand) |
+| `finatic_server_python/FinaticServer.py` | The one hand-written client: session, portal, orders, pagination, realtime helpers |
+| `finatic_server_python/helpers/` | Isolated helper modules: `transport` (headers, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` |
+| `finatic_server_python/realtime.py`, `finatic_server_python/webhooks.py` | Realtime WebSocket client; webhook signature verification |
+| `finatic_server_python/openapi/` | Generated OpenAPI client (never edited by hand); the older import name `finatic_server` is an alias of it |
 
 ## Examples
 

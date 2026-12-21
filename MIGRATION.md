@@ -89,7 +89,7 @@ Helpers keep their name; they just moved up one level.
 
 For any generated operation not listed, the Python name is the OpenAPI
 `operationId` in snake case; check
-`finatic.accounts_api.<TAB>` or `src/openapi/finatic_server/api/`.
+`finatic.accounts_api.<TAB>` or `finatic_server_python/openapi/api/`.
 
 ## Examples
 

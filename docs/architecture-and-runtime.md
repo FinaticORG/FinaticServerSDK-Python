@@ -12,15 +12,15 @@ Shared by all SDKs and documented once: generation from the OpenAPI contract, au
 
 | Path | What it is | Hand-written |
 |---|---|---|
-| `src/openapi/finatic_server/` | Generated Python client and Pydantic models (never edited) | No |
-| `src/FinaticServer.py` | One flat class: generated `*_api` readers plus `get_token`, `start_session`, `get_portal_url`, order, pagination and realtime helpers | Yes |
-| `src/helpers/` | `transport` (SDK header, environment, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` | Yes |
-| `src/webhooks.py`, `src/realtime.py` | Webhook verification; WebSocket realtime | Yes |
-| `src/finatic_fdx_typed_dicts.py` | Webhook and subscription TypedDicts, generated from the pinned artifact by `scripts/generate_fdx_typeddicts.py` | Generated |
-| `src/finatic_fdx_types.py` | Public type aliases | Yes |
-| `finatic_server/`, `finatic_server_python/` | Import shims so `finatic_server` and `finatic_server_python` resolve to `src/` | Yes |
+| `finatic_server_python/openapi/` | Generated Python client and Pydantic models (never edited) | No |
+| `finatic_server_python/FinaticServer.py` | One flat class: generated `*_api` readers plus `get_token`, `start_session`, `get_portal_url`, order, pagination and realtime helpers | Yes |
+| `finatic_server_python/helpers/` | `transport` (SDK header, environment, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` | Yes |
+| `finatic_server_python/webhooks.py`, `finatic_server_python/realtime.py` | Webhook verification; WebSocket realtime | Yes |
+| `finatic_server_python/finatic_fdx_typed_dicts.py` | Webhook and subscription TypedDicts, generated from the pinned artifact by `scripts/generate_fdx_typeddicts.py` | Generated |
+| `finatic_server_python/finatic_fdx_types.py` | Public type aliases | Yes |
+| `finatic_server/` | Compatibility alias: `finatic_server[.x]` resolves to the same module as `finatic_server_python.openapi[.x]` (one import-hook file, no second copy) | Yes |
 
-Generator: `python`, library `asyncio` and regenerates `src/finatic_fdx_typed_dicts.py`; `scripts/verify_surface.py` also scans the tree and built wheel/sdist for MCP bootstrap or broker-credential surface.
+Generator: `python`, library `asyncio` and regenerates `finatic_server_python/finatic_fdx_typed_dicts.py`; `scripts/verify_surface.py` also scans the tree and built wheel/sdist for MCP bootstrap or broker-credential surface.
 
 ## Modules and behavior
 

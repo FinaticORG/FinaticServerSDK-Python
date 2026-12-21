@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from finatic_server.models.fdx_webhook_payload import FDXWebhookPayload
+from finatic_server_python.openapi.models.fdx_webhook_payload import FDXWebhookPayload
 from finatic_server_python import (
     KNOWN_WEBHOOK_EVENT_TYPES,
     WebhookEvent,

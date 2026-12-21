@@ -9,8 +9,8 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 
-from src.FinaticServer import FinaticServer
-from src.helpers.errors import ApiError, FeatureNotSupportedError
+from finatic_server_python.FinaticServer import FinaticServer
+from finatic_server_python.helpers.errors import ApiError, FeatureNotSupportedError
 from tests.unit._fakes import Resp, fail, make_client, ok
 
 ACCT = "11111111-1111-4111-8111-111111111111"
@@ -71,7 +71,7 @@ def test_removed_mt_ingest_host_operations_are_gone() -> None:
     assert not hasattr(client, "company_api")
     assert not any("mt_ingest" in n for n in dir(client))
     with pytest.raises(ImportError):
-        __import__("finatic_server.api.company_api")
+        __import__("finatic_server_python.openapi.api.company_api")
 
 
 def test_flat_client_has_no_v1_facade() -> None:
@@ -146,7 +146,7 @@ def test_supplied_token_skips_init_and_failures_use_normalized_shape() -> None:
 
 
 def test_init_requires_requested_user_authentication(monkeypatch: pytest.MonkeyPatch) -> None:
-    from src.helpers.session import failed_session_start
+    from finatic_server_python.helpers.session import failed_session_start
 
     result = {**failed_session_start(""), "success": True, "session_id": "s"}
 
@@ -339,8 +339,8 @@ def test_failed_start_session_clears_previous_authentication() -> None:
 
 
 def test_config_unknown_key_raises_and_bad_env_numbers_fall_back(monkeypatch) -> None:
-    from src.config import SdkConfig
-    from src.FinaticServer import _merge_sdk_config
+    from finatic_server_python.config import SdkConfig
+    from finatic_server_python.FinaticServer import _merge_sdk_config
 
     with pytest.raises(ValueError, match="base_ur"):
         _merge_sdk_config({"base_ur": "https://x.example"})

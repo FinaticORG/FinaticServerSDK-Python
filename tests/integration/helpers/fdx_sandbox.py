@@ -12,7 +12,7 @@ from uuid import NAMESPACE_DNS, uuid4, uuid5
 import aiohttp
 
 if TYPE_CHECKING:
-    from src.FinaticServer import FinaticServer
+    from finatic_server_python.FinaticServer import FinaticServer
 
 DEVICE_HEADERS: dict[str, str] = {
     "user-agent": "finatic-sdk-integration",

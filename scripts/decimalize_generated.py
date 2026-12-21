@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PKG = ROOT / "src" / "openapi" / "finatic_server"
-IMPORT = "from finatic_server import decimal_json\n"
+PKG = ROOT / "finatic_server_python" / "openapi"
+IMPORT = "from finatic_server_python.openapi import decimal_json\n"
 
 
 def sub(path: Path, pattern: str, repl: str, text: str, *, required: bool = True) -> str:

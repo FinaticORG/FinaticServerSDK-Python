@@ -2,8 +2,8 @@
 
 import pytest
 
-from src.config import SdkConfig, resolve_environment
-from src.FinaticServer import FinaticServer
+from finatic_server_python.config import SdkConfig, resolve_environment
+from finatic_server_python.FinaticServer import FinaticServer
 
 
 @pytest.fixture(autouse=True)

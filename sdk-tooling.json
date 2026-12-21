@@ -26,9 +26,9 @@
   },
   "drift": {
     "paths": [
-      "src/openapi",
+      "finatic_server_python/openapi",
       "spec/curated",
-      "src/finatic_fdx_typed_dicts.py"
+      "finatic_server_python/finatic_fdx_typed_dicts.py"
     ],
     "pre": [
       "python3 scripts/generate_fdx_typeddicts.py --check"

@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from src.helpers.errors import ApiError, extract_error_field
-from src.helpers.pagination import paginate
+from finatic_server_python.helpers.errors import ApiError, extract_error_field
+from finatic_server_python.helpers.pagination import paginate
 from tests.unit._fakes import Resp, fail, make_client, ok
 
 ACCT = "11111111-1111-4111-8111-111111111111"
@@ -233,7 +233,7 @@ def test_order_idempotency_header_required_and_retried_on_503() -> None:
 
 
 def test_event_contract_order_preparation_matches_node() -> None:
-    from src.helpers.orders import (
+    from finatic_server_python.helpers.orders import (
         EventContractOrderValidationError,
         prepare_event_contract_order,
     )
@@ -261,9 +261,9 @@ def test_event_contract_order_preparation_matches_node() -> None:
 
 
 def test_success_meta_reads_the_generated_page_meta_model() -> None:
-    from finatic_server.models.page_meta import PageMeta
+    from finatic_server_python.openapi.models.page_meta import PageMeta
 
-    from src.helpers.envelope import success_meta
+    from finatic_server_python.helpers.envelope import success_meta
 
     meta = PageMeta.from_dict({"limit": 50, "has_more": True, "next_page_token": "t"})
     got = success_meta({"success": {"data": [], "meta": meta}})
@@ -271,7 +271,7 @@ def test_success_meta_reads_the_generated_page_meta_model() -> None:
 
 
 def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
-    from src.helpers.portal import append_kind_to_url, build_portal_url
+    from finatic_server_python.helpers.portal import append_kind_to_url, build_portal_url
 
     url = build_portal_url("https://connect.example/p?token=abc&flag=", kind="broker")
     assert "flag=" in url and "type=broker" in url
@@ -284,7 +284,7 @@ def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
 
 
 def test_status_outranks_provider_message_heuristic() -> None:
-    from src.helpers.errors import normalize_error
+    from finatic_server_python.helpers.errors import normalize_error
 
     assert normalize_error({"message": "Broker account not found"}, 404)["category"] == "NOT_FOUND"
     assert normalize_error({"message": "broker rejected the field"}, 422)["category"] == "VALIDATION"

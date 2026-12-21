@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.FinaticServer import FinaticServer
+from finatic_server_python.FinaticServer import FinaticServer
 from tests.integration.helpers.fdx_sandbox import (
     DEFAULT_API_BASE_URL,
     DEVICE_HEADERS,
