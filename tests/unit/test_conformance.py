@@ -331,8 +331,5 @@ def test_pagination(case: dict[str, Any]) -> None:
     if "error_code" in expect:
         assert isinstance(failure, ApiError)
         assert failure.code == expect["error_code"]
-    elif failure is not None:
-        # The vector says "stop"; this SDK refuses to end silently on a page it cannot trust (a
-        # truncated listing must not look complete), so it raises ApiError (no API error code) instead.
-        assert isinstance(failure, ApiError)
-        assert failure.code is None
+    else:
+        assert failure is None
