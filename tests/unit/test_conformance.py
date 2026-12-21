@@ -19,6 +19,7 @@ from multidict import CIMultiDict
 
 from src.helpers import retry
 from src.helpers.errors import ApiError, error_from_response
+from src.helpers.pagination import paginate
 from src.helpers.portal import build_portal_url
 from src.realtime import (
     BACKOFF_BASE_SECONDS,
@@ -295,3 +296,40 @@ def test_realtime_scenarios() -> None:
 
     for scenario in (dedupe, resume, gap):
         asyncio.run(scenario())
+
+
+# -- pagination ---------------------------------------------------------------
+
+PAGINATION = load("pagination.json")
+
+
+@pytest.mark.parametrize("case", PAGINATION["cases"], ids=lambda c: c["name"])
+def test_pagination(case: dict[str, Any]) -> None:
+    pages = case["pages"]
+    expect = case["expect"]
+    cursors: list[Any] = []
+
+    async def fetch_page(cursor: Any) -> dict[str, Any]:
+        cursors.append(cursor if cursor else None)  # a zero offset counts as none
+        page = pages[len(cursors) - 1]
+        if "error" in page:
+            return {"error": page["error"]}
+        return {"success": {"data": page.get("rows", []), "meta": page.get("meta")}}
+
+    async def walk() -> tuple[list[Any], Exception | None]:
+        rows: list[Any] = []
+        try:
+            async for row in paginate(fetch_page, mode=case["mode"]):
+                rows.append(row)
+        except ApiError as error:
+            return rows, error
+        return rows, None
+
+    rows, failure = asyncio.run(walk())
+    assert rows == expect["rows"]
+    assert cursors == expect["fetch_cursors"]
+    if "error_code" in expect:
+        assert isinstance(failure, ApiError)
+        assert failure.code == expect["error_code"]
+    else:
+        assert failure is None

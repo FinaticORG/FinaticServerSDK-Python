@@ -279,7 +279,10 @@ except FeatureNotSupportedError as error:  # an ApiError: the broker has no risk
 
 `paginate(fetch_page)` (also `finatic.paginate`) turns any generated list call
 into a lazy async iterator. The callback receives the cursor (the page token, or
-the offset with `mode="offset"`) and returns one page; an error raises `ApiError`.
+the offset with `mode="offset"`) and returns one page; an error raises `ApiError`,
+and so does `has_more` with no usable cursor (missing, empty or repeated token, or an
+offset that does not advance): `ApiError.code == "PAGINATION_STALLED"`, raised after the
+rows already read.
 
 ```python
 from finatic_server_python import paginate

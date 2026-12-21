@@ -10,6 +10,9 @@ from .envelope import envelope_error, success_data, success_meta
 
 PageMode = Literal["token", "offset"]
 
+# Error code when has_more is true but there is no usable next cursor (shared by every Finatic SDK).
+PAGINATION_STALLED = "PAGINATION_STALLED"
+
 
 def _labelled(error: ApiError, label: str | None) -> ApiError:
     if label:
@@ -35,8 +38,9 @@ async def paginate(
     ``"offset"`` mode it is an ``int`` offset (``0`` on the first call) taken
     from ``meta.next_offset``. Iteration stops when ``meta.has_more`` is false.
     A page with ``has_more`` but no advancing cursor (missing, empty or
-    repeated token; offset that does not advance), or whose data is not a list,
-    raises :class:`ApiError` instead of ending silently. A page with
+    repeated token; offset that does not advance) raises :class:`ApiError` with
+    ``code == "PAGINATION_STALLED"`` after the rows already read, and a page whose
+    data is not a list raises :class:`ApiError` too, instead of ending silently. A page with
     errors raises :class:`ApiError` (also a ``ValueError``); with ``label`` the text
     reads ``Listing <label> failed: <code>: <message>``.
 
@@ -79,7 +83,8 @@ async def paginate(
                 raise _labelled(
                     ApiError(
                         "has_more is true but next_page_token is missing, "
-                        "empty or repeated; the list would be incomplete"
+                        "empty or repeated; the list would be incomplete",
+                        code=PAGINATION_STALLED,
                     ),
                     label,
                 )
@@ -95,11 +100,12 @@ async def paginate(
                 raise _labelled(
                     ApiError(
                         "has_more is true but next_offset is missing or does "
-                        "not advance; the list would be incomplete"
+                        "not advance; the list would be incomplete",
+                        code=PAGINATION_STALLED,
                     ),
                     label,
                 )
             cursor = next_offset
 
 
-__all__ = ["PageMode", "paginate"]
+__all__ = ["PAGINATION_STALLED", "PageMode", "paginate"]

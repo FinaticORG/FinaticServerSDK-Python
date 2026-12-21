@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   security:
-    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@9b31477450472de6ccb0123e01d203f380790af1
+    uses: FinaticORG/.github/.github/workflows/sdk-security.yml@29be167634bec72c4965fd5fb1ba588143d5aec7
     with:
       codeql_languages: '["python"]'
       licenses: pip
