@@ -32,6 +32,8 @@ Webhook verification: `verify_webhook(...)`. Scheme and headers: see the shared 
 
 `uv run pytest -q -m "not integration"` (unit, conformance, fixtures under `tests/`), `uv run python scripts/verify_surface.py`, `uv run python -m build`; `quality_check.py` runs the local gate. Integration tests are opt-in.
 
+Coverage: CI runs pytest with `--cov=src --cov=finatic_server_python --cov-fail-under=91` (actual 93.0%, generated `src/openapi/**` omitted). `[tool.coverage]` in `pyproject.toml` carries the same source/omit/`fail_under`; keep both gates in step and raise them when coverage rises (stay 1-2 points under actual).
+
 ## Release
 
 Registry: PyPI (`finatic-server-python`) via trusted publishing (bound to `release.yml`). Version source: `pyproject.toml` (see `sdk-tooling.json` for mirrors). Flow: shared doc.

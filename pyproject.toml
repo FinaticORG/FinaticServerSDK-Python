@@ -75,7 +75,7 @@ exclude = 'src/openapi/finatic_server'
 profile = "black"
 multi_line_output = 3
 line_length = 88
-skip_glob = ["src/openapi/finatic_server/*"]
+skip_glob = ["src/openapi/*"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -130,17 +130,13 @@ asyncio_mode = "auto"
 
 [tool.coverage.run]
 source = [
-    "src/v1.py",
-    "src/FinaticServerCore.py",
-    "src/config.py",
-    "src/utils",
-    "src/internal",
+    "src",
     "finatic_server_python",
 ]
 omit = [
     "*/tests/*",
     "*/test_*",
-    "src/openapi/finatic_server/*",
+    "src/openapi/*",
 ]
 
 [tool.coverage.report]
