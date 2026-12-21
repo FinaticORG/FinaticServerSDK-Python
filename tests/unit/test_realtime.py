@@ -319,4 +319,113 @@ def test_auth_send_failure_reconnects_with_a_fresh_ticket() -> None:
             FakeSocket.send = original  # type: ignore[method-assign]
             await h.client.close()
 
+
+def test_insecure_ticket_url_is_fatal_and_localhost_ws_is_allowed() -> None:
+    async def scenario() -> None:
+        for url, ok in (
+            ("ws://rt.example/ws", False),
+            ("http://rt.example/ws", False),
+            ("ws://localhost:8080/ws", True),
+            ("ws://127.0.0.1/ws", True),
+            ("wss://rt.example/ws", True),
+        ):
+            urls: list[str] = []
+
+            async def get_ticket(url: str = url) -> RealtimeTicket:
+                return RealtimeTicket("tk", url)
+
+            async def factory(u: str, urls: list[str] = urls) -> FakeSocket:
+                urls.append(u)
+                return FakeSocket()
+
+            client = RealtimeClient(get_ticket, socket_factory=factory)
+            client.subscribe(lambda m: None)
+            await settle()
+            if ok:
+                assert urls and client.status != "error", url
+            else:
+                assert not urls and client.status == "error", url
+                assert client.error is not None and client.error.code == "insecure_url"
+            await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_ticket_is_redacted_from_socket_factory_errors() -> None:
+    async def scenario() -> None:
+        async def get_ticket() -> RealtimeTicket:
+            return RealtimeTicket("sec ret/1", "wss://rt.example/ws")
+
+        async def factory(url: str) -> FakeSocket:
+            raise RealtimeError(f"invalid uri {url} (ticket=sec%20ret%2F1)", "bad_uri")
+
+        client = RealtimeClient(get_ticket, socket_factory=factory)
+        client.subscribe(lambda m: None)
+        await settle()
+        assert client.status == "error" and client.error is not None
+        assert "sec" not in client.error.message and "ret" not in client.error.message.replace("[redacted]", "")
+        assert "ticket=[redacted]" in client.error.message
+        await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_events_without_string_event_id_are_not_deduped() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        got: list[int] = []
+        sub = h.client.subscribe(lambda m: got.append(m["sequence"]))
+        await settle()
+        sock = h.sockets[0]
+        sock.push({"type": "ready", "latestSequence": 0, "heartbeatSeconds": 30})
+        for seq in (1, 2, 3):
+            sock.push({"type": "event", "sequence": seq, "subscriptionId": sub.id, "event": {}})
+        await settle()
+        assert got == [1, 2, 3]
+        await h.client.close()
+
+    asyncio.run(scenario())
+
+
+def test_zero_heartbeat_does_not_make_a_tight_ping_loop() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        h.client.subscribe(lambda m: None)
+        await settle()
+        sock = h.sockets[0]
+        sock.push({"type": "ready", "latestSequence": 0, "heartbeatSeconds": 0})
+        await settle()
+        assert not [f for f in sock.sent if f.get("type") == "ping"]
+        assert h.client._heartbeat_seconds >= 0.05
+        await h.client.close()
+
+    asyncio.run(scenario())
+
+
+def test_slow_handler_does_not_block_pong_handling() -> None:
+    async def scenario() -> None:
+        h = Harness()
+        release = asyncio.Event()
+        got: list[int] = []
+
+        async def slow(m: dict[str, Any]) -> None:
+            await release.wait()
+            got.append(m["sequence"])
+
+        sub = h.client.subscribe(slow)
+        await settle()
+        sock = h.sockets[0]
+        sock.push({"type": "ready", "latestSequence": 0, "heartbeatSeconds": 30})
+        sock.push(event_frame(1, sub.id, "e1"))
+        sock.push(event_frame(2, sub.id, "e2"))
+        await settle()
+        h.client._pending_pings = 2
+        sock.push({"type": "pong"})
+        await settle()
+        assert h.client._pending_pings == 0  # read loop still serviced the pong
+        release.set()
+        await settle()
+        assert got == [1, 2]  # in order
+        await h.client.close()
+
     asyncio.run(scenario())

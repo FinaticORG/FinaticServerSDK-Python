@@ -20,12 +20,14 @@ import asyncio
 import inspect
 import json
 import random
+import re
 import time
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Literal, Protocol, TypeGuard
+from urllib.parse import quote, urlparse
 
 import finatic_server.decimal_json as decimal_json
 
@@ -38,6 +40,32 @@ DEDUPE_CAPACITY = 1000
 DEFAULT_MESSAGES_PER_SECOND = 10
 PACING_MARGIN_SECONDS = 0.05
 FATAL_TICKET_STATUSES = frozenset({400, 401, 403, 404, 422})
+# A server-sent heartbeat of 0 (or negative) must not become a tight ping loop. The shared
+# realtime scenarios send fractional intervals (0.1 s), so the floor stays below that.
+MIN_HEARTBEAT_SECONDS = 0.05
+# Events waiting for a (possibly slow) handler; the read loop only blocks when this is full.
+HANDLER_QUEUE_CAPACITY = 1000
+_LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+_TICKET_IN_TEXT = re.compile(r"(ticket=)[^&\s'\"]+", re.IGNORECASE)
+
+
+def _redact_ticket(text: str, ticket: str) -> str:
+    """Remove the one-time ticket (raw or percent-encoded) from error text."""
+    for secret in {ticket, quote(ticket, safe="")}:
+        if secret:
+            text = text.replace(secret, "[redacted]")
+    return _TICKET_IN_TEXT.sub(r"\1[redacted]", text)
+
+
+def _is_secure_realtime_url(url: str) -> bool:
+    """``wss:`` always; ``ws:`` only for a local host (development)."""
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
+    if parsed.scheme == "wss":
+        return bool(parsed.hostname)
+    return parsed.scheme == "ws" and (parsed.hostname or "") in _LOCAL_HOSTS
 
 
 def _is_sequence(value: Any) -> TypeGuard[int]:
@@ -155,7 +183,11 @@ class RealtimeClient:
     ) -> None:
         self._get_ticket = get_ticket
         self._socket_factory = socket_factory or default_socket_factory
-        self._heartbeat_seconds = heartbeat_seconds
+        self._heartbeat_seconds = (
+            float(heartbeat_seconds)
+            if heartbeat_seconds >= MIN_HEARTBEAT_SECONDS
+            else PING_INTERVAL_SECONDS
+        )
         self._sleep = sleep
         self._random = random_fn
         self._subscriptions: dict[str, tuple[dict[str, Any], RealtimeHandler]] = {}
@@ -180,6 +212,8 @@ class RealtimeClient:
         self._rate_limit = DEFAULT_MESSAGES_PER_SECOND
         self._drain_task: asyncio.Task[Any] | None = None
         self._background: set[asyncio.Task[Any]] = set()
+        self._handler_queue: asyncio.Queue[tuple[RealtimeHandler, dict[str, Any]]] | None = None
+        self._handler_task: asyncio.Task[Any] | None = None
 
     # -- public API ---------------------------------------------------------
 
@@ -240,6 +274,8 @@ class RealtimeClient:
     async def close(self) -> None:
         """Close the socket and stop reconnecting."""
         socket = self._teardown()
+        self._cancel_task(self._handler_task)
+        self._handler_task = self._handler_queue = None
         self._attempt = 0
         self._last_sequence = None
         self._seen.clear()
@@ -326,12 +362,21 @@ class RealtimeClient:
         self._set_status("connecting" if self._attempt == 0 else "reconnecting")
         try:
             ticket = await self._get_ticket()
+            if not _is_secure_realtime_url(ticket.url):
+                raise RealtimeError(
+                    "Realtime ticket url must be wss:// (ws:// only for localhost)",
+                    "insecure_url",
+                )
             # The ticket is sent as the first message, never in the URL: URLs end up
             # in proxy and access logs.
             url = ticket.url
             auth = json.dumps({"type": "auth", "ticket": ticket.ticket})
         except asyncio.CancelledError:
             raise
+        except RealtimeError as exc:
+            if generation == self._generation:
+                self._fail(exc)
+            return
         except Exception as exc:  # noqa: BLE001
             if generation == self._generation:
                 self._handle_ticket_failure(exc)
@@ -344,7 +389,13 @@ class RealtimeClient:
             raise
         except RealtimeError as exc:
             if generation == self._generation:
-                self._fail(exc)
+                self._fail(
+                    RealtimeError(
+                        _redact_ticket(exc.message, ticket.ticket),
+                        exc.code,
+                        exc.subscription_id,
+                    )
+                )
             return
         except Exception:  # noqa: BLE001
             # A failed open (handshake timeout, reset, DNS) is transient: back off and retry
@@ -479,6 +530,7 @@ class RealtimeClient:
             float(heartbeat)
             if isinstance(heartbeat, (int, float, Decimal))
             and not isinstance(heartbeat, bool)
+            and heartbeat >= MIN_HEARTBEAT_SECONDS
             else self._heartbeat_seconds
         )
         self._cancel_task(self._ping_task)
@@ -499,20 +551,42 @@ class RealtimeClient:
             return
         self._last_sequence = max(self._last_sequence or 0, sequence)
         entry = self._subscriptions.get(sub_id)
-        if entry is None or self._is_duplicate(sub_id, str(event.get("eventId"))):
+        if entry is None:
             return
-        try:
-            result = entry[1](
-                {"sequence": sequence, "subscriptionId": sub_id, "event": event}
+        # Only a string eventId can be deduped; without one, deliver (never drop).
+        event_id = event.get("eventId")
+        if isinstance(event_id, str) and self._is_duplicate(sub_id, event_id):
+            return
+        if self._handler_queue is None:
+            self._handler_queue = asyncio.Queue(HANDLER_QUEUE_CAPACITY)
+        if self._handler_task is None or self._handler_task.done():
+            self._handler_task = asyncio.ensure_future(
+                self._run_handlers(self._handler_queue)
             )
-            if inspect.isawaitable(result):
-                await result
-        except Exception as exc:  # noqa: BLE001
-            self._emit_error(
-                RealtimeError(
-                    str(exc) or "Realtime handler raised", "handler_error", sub_id
+        await self._handler_queue.put(
+            (entry[1], {"sequence": sequence, "subscriptionId": sub_id, "event": event})
+        )
+
+    async def _run_handlers(
+        self, queue: asyncio.Queue[tuple[RealtimeHandler, dict[str, Any]]]
+    ) -> None:
+        """Deliver events in order off the read loop, so a slow handler cannot stall pongs."""
+        while True:
+            handler, payload = await queue.get()
+            try:
+                result = handler(payload)
+                if inspect.isawaitable(result):
+                    await result
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:  # noqa: BLE001
+                self._emit_error(
+                    RealtimeError(
+                        str(exc) or "Realtime handler raised",
+                        "handler_error",
+                        payload["subscriptionId"],
+                    )
                 )
-            )
 
     def _is_duplicate(self, sub_id: str, event_id: str) -> bool:
         key = f"{sub_id}:{event_id}"
