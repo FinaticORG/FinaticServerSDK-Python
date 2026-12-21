@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,16 +28,16 @@ class TradeStats(BaseModel):
     """
     Statistics over reconciled closing trades in the period.
     """ # noqa: E501
-    average_holding_hours: Optional[Union[StrictFloat, StrictInt]] = Field(alias="averageHoldingHours")
-    average_loss: Optional[Union[StrictFloat, StrictInt]] = Field(alias="averageLoss")
-    average_win: Optional[Union[StrictFloat, StrictInt]] = Field(alias="averageWin")
-    fees: Union[StrictFloat, StrictInt]
+    average_holding_hours: Optional[Decimal] = Field(alias="averageHoldingHours")
+    average_loss: Optional[Decimal] = Field(alias="averageLoss")
+    average_win: Optional[Decimal] = Field(alias="averageWin")
+    fees: Decimal
     fees_complete: StrictBool = Field(alias="feesComplete")
     losses: StrictInt
-    profit_factor: Optional[Union[StrictFloat, StrictInt]] = Field(alias="profitFactor")
+    profit_factor: Optional[Decimal] = Field(alias="profitFactor")
     trades: StrictInt
-    turnover: Union[StrictFloat, StrictInt] = Field(description="Notional of all computed fills (buys and sells) in the period.")
-    win_rate: Optional[Union[StrictFloat, StrictInt]] = Field(alias="winRate")
+    turnover: Decimal = Field(description="Notional of all computed fills (buys and sells) in the period.")
+    win_rate: Optional[Decimal] = Field(alias="winRate")
     wins: StrictInt
     __properties: ClassVar[List[str]] = ["averageHoldingHours", "averageLoss", "averageWin", "fees", "feesComplete", "losses", "profitFactor", "trades", "turnover", "winRate", "wins"]
 
@@ -53,12 +55,12 @@ class TradeStats(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of TradeStats from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

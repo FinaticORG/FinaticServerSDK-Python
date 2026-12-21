@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -26,11 +28,11 @@ class ValueHistoryReturns(BaseModel):
     """
     Time-weighted returns as fractions (0.0125 = 1.25%), flows excluded.
     """ # noqa: E501
-    var_1_d: Optional[Union[StrictFloat, StrictInt]] = Field(alias="1D")
-    var_1_m: Optional[Union[StrictFloat, StrictInt]] = Field(alias="1M")
-    var_1_w: Optional[Union[StrictFloat, StrictInt]] = Field(alias="1W")
-    all: Optional[Union[StrictFloat, StrictInt]] = Field(alias="ALL")
-    ytd: Optional[Union[StrictFloat, StrictInt]] = Field(alias="YTD")
+    var_1_d: Optional[Decimal] = Field(alias="1D")
+    var_1_m: Optional[Decimal] = Field(alias="1M")
+    var_1_w: Optional[Decimal] = Field(alias="1W")
+    all: Optional[Decimal] = Field(alias="ALL")
+    ytd: Optional[Decimal] = Field(alias="YTD")
     __properties: ClassVar[List[str]] = ["1D", "1M", "1W", "ALL", "YTD"]
 
     model_config = ConfigDict(
@@ -47,12 +49,12 @@ class ValueHistoryReturns(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ValueHistoryReturns from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

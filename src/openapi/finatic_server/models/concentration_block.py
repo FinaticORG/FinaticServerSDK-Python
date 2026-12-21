@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.concentration_position import ConcentrationPosition
 from typing import Optional, Set
@@ -28,18 +30,18 @@ class ConcentrationBlock(BaseModel):
     ConcentrationBlock
     """ # noqa: E501
     account_id: Optional[StrictStr] = Field(alias="accountId")
-    account_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="accountValue")
+    account_value: Optional[Decimal] = Field(alias="accountValue")
     broker: Optional[StrictStr]
-    effective_number_of_positions: Optional[Union[StrictFloat, StrictInt]] = Field(alias="effectiveNumberOfPositions")
-    gross_position_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="grossPositionValue")
-    herfindahl: Optional[Union[StrictFloat, StrictInt]]
-    herfindahl_normalized: Optional[Union[StrictFloat, StrictInt]] = Field(alias="herfindahlNormalized")
-    largest_position_share: Optional[Union[StrictFloat, StrictInt]] = Field(alias="largestPositionShare")
+    effective_number_of_positions: Optional[Decimal] = Field(alias="effectiveNumberOfPositions")
+    gross_position_value: Optional[Decimal] = Field(alias="grossPositionValue")
+    herfindahl: Optional[Decimal]
+    herfindahl_normalized: Optional[Decimal] = Field(alias="herfindahlNormalized")
+    largest_position_share: Optional[Decimal] = Field(alias="largestPositionShare")
     notional_positions_excluded: StrictInt = Field(description="Futures, forex and CFD positions; excluded (notional).", alias="notionalPositionsExcluded")
     positions_unvalued: StrictInt = Field(description="Position rows without a broker value or price; excluded.", alias="positionsUnvalued")
     positions_valued: StrictInt = Field(description="Symbols with a value.", alias="positionsValued")
     top_n: StrictInt = Field(alias="topN")
-    top_n_share: Optional[Union[StrictFloat, StrictInt]] = Field(alias="topNShare")
+    top_n_share: Optional[Decimal] = Field(alias="topNShare")
     top_positions: List[ConcentrationPosition] = Field(alias="topPositions")
     __properties: ClassVar[List[str]] = ["accountId", "accountValue", "broker", "effectiveNumberOfPositions", "grossPositionValue", "herfindahl", "herfindahlNormalized", "largestPositionShare", "notionalPositionsExcluded", "positionsUnvalued", "positionsValued", "topN", "topNShare", "topPositions"]
 
@@ -57,12 +59,12 @@ class ConcentrationBlock(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ConcentrationBlock from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

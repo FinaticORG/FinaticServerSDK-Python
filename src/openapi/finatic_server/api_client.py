@@ -17,6 +17,7 @@ from dateutil.parser import parse
 from enum import Enum
 import decimal
 import json
+from finatic_server import decimal_json
 import mimetypes
 import os
 import re
@@ -373,7 +374,7 @@ class ApiClient:
         elif isinstance(obj, (datetime.datetime, datetime.date)):
             return obj.isoformat()
         elif isinstance(obj, decimal.Decimal):
-            return str(obj)
+            return obj  # written as a JSON number by decimal_json.dumps
 
         elif isinstance(obj, dict):
             obj_dict = obj
@@ -411,14 +412,14 @@ class ApiClient:
         # fetch data from response object
         if content_type is None:
             try:
-                data = json.loads(response_text)
+                data = decimal_json.loads(response_text)
             except ValueError:
                 data = response_text
         elif re.match(r'^application/(json|[\w!#$&.+\-^_]+\+json)\s*(;|$)', content_type, re.IGNORECASE):
             if response_text == "":
                 data = ""
             else:
-                data = json.loads(response_text)
+                data = decimal_json.loads(response_text)
         elif re.match(r'^text\/[a-z.+-]+\s*(;|$)', content_type, re.IGNORECASE):
             data = response_text
         else:
@@ -522,7 +523,7 @@ class ApiClient:
             if isinstance(v, (int, float)):
                 v = str(v)
             if isinstance(v, dict):
-                v = json.dumps(v)
+                v = decimal_json.dumps(v)
 
             if k in collection_formats:
                 collection_format = collection_formats[k]

@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,10 +30,10 @@ class SymbolRealizedPnl(BaseModel):
     """ # noqa: E501
     asset_class: StrictStr = Field(alias="assetClass")
     assumed_multiplier: StrictBool = Field(description="Options priced with the standard 100 multiplier.", alias="assumedMultiplier")
-    closed_quantity: Union[StrictFloat, StrictInt] = Field(alias="closedQuantity")
-    fees: Union[StrictFloat, StrictInt]
+    closed_quantity: Decimal = Field(alias="closedQuantity")
+    fees: Decimal
     instrument_id: Optional[StrictStr] = Field(alias="instrumentId")
-    realized_pnl: Union[StrictFloat, StrictInt] = Field(alias="realizedPnl")
+    realized_pnl: Decimal = Field(alias="realizedPnl")
     reconciled: StrictBool = Field(description="False when, in some account, the quantity the fills leave open differs from the quantity held now: history is incomplete.")
     symbol: StrictStr
     trades: StrictInt
@@ -51,12 +53,12 @@ class SymbolRealizedPnl(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of SymbolRealizedPnl from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

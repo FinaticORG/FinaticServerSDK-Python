@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.broker_realized_check import BrokerRealizedCheck
 from finatic_server.models.coverage_date_range import CoverageDateRange
@@ -31,7 +33,7 @@ class RealizedPnlCoverage(BaseModel):
     How much of the trading the estimate covers.
     """ # noqa: E501
     broker_checks: Optional[List[BrokerRealizedCheck]] = Field(default=None, description="Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false.", alias="brokerChecks")
-    coverage_ratio: Optional[Union[StrictFloat, StrictInt]] = Field(alias="coverageRatio")
+    coverage_ratio: Optional[Decimal] = Field(alias="coverageRatio")
     date_range: CoverageDateRange = Field(description="First and last fill of the included instruments.", alias="dateRange")
     exclusions: Optional[List[CoverageExclusion]] = Field(default=None, description="Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch.")
     fills_excluded: StrictInt = Field(alias="fillsExcluded")
@@ -41,7 +43,7 @@ class RealizedPnlCoverage(BaseModel):
     fills_without_fee: Optional[StrictInt] = Field(default=0, description="Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false).", alias="fillsWithoutFee")
     instruments_excluded: StrictInt = Field(alias="instrumentsExcluded")
     instruments_included: StrictInt = Field(alias="instrumentsIncluded")
-    min_coverage_ratio: Union[StrictFloat, StrictInt] = Field(description="Ratio below which the headline figure is not shown.", alias="minCoverageRatio")
+    min_coverage_ratio: Decimal = Field(description="Ratio below which the headline figure is not shown.", alias="minCoverageRatio")
     sufficient: StrictBool = Field(description="True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available).")
     unreconciled_instruments: List[UnreconciledInstrument] = Field(description="Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals.", alias="unreconciledInstruments")
     __properties: ClassVar[List[str]] = ["brokerChecks", "coverageRatio", "dateRange", "exclusions", "fillsExcluded", "fillsExpiredUnsettled", "fillsIncluded", "fillsNotComputed", "fillsWithoutFee", "instrumentsExcluded", "instrumentsIncluded", "minCoverageRatio", "sufficient", "unreconciledInstruments"]
@@ -60,12 +62,12 @@ class RealizedPnlCoverage(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of RealizedPnlCoverage from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

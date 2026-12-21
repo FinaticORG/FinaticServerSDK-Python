@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.consistency import Consistency
 from finatic_server.models.daily_value import DailyValue
@@ -31,17 +33,17 @@ class CurrencyRiskAdjusted(BaseModel):
     CurrencyRiskAdjusted
     """ # noqa: E501
     account_ids: List[StrictStr] = Field(alias="accountIds")
-    annualized_return: Optional[Union[StrictFloat, StrictInt]] = Field(alias="annualizedReturn")
-    annualized_volatility: Optional[Union[StrictFloat, StrictInt]] = Field(alias="annualizedVolatility")
+    annualized_return: Optional[Decimal] = Field(alias="annualizedReturn")
+    annualized_volatility: Optional[Decimal] = Field(alias="annualizedVolatility")
     consistency: Consistency
     coverage: RiskAdjustedCoverage
     currency: Optional[StrictStr]
     daily_values: List[DailyValue] = Field(description="Daily value series the metrics use, with its basis.", alias="dailyValues")
     drawdown: DrawdownRecovery
-    observations_per_year: Optional[Union[StrictFloat, StrictInt]] = Field(alias="observationsPerYear")
+    observations_per_year: Optional[Decimal] = Field(alias="observationsPerYear")
     reason: Optional[StrictStr]
-    sharpe: Optional[Union[StrictFloat, StrictInt]]
-    sortino: Optional[Union[StrictFloat, StrictInt]]
+    sharpe: Optional[Decimal]
+    sortino: Optional[Decimal]
     __properties: ClassVar[List[str]] = ["accountIds", "annualizedReturn", "annualizedVolatility", "consistency", "coverage", "currency", "dailyValues", "drawdown", "observationsPerYear", "reason", "sharpe", "sortino"]
 
     @field_validator('reason')
@@ -68,12 +70,12 @@ class CurrencyRiskAdjusted(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of CurrencyRiskAdjusted from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

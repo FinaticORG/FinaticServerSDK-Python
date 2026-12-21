@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date, datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,21 +30,21 @@ class ValueHistoryPoint(BaseModel):
     One America/New_York day of account value.
     """ # noqa: E501
     accounts: StrictInt = Field(description="Accounts observed that day.")
-    buying_power: Optional[Union[StrictFloat, StrictInt]] = Field(alias="buyingPower")
+    buying_power: Optional[Decimal] = Field(alias="buyingPower")
     carried_accounts: Optional[StrictInt] = Field(default=0, description="Accounts not observed that day whose last value (at most 7 days old) is included in the totals, so a missed sync does not read as a drop. Days with no observed account stay gaps.", alias="carriedAccounts")
-    cash: Optional[Union[StrictFloat, StrictInt]]
+    cash: Optional[Decimal]
     var_date: date = Field(description="Day (America/New_York).", alias="date")
     missing_account_ids: Optional[List[StrictStr]] = Field(default=None, description="Ids of the missing accounts (all are in the caller's scope).", alias="missingAccountIds")
     missing_accounts: Optional[StrictInt] = Field(default=0, description="Expected accounts without a value that day.", alias="missingAccounts")
-    net_external_flows: Optional[Union[StrictFloat, StrictInt]] = Field(alias="netExternalFlows")
-    observed_total_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="observedTotalValue")
+    net_external_flows: Optional[Decimal] = Field(alias="netExternalFlows")
+    observed_total_value: Optional[Decimal] = Field(default=None, alias="observedTotalValue")
     partial: Optional[StrictBool] = Field(default=False, description="True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop.")
     reconstructed: Optional[StrictBool] = Field(default=False, description="True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days.")
     removed_accounts: Optional[StrictInt] = Field(default=0, description="Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set.", alias="removedAccounts")
-    removed_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="removedValue")
+    removed_value: Optional[Decimal] = Field(default=None, alias="removedValue")
     source: Optional[StrictStr]
     source_synced_at: Optional[datetime] = Field(alias="sourceSyncedAt")
-    total_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="totalValue")
+    total_value: Optional[Decimal] = Field(alias="totalValue")
     __properties: ClassVar[List[str]] = ["accounts", "buyingPower", "carriedAccounts", "cash", "date", "missingAccountIds", "missingAccounts", "netExternalFlows", "observedTotalValue", "partial", "reconstructed", "removedAccounts", "removedValue", "source", "sourceSyncedAt", "totalValue"]
 
     @field_validator('source')
@@ -69,12 +71,12 @@ class ValueHistoryPoint(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ValueHistoryPoint from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

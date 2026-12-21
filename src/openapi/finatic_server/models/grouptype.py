@@ -13,6 +13,7 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
 from inspect import getfullargspec
 import json
 import pprint
@@ -83,7 +84,7 @@ class Grouptype(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Dict[str, Any]) -> Self:
-        return cls.from_json(json.dumps(obj))
+        return cls.from_json(decimal_json.dumps(obj))
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
@@ -102,7 +103,7 @@ class Grouptype(BaseModel):
         # deserialize data into str
         try:
             # validation
-            instance.anyof_schema_2_validator = json.loads(json_str)
+            instance.anyof_schema_2_validator = decimal_json.loads(json_str)
             # assign value to actual_instance
             instance.actual_instance = instance.anyof_schema_2_validator
             return instance
@@ -123,7 +124,7 @@ class Grouptype(BaseModel):
         if hasattr(self.actual_instance, "to_json") and callable(self.actual_instance.to_json):
             return self.actual_instance.to_json()
         else:
-            return json.dumps(self.actual_instance)
+            return decimal_json.dumps(self.actual_instance)
 
     def to_dict(self) -> Optional[Union[Dict[str, Any], FDXOrderGroupType, str]]:
         """Returns the dict representation of the actual instance"""

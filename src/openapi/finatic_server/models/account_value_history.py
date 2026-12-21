@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.converted_total import ConvertedTotal
 from finatic_server.models.currency_value_history import CurrencyValueHistory
@@ -35,7 +37,7 @@ class AccountValueHistory(BaseModel):
     currencies: List[CurrencyValueHistory] = Field(description="One entry per currency; totals are never converted.")
     end_date: Optional[date] = Field(alias="endDate")
     group_by: Optional[StrictStr] = Field(default=None, alias="groupBy")
-    latest_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="latestValue")
+    latest_value: Optional[Decimal] = Field(default=None, alias="latestValue")
     latest_value_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added.", alias="latestValueByCurrency")
     scope: StrictStr = Field(description="account: one account; accounts: every account the session can read; user/company: dashboard scopes.")
     start_date: Optional[date] = Field(alias="startDate")
@@ -73,12 +75,12 @@ class AccountValueHistory(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of AccountValueHistory from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

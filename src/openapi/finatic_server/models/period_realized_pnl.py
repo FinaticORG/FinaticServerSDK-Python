@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,7 +29,7 @@ class PeriodRealizedPnl(BaseModel):
     PeriodRealizedPnl
     """ # noqa: E501
     period: StrictStr = Field(description="Month (YYYY-MM, New York).")
-    realized_pnl: Union[StrictFloat, StrictInt] = Field(alias="realizedPnl")
+    realized_pnl: Decimal = Field(alias="realizedPnl")
     trades: StrictInt
     __properties: ClassVar[List[str]] = ["period", "realizedPnl", "trades"]
 
@@ -45,12 +47,12 @@ class PeriodRealizedPnl(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of PeriodRealizedPnl from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.assettype import Assettype
 from finatic_server.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
@@ -34,31 +36,31 @@ class FDXOrderLeg(BaseModel):
     FDX-style order leg schema for multi-leg orders.
     """ # noqa: E501
     asset_type: Assettype = Field(alias="assetType")
-    average_fill_price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="averageFillPrice")
+    average_fill_price: Optional[Decimal] = Field(default=None, alias="averageFillPrice")
     broker_provided_symbol: Optional[StrictStr] = Field(default=None, alias="brokerProvidedSymbol")
     contract_code: Optional[StrictStr] = Field(default=None, alias="contractCode")
-    contract_multiplier: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="contractMultiplier")
+    contract_multiplier: Optional[Decimal] = Field(default=None, alias="contractMultiplier")
     crypto_base_symbol: Optional[StrictStr] = Field(default=None, alias="cryptoBaseSymbol")
     crypto_quote_symbol: Optional[StrictStr] = Field(default=None, alias="cryptoQuoteSymbol")
     expiration_date: Optional[date] = Field(default=None, alias="expirationDate")
-    filled_quantity: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="filledQuantity")
+    filled_quantity: Optional[Decimal] = Field(default=None, alias="filledQuantity")
     future_underlying_asset_type: Optional[Futureunderlyingassettype] = Field(default=None, alias="futureUnderlyingAssetType")
     instrument: Optional[FDXInstrumentDescriptor] = None
     leg_index: StrictInt = Field(description="Leg index (0 for single-leg)", alias="legIndex")
-    limit_price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="limitPrice")
-    notional: Optional[Union[StrictFloat, StrictInt]] = None
+    limit_price: Optional[Decimal] = Field(default=None, alias="limitPrice")
+    notional: Optional[Decimal] = None
     option_type: Optional[StrictStr] = Field(default=None, alias="optionType")
     position_intent: Optional[Positionintent] = Field(default=None, alias="positionIntent")
-    quantity: Union[StrictFloat, StrictInt] = Field(description="Requested quantity")
+    quantity: Decimal = Field(description="Requested quantity")
     quote_currency: Optional[StrictStr] = Field(default=None, alias="quoteCurrency")
-    remaining_quantity: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="remainingQuantity")
+    remaining_quantity: Optional[Decimal] = Field(default=None, alias="remainingQuantity")
     security_id: StrictStr = Field(description="Symbol or instrument identifier", alias="securityId")
     security_id_type: Securityidtype = Field(alias="securityIdType")
     side: Side3
-    stop_price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="stopPrice")
-    strike_price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="strikePrice")
-    tick_size: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="tickSize")
-    tick_value: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="tickValue")
+    stop_price: Optional[Decimal] = Field(default=None, alias="stopPrice")
+    strike_price: Optional[Decimal] = Field(default=None, alias="strikePrice")
+    tick_size: Optional[Decimal] = Field(default=None, alias="tickSize")
+    tick_value: Optional[Decimal] = Field(default=None, alias="tickValue")
     underlying_symbol: Optional[StrictStr] = Field(default=None, alias="underlyingSymbol")
     __properties: ClassVar[List[str]] = ["assetType", "averageFillPrice", "brokerProvidedSymbol", "contractCode", "contractMultiplier", "cryptoBaseSymbol", "cryptoQuoteSymbol", "expirationDate", "filledQuantity", "futureUnderlyingAssetType", "instrument", "legIndex", "limitPrice", "notional", "optionType", "positionIntent", "quantity", "quoteCurrency", "remainingQuantity", "securityId", "securityIdType", "side", "stopPrice", "strikePrice", "tickSize", "tickValue", "underlyingSymbol"]
 
@@ -76,12 +78,12 @@ class FDXOrderLeg(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of FDXOrderLeg from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
@@ -37,11 +39,11 @@ class PublicResourceHealth(BaseModel):
     measured_at: Optional[datetime] = Field(default=None, alias="measuredAt")
     observation_window_end: Optional[datetime] = Field(default=None, alias="observationWindowEnd")
     observation_window_start: Optional[datetime] = Field(default=None, alias="observationWindowStart")
-    p50_latency_ms: Optional[Union[Annotated[float, Field(strict=True, ge=0)], Annotated[int, Field(strict=True, ge=0)]]] = Field(default=None, alias="p50LatencyMs")
+    p50_latency_ms: Optional[Union[Annotated[Decimal, Field(ge=0)], Annotated[int, Field(strict=True, ge=0)]]] = Field(default=None, alias="p50LatencyMs")
     status: Optional[HealthStatus] = Field(default=None, description="healthy, degraded, or unknown derived health.")
     status_label: Optional[StrictStr] = Field(default='No recent signal', description="Shared human health label; unknown is No recent signal.", alias="statusLabel")
-    success_rate: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="successRate")
-    success_rate24h: Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="successRate24h")
+    success_rate: Optional[Union[Annotated[Decimal, Field(le=1, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="successRate")
+    success_rate24h: Optional[Union[Annotated[Decimal, Field(le=1, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = Field(default=None, alias="successRate24h")
     __properties: ClassVar[List[str]] = ["freshness", "freshnessLimitSeconds", "lastFailureAt", "lastSuccessAt", "measuredAt", "observationWindowEnd", "observationWindowStart", "p50LatencyMs", "status", "statusLabel", "successRate", "successRate24h"]
 
     model_config = ConfigDict(
@@ -58,12 +60,12 @@ class PublicResourceHealth(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of PublicResourceHealth from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-import json
 import re
 from collections.abc import Iterable, Mapping
 from datetime import datetime, timezone
@@ -28,6 +27,7 @@ from typing import Any, get_args, get_type_hints
 
 from pydantic import ValidationError, field_validator
 
+import finatic_server.decimal_json as decimal_json
 from finatic_server.models.fdx_webhook_payload import FDXWebhookPayload
 
 from .finatic_fdx_typed_dicts import FDXWebhookPayloadDict
@@ -236,7 +236,7 @@ def verify_webhook(
             )
 
     try:
-        event = json.loads(body.decode("utf-8"))
+        event = decimal_json.loads(body.decode("utf-8"))
     except (UnicodeDecodeError, ValueError) as error:
         raise WebhookVerificationError(
             "invalid_payload", "webhook body is not valid JSON"

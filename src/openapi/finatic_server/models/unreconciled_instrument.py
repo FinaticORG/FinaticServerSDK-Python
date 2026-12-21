@@ -13,12 +13,14 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -29,15 +31,15 @@ class UnreconciledInstrument(BaseModel):
     """ # noqa: E501
     account_id: StrictStr = Field(alias="accountId")
     asset_class: StrictStr = Field(alias="assetClass")
-    broker_cost_basis: Optional[Union[StrictFloat, StrictInt]] = Field(alias="brokerCostBasis")
+    broker_cost_basis: Optional[Decimal] = Field(alias="brokerCostBasis")
     currency: Optional[StrictStr]
     fills: StrictInt = Field(description="Stored fills of the instrument.")
-    fills_cost_basis: Optional[Union[StrictFloat, StrictInt]] = Field(alias="fillsCostBasis")
-    fills_quantity: Optional[Union[StrictFloat, StrictInt]] = Field(alias="fillsQuantity")
+    fills_cost_basis: Optional[Decimal] = Field(alias="fillsCostBasis")
+    fills_quantity: Optional[Decimal] = Field(alias="fillsQuantity")
     first_fill_date: Optional[date] = Field(alias="firstFillDate")
-    held_quantity: Optional[Union[StrictFloat, StrictInt]] = Field(alias="heldQuantity")
+    held_quantity: Optional[Decimal] = Field(alias="heldQuantity")
     last_fill_date: Optional[date] = Field(alias="lastFillDate")
-    partial_realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="partialRealizedPnl")
+    partial_realized_pnl: Optional[Decimal] = Field(alias="partialRealizedPnl")
     reason: StrictStr = Field(description="quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker's positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker's positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it.")
     symbol: StrictStr
     __properties: ClassVar[List[str]] = ["accountId", "assetClass", "brokerCostBasis", "currency", "fills", "fillsCostBasis", "fillsQuantity", "firstFillDate", "heldQuantity", "lastFillDate", "partialRealizedPnl", "reason", "symbol"]
@@ -63,12 +65,12 @@ class UnreconciledInstrument(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of UnreconciledInstrument from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

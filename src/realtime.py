@@ -25,8 +25,11 @@ import time
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Literal, Protocol, TypeGuard
 from urllib.parse import quote, urlparse
+
+import finatic_server.decimal_json as decimal_json
 
 PING_INTERVAL_SECONDS = 30.0
 MAX_MISSED_PONGS = 2
@@ -484,7 +487,7 @@ class RealtimeClient:
 
     async def _handle_message(self, data: Any) -> None:
         try:
-            frame = json.loads(data)
+            frame = decimal_json.loads(data)
         except (TypeError, ValueError):
             return
         if not isinstance(frame, dict):
@@ -525,7 +528,7 @@ class RealtimeClient:
         heartbeat = frame.get("heartbeatSeconds")
         interval = (
             float(heartbeat)
-            if isinstance(heartbeat, (int, float))
+            if isinstance(heartbeat, (int, float, Decimal))
             and not isinstance(heartbeat, bool)
             and heartbeat >= MIN_HEARTBEAT_SECONDS
             else self._heartbeat_seconds

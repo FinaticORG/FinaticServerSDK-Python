@@ -5,7 +5,8 @@
 # x-sdk-audiences contains "sdk" and prunes components to what those operations
 # reference, so credential-accepting models never reach the generator. The whole
 # generated package is replaced (trailing whitespace normalised); nothing in
-# src/openapi/finatic_server is hand-edited.
+# src/openapi/finatic_server is hand-edited. scripts/decimalize_generated.py then makes the tree decimal-preserving
+# (COV15-04: number -> Decimal, JSON parsed/written without a binary float).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 PROFILE=server
@@ -30,4 +31,5 @@ for f in pathlib.Path("src/openapi/finatic_server").rglob("*.py"):
     lines = [l.rstrip(" \t") for l in f.read_text(encoding="utf-8").splitlines()]
     f.write_text("\n".join(lines).rstrip("\n") + "\n", encoding="utf-8")
 PY
+python3 scripts/decimalize_generated.py
 echo "regenerated src/openapi/finatic_server ($PROFILE profile) from FinaticAPI $(python3 -c 'import json;print(json.load(open("spec/finaticapi-v1.provenance.json"))["source_sha"][:12])')"

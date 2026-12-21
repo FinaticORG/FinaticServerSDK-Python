@@ -13,6 +13,8 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
@@ -34,7 +36,7 @@ class FDXBrokerOrderEvent(BaseModel):
     """ # noqa: E501
     affected_instruments: Optional[List[FDXInstrumentDescriptor]] = Field(default=None, alias="affectedInstruments")
     affected_legs: Optional[List[StrictInt]] = Field(default=None, alias="affectedLegs")
-    confidence: Optional[Union[Annotated[float, Field(le=1.0, strict=True, ge=0.0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = None
+    confidence: Optional[Union[Annotated[Decimal, Field(le=1.0, ge=0.0)], Annotated[int, Field(le=1, strict=True, ge=0)]]] = None
     event_category: Optional[StrictStr] = Field(default=None, alias="eventCategory")
     event_id: StrictStr = Field(description="Event identifier (for idempotency)", alias="eventId")
     event_time: datetime = Field(description="Broker-reported event time", alias="eventTime")
@@ -65,12 +67,12 @@ class FDXBrokerOrderEvent(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of FDXBrokerOrderEvent from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

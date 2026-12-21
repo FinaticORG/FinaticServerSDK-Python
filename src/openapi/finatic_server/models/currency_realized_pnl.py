@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server.models.period_realized_pnl import PeriodRealizedPnl
 from finatic_server.models.realized_pnl_coverage import RealizedPnlCoverage
@@ -35,10 +37,10 @@ class CurrencyRealizedPnl(BaseModel):
     by_symbol: List[SymbolRealizedPnl] = Field(alias="bySymbol")
     coverage: Optional[RealizedPnlCoverage] = None
     currency: Optional[StrictStr]
-    fees: Optional[Union[StrictFloat, StrictInt]]
-    gross_realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="grossRealizedPnl")
-    partial_realized_pnl: Union[StrictFloat, StrictInt] = Field(description="Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.", alias="partialRealizedPnl")
-    realized_pnl: Optional[Union[StrictFloat, StrictInt]] = Field(alias="realizedPnl")
+    fees: Optional[Decimal]
+    gross_realized_pnl: Optional[Decimal] = Field(alias="grossRealizedPnl")
+    partial_realized_pnl: Decimal = Field(description="Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl.", alias="partialRealizedPnl")
+    realized_pnl: Optional[Decimal] = Field(alias="realizedPnl")
     stats: TradeStats
     trades: List[RealizedTrade] = Field(description="Most recent closing trades in the period (at most 500).")
     __properties: ClassVar[List[str]] = ["byPeriod", "bySymbol", "coverage", "currency", "fees", "grossRealizedPnl", "partialRealizedPnl", "realizedPnl", "stats", "trades"]
@@ -57,12 +59,12 @@ class CurrencyRealizedPnl(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of CurrencyRealizedPnl from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.

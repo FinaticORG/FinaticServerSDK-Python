@@ -13,11 +13,13 @@
 
 
 from __future__ import annotations
+from finatic_server import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,10 +30,10 @@ class ConcentrationPosition(BaseModel):
     """ # noqa: E501
     asset_class: Optional[StrictStr] = Field(alias="assetClass")
     rank: StrictInt
-    share_of_account_value: Optional[Union[StrictFloat, StrictInt]] = Field(alias="shareOfAccountValue")
-    share_of_positions: Optional[Union[StrictFloat, StrictInt]] = Field(alias="shareOfPositions")
+    share_of_account_value: Optional[Decimal] = Field(alias="shareOfAccountValue")
+    share_of_positions: Optional[Decimal] = Field(alias="shareOfPositions")
     symbol: StrictStr
-    value: Union[StrictFloat, StrictInt] = Field(description="Signed value (shorts negative).")
+    value: Decimal = Field(description="Signed value (shorts negative).")
     __properties: ClassVar[List[str]] = ["assetClass", "rank", "shareOfAccountValue", "shareOfPositions", "symbol", "value"]
 
     model_config = ConfigDict(
@@ -48,12 +50,12 @@ class ConcentrationPosition(BaseModel):
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
         # TODO: pydantic v2: use .model_dump_json(by_alias=True, exclude_unset=True) instead
-        return json.dumps(self.to_dict())
+        return decimal_json.dumps(self.to_dict())
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
         """Create an instance of ConcentrationPosition from a JSON string"""
-        return cls.from_dict(json.loads(json_str))
+        return cls.from_dict(decimal_json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
         """Return the dictionary representation of the model using alias.
