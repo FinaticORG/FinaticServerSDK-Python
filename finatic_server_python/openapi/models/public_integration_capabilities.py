@@ -36,10 +36,11 @@ class PublicIntegrationCapabilities(BaseModel):
     modify_order: PublicFeatureCapability = Field(description="Whether orders can be modified; see notes for qualified behavior.", alias="modifyOrder")
     order_execution: PublicOrderExecutionCapability = Field(alias="orderExecution")
     place_order: PublicFeatureCapability = Field(description="Whether orders can be placed through this integration.", alias="placeOrder")
+    position_actions: PublicFeatureCapability = Field(description="Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders.", alias="positionActions")
     resources: Dict[str, PublicResourceCapability] = Field(description="Capabilities keyed by canonical resource.")
     streaming: PublicFeatureCapability = Field(description="Whether live updates are streamed rather than only polled.")
     trading: Dict[str, PublicTradeCapability] = Field(description="Trading capabilities keyed by asset class.")
-    __properties: ClassVar[List[str]] = ["accountRiskStatus", "cancelOrder", "modifyOrder", "orderExecution", "placeOrder", "resources", "streaming", "trading"]
+    __properties: ClassVar[List[str]] = ["accountRiskStatus", "cancelOrder", "modifyOrder", "orderExecution", "placeOrder", "positionActions", "resources", "streaming", "trading"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -95,6 +96,9 @@ class PublicIntegrationCapabilities(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of place_order
         if self.place_order:
             _dict['placeOrder'] = self.place_order.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of position_actions
+        if self.position_actions:
+            _dict['positionActions'] = self.position_actions.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each value in resources (dict)
         _field_dict = {}
         if self.resources:
@@ -129,6 +133,7 @@ class PublicIntegrationCapabilities(BaseModel):
             "modifyOrder": PublicFeatureCapability.from_dict(obj["modifyOrder"]) if obj.get("modifyOrder") is not None else None,
             "orderExecution": PublicOrderExecutionCapability.from_dict(obj["orderExecution"]) if obj.get("orderExecution") is not None else None,
             "placeOrder": PublicFeatureCapability.from_dict(obj["placeOrder"]) if obj.get("placeOrder") is not None else None,
+            "positionActions": PublicFeatureCapability.from_dict(obj["positionActions"]) if obj.get("positionActions") is not None else None,
             "resources": dict(
                 (_k, PublicResourceCapability.from_dict(_v))
                 for _k, _v in obj["resources"].items()

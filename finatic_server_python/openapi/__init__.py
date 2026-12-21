@@ -55,23 +55,13 @@ __all__ = [
     "AllocationBucket",
     "Assettype",
     "AuthenticationType",
-    "Availablebalance",
-    "Availabletowithdraw",
-    "Averagebuyprice",
-    "Averagesellprice",
     "BehaviorBucket",
     "BrokerConnectionOffboardingRequest",
     "BrokerConnectionOffboardingResult",
     "BrokerConnectionOffboardingResultEnvelope",
     "BrokerConnectionOffboardingResultPayload",
     "BrokerRealizedCheck",
-    "Buyingpower",
-    "Cashbalance",
     "CatalogEnvironment",
-    "Closedquantity",
-    "Closepriceavg",
-    "Commission",
-    "Commissionshare",
     "Concentration",
     "ConcentrationBlock",
     "ConcentrationCoverage",
@@ -80,13 +70,8 @@ __all__ = [
     "ConnectLinkResponseDataEnvelope",
     "ConnectLinkResponseDataPayload",
     "Consistency",
-    "Contractmultiplier",
     "ConvertedLine",
     "ConvertedTotal",
-    "Costbasis",
-    "Costbasis1",
-    "Costbasiswithcommission",
-    "Costbasiswithcommission1",
     "CoverageDateRange",
     "CoverageExclusion",
     "CreateSessionRequest",
@@ -96,8 +81,6 @@ __all__ = [
     "CurrencyRealizedPnl",
     "CurrencyRiskAdjusted",
     "CurrencyValueHistory",
-    "Currentbalance",
-    "Currentprice",
     "DailyValue",
     "Data",
     "DeliveryMode",
@@ -155,6 +138,9 @@ __all__ = [
     "FDXOrderStatus",
     "FDXOrderType",
     "FDXPartialOptionInstrumentDetails",
+    "FDXPositionActionResult",
+    "FDXPositionActionResultEnvelope",
+    "FDXPositionActionResultPayload",
     "FDXPositionSide",
     "FDXPositionStatus",
     "FDXSecurityIdType",
@@ -190,8 +176,6 @@ __all__ = [
     "FDXWebhookSubscriptionUpdate",
     "FeatureSupportLevel",
     "FeeSummary",
-    "Fillprice",
-    "Fillquantity",
     "FinaticAPIErrorResponse",
     "FinaticEnvironment",
     "FinaticV1Error",
@@ -212,26 +196,19 @@ __all__ = [
     "HoldingsAsOfEnvelope",
     "HoldingsAsOfPayload",
     "HoldingsCoverage",
-    "Initialmargin",
     "Instrumentid",
     "IntegrationKind",
     "Lastsyncedat",
-    "Maintenancemargin",
-    "Marketvalue",
     "ModifyStrategy",
-    "Netliquidationvalue",
     "NotComputed",
     "ObjectEnvelope",
     "ObjectPayload",
     "OpenPosition",
-    "Openprice",
-    "Openquantity",
     "Orderclass",
     "Orderstatus",
     "Ordertype",
     "OutOfDateAccount",
     "PageMeta",
-    "Pendingbalance",
     "PeriodRealizedPnl",
     "PnlSummary",
     "PortalUrlResponse",
@@ -242,7 +219,6 @@ __all__ = [
     "PositionConcentrationPayload",
     "Positionintent",
     "Previousstatus",
-    "Price",
     "PublicAliasIdentity",
     "PublicFeatureCapability",
     "PublicIntegration",
@@ -261,20 +237,12 @@ __all__ = [
     "PublicStreamHealth",
     "PublicTimingMetric",
     "PublicTradeCapability",
-    "Quantity",
-    "Quantity1",
     "RealizedPnlCoverage",
     "RealizedTrade",
-    "Realizedprofitloss",
-    "Realizedprofitloss1",
-    "Realizedprofitlosspercent",
-    "Realizedprofitlosswithcommission",
-    "Realizedprofitlosswithcommission1",
     "RealtimeTicketResponse",
     "RealtimeTicketResponseEnvelope",
     "RealtimeTicketResponsePayload",
     "ReleaseStage",
-    "Remainingquantity",
     "ResourceKind",
     "RiskAdjustedCoverage",
     "RiskAdjustedReturns",
@@ -305,7 +273,6 @@ __all__ = [
     "Streaks",
     "StreamCapability",
     "StreamHealthStatus",
-    "Strikeprice",
     "SuccessPayloadDictStrAny",
     "SuccessPayloadListDictStrAny",
     "SuccessPayloadListDictStrAny1",
@@ -314,8 +281,6 @@ __all__ = [
     "SymbolRealizedPnl",
     "SyncMode",
     "Syncstatus",
-    "Ticksize",
-    "Tickvalue",
     "Timeinforce1",
     "TimingStatus",
     "TimingTransport",
@@ -323,19 +288,11 @@ __all__ = [
     "TokenResponseData",
     "TokenResponseDataEnvelope",
     "TokenResponseDataPayload",
-    "Totalcashvalue",
-    "Totalrealizedpnl",
     "TotalvaluebycurrencyValue",
     "TradeStats",
     "TradingBehavior",
     "TradingBehaviorEnvelope",
     "TradingBehaviorPayload",
-    "Transactionamount",
-    "Transactionamount1",
-    "Units",
-    "Unrealizedprofitloss",
-    "Unrealizedprofitloss1",
-    "Unrealizedprofitlosspercent",
     "UnreconciledInstrument",
     "UserOffboardingConnectionResult",
     "UserOffboardingResult",
@@ -390,23 +347,13 @@ from finatic_server_python.openapi.models.account_value_history_payload import A
 from finatic_server_python.openapi.models.allocation_bucket import AllocationBucket as AllocationBucket
 from finatic_server_python.openapi.models.assettype import Assettype as Assettype
 from finatic_server_python.openapi.models.authentication_type import AuthenticationType as AuthenticationType
-from finatic_server_python.openapi.models.availablebalance import Availablebalance as Availablebalance
-from finatic_server_python.openapi.models.availabletowithdraw import Availabletowithdraw as Availabletowithdraw
-from finatic_server_python.openapi.models.averagebuyprice import Averagebuyprice as Averagebuyprice
-from finatic_server_python.openapi.models.averagesellprice import Averagesellprice as Averagesellprice
 from finatic_server_python.openapi.models.behavior_bucket import BehaviorBucket as BehaviorBucket
 from finatic_server_python.openapi.models.broker_connection_offboarding_request import BrokerConnectionOffboardingRequest as BrokerConnectionOffboardingRequest
 from finatic_server_python.openapi.models.broker_connection_offboarding_result import BrokerConnectionOffboardingResult as BrokerConnectionOffboardingResult
 from finatic_server_python.openapi.models.broker_connection_offboarding_result_envelope import BrokerConnectionOffboardingResultEnvelope as BrokerConnectionOffboardingResultEnvelope
 from finatic_server_python.openapi.models.broker_connection_offboarding_result_payload import BrokerConnectionOffboardingResultPayload as BrokerConnectionOffboardingResultPayload
 from finatic_server_python.openapi.models.broker_realized_check import BrokerRealizedCheck as BrokerRealizedCheck
-from finatic_server_python.openapi.models.buyingpower import Buyingpower as Buyingpower
-from finatic_server_python.openapi.models.cashbalance import Cashbalance as Cashbalance
 from finatic_server_python.openapi.models.catalog_environment import CatalogEnvironment as CatalogEnvironment
-from finatic_server_python.openapi.models.closedquantity import Closedquantity as Closedquantity
-from finatic_server_python.openapi.models.closepriceavg import Closepriceavg as Closepriceavg
-from finatic_server_python.openapi.models.commission import Commission as Commission
-from finatic_server_python.openapi.models.commissionshare import Commissionshare as Commissionshare
 from finatic_server_python.openapi.models.concentration import Concentration as Concentration
 from finatic_server_python.openapi.models.concentration_block import ConcentrationBlock as ConcentrationBlock
 from finatic_server_python.openapi.models.concentration_coverage import ConcentrationCoverage as ConcentrationCoverage
@@ -415,13 +362,8 @@ from finatic_server_python.openapi.models.connect_link_response_data import Conn
 from finatic_server_python.openapi.models.connect_link_response_data_envelope import ConnectLinkResponseDataEnvelope as ConnectLinkResponseDataEnvelope
 from finatic_server_python.openapi.models.connect_link_response_data_payload import ConnectLinkResponseDataPayload as ConnectLinkResponseDataPayload
 from finatic_server_python.openapi.models.consistency import Consistency as Consistency
-from finatic_server_python.openapi.models.contractmultiplier import Contractmultiplier as Contractmultiplier
 from finatic_server_python.openapi.models.converted_line import ConvertedLine as ConvertedLine
 from finatic_server_python.openapi.models.converted_total import ConvertedTotal as ConvertedTotal
-from finatic_server_python.openapi.models.costbasis import Costbasis as Costbasis
-from finatic_server_python.openapi.models.costbasis1 import Costbasis1 as Costbasis1
-from finatic_server_python.openapi.models.costbasiswithcommission import Costbasiswithcommission as Costbasiswithcommission
-from finatic_server_python.openapi.models.costbasiswithcommission1 import Costbasiswithcommission1 as Costbasiswithcommission1
 from finatic_server_python.openapi.models.coverage_date_range import CoverageDateRange as CoverageDateRange
 from finatic_server_python.openapi.models.coverage_exclusion import CoverageExclusion as CoverageExclusion
 from finatic_server_python.openapi.models.create_session_request import CreateSessionRequest as CreateSessionRequest
@@ -431,8 +373,6 @@ from finatic_server_python.openapi.models.currency_concentration import Currency
 from finatic_server_python.openapi.models.currency_realized_pnl import CurrencyRealizedPnl as CurrencyRealizedPnl
 from finatic_server_python.openapi.models.currency_risk_adjusted import CurrencyRiskAdjusted as CurrencyRiskAdjusted
 from finatic_server_python.openapi.models.currency_value_history import CurrencyValueHistory as CurrencyValueHistory
-from finatic_server_python.openapi.models.currentbalance import Currentbalance as Currentbalance
-from finatic_server_python.openapi.models.currentprice import Currentprice as Currentprice
 from finatic_server_python.openapi.models.daily_value import DailyValue as DailyValue
 from finatic_server_python.openapi.models.data import Data as Data
 from finatic_server_python.openapi.models.delivery_mode import DeliveryMode as DeliveryMode
@@ -490,6 +430,9 @@ from finatic_server_python.openapi.models.fdx_order_side import FDXOrderSide as 
 from finatic_server_python.openapi.models.fdx_order_status import FDXOrderStatus as FDXOrderStatus
 from finatic_server_python.openapi.models.fdx_order_type import FDXOrderType as FDXOrderType
 from finatic_server_python.openapi.models.fdx_partial_option_instrument_details import FDXPartialOptionInstrumentDetails as FDXPartialOptionInstrumentDetails
+from finatic_server_python.openapi.models.fdx_position_action_result import FDXPositionActionResult as FDXPositionActionResult
+from finatic_server_python.openapi.models.fdx_position_action_result_envelope import FDXPositionActionResultEnvelope as FDXPositionActionResultEnvelope
+from finatic_server_python.openapi.models.fdx_position_action_result_payload import FDXPositionActionResultPayload as FDXPositionActionResultPayload
 from finatic_server_python.openapi.models.fdx_position_side import FDXPositionSide as FDXPositionSide
 from finatic_server_python.openapi.models.fdx_position_status import FDXPositionStatus as FDXPositionStatus
 from finatic_server_python.openapi.models.fdx_security_id_type import FDXSecurityIdType as FDXSecurityIdType
@@ -525,8 +468,6 @@ from finatic_server_python.openapi.models.fdx_webhook_subscription_payload impor
 from finatic_server_python.openapi.models.fdx_webhook_subscription_update import FDXWebhookSubscriptionUpdate as FDXWebhookSubscriptionUpdate
 from finatic_server_python.openapi.models.feature_support_level import FeatureSupportLevel as FeatureSupportLevel
 from finatic_server_python.openapi.models.fee_summary import FeeSummary as FeeSummary
-from finatic_server_python.openapi.models.fillprice import Fillprice as Fillprice
-from finatic_server_python.openapi.models.fillquantity import Fillquantity as Fillquantity
 from finatic_server_python.openapi.models.finatic_api_error_response import FinaticAPIErrorResponse as FinaticAPIErrorResponse
 from finatic_server_python.openapi.models.finatic_environment import FinaticEnvironment as FinaticEnvironment
 from finatic_server_python.openapi.models.finatic_v1_error import FinaticV1Error as FinaticV1Error
@@ -547,26 +488,19 @@ from finatic_server_python.openapi.models.holdings_as_of import HoldingsAsOf as 
 from finatic_server_python.openapi.models.holdings_as_of_envelope import HoldingsAsOfEnvelope as HoldingsAsOfEnvelope
 from finatic_server_python.openapi.models.holdings_as_of_payload import HoldingsAsOfPayload as HoldingsAsOfPayload
 from finatic_server_python.openapi.models.holdings_coverage import HoldingsCoverage as HoldingsCoverage
-from finatic_server_python.openapi.models.initialmargin import Initialmargin as Initialmargin
 from finatic_server_python.openapi.models.instrumentid import Instrumentid as Instrumentid
 from finatic_server_python.openapi.models.integration_kind import IntegrationKind as IntegrationKind
 from finatic_server_python.openapi.models.lastsyncedat import Lastsyncedat as Lastsyncedat
-from finatic_server_python.openapi.models.maintenancemargin import Maintenancemargin as Maintenancemargin
-from finatic_server_python.openapi.models.marketvalue import Marketvalue as Marketvalue
 from finatic_server_python.openapi.models.modify_strategy import ModifyStrategy as ModifyStrategy
-from finatic_server_python.openapi.models.netliquidationvalue import Netliquidationvalue as Netliquidationvalue
 from finatic_server_python.openapi.models.not_computed import NotComputed as NotComputed
 from finatic_server_python.openapi.models.object_envelope import ObjectEnvelope as ObjectEnvelope
 from finatic_server_python.openapi.models.object_payload import ObjectPayload as ObjectPayload
 from finatic_server_python.openapi.models.open_position import OpenPosition as OpenPosition
-from finatic_server_python.openapi.models.openprice import Openprice as Openprice
-from finatic_server_python.openapi.models.openquantity import Openquantity as Openquantity
 from finatic_server_python.openapi.models.orderclass import Orderclass as Orderclass
 from finatic_server_python.openapi.models.orderstatus import Orderstatus as Orderstatus
 from finatic_server_python.openapi.models.ordertype import Ordertype as Ordertype
 from finatic_server_python.openapi.models.out_of_date_account import OutOfDateAccount as OutOfDateAccount
 from finatic_server_python.openapi.models.page_meta import PageMeta as PageMeta
-from finatic_server_python.openapi.models.pendingbalance import Pendingbalance as Pendingbalance
 from finatic_server_python.openapi.models.period_realized_pnl import PeriodRealizedPnl as PeriodRealizedPnl
 from finatic_server_python.openapi.models.pnl_summary import PnlSummary as PnlSummary
 from finatic_server_python.openapi.models.portal_url_response import PortalUrlResponse as PortalUrlResponse
@@ -577,7 +511,6 @@ from finatic_server_python.openapi.models.position_concentration_envelope import
 from finatic_server_python.openapi.models.position_concentration_payload import PositionConcentrationPayload as PositionConcentrationPayload
 from finatic_server_python.openapi.models.positionintent import Positionintent as Positionintent
 from finatic_server_python.openapi.models.previousstatus import Previousstatus as Previousstatus
-from finatic_server_python.openapi.models.price import Price as Price
 from finatic_server_python.openapi.models.public_alias_identity import PublicAliasIdentity as PublicAliasIdentity
 from finatic_server_python.openapi.models.public_feature_capability import PublicFeatureCapability as PublicFeatureCapability
 from finatic_server_python.openapi.models.public_integration import PublicIntegration as PublicIntegration
@@ -596,20 +529,12 @@ from finatic_server_python.openapi.models.public_service_health import PublicSer
 from finatic_server_python.openapi.models.public_stream_health import PublicStreamHealth as PublicStreamHealth
 from finatic_server_python.openapi.models.public_timing_metric import PublicTimingMetric as PublicTimingMetric
 from finatic_server_python.openapi.models.public_trade_capability import PublicTradeCapability as PublicTradeCapability
-from finatic_server_python.openapi.models.quantity import Quantity as Quantity
-from finatic_server_python.openapi.models.quantity1 import Quantity1 as Quantity1
 from finatic_server_python.openapi.models.realized_pnl_coverage import RealizedPnlCoverage as RealizedPnlCoverage
 from finatic_server_python.openapi.models.realized_trade import RealizedTrade as RealizedTrade
-from finatic_server_python.openapi.models.realizedprofitloss import Realizedprofitloss as Realizedprofitloss
-from finatic_server_python.openapi.models.realizedprofitloss1 import Realizedprofitloss1 as Realizedprofitloss1
-from finatic_server_python.openapi.models.realizedprofitlosspercent import Realizedprofitlosspercent as Realizedprofitlosspercent
-from finatic_server_python.openapi.models.realizedprofitlosswithcommission import Realizedprofitlosswithcommission as Realizedprofitlosswithcommission
-from finatic_server_python.openapi.models.realizedprofitlosswithcommission1 import Realizedprofitlosswithcommission1 as Realizedprofitlosswithcommission1
 from finatic_server_python.openapi.models.realtime_ticket_response import RealtimeTicketResponse as RealtimeTicketResponse
 from finatic_server_python.openapi.models.realtime_ticket_response_envelope import RealtimeTicketResponseEnvelope as RealtimeTicketResponseEnvelope
 from finatic_server_python.openapi.models.realtime_ticket_response_payload import RealtimeTicketResponsePayload as RealtimeTicketResponsePayload
 from finatic_server_python.openapi.models.release_stage import ReleaseStage as ReleaseStage
-from finatic_server_python.openapi.models.remainingquantity import Remainingquantity as Remainingquantity
 from finatic_server_python.openapi.models.resource_kind import ResourceKind as ResourceKind
 from finatic_server_python.openapi.models.risk_adjusted_coverage import RiskAdjustedCoverage as RiskAdjustedCoverage
 from finatic_server_python.openapi.models.risk_adjusted_returns import RiskAdjustedReturns as RiskAdjustedReturns
@@ -640,7 +565,6 @@ from finatic_server_python.openapi.models.streak import Streak as Streak
 from finatic_server_python.openapi.models.streaks import Streaks as Streaks
 from finatic_server_python.openapi.models.stream_capability import StreamCapability as StreamCapability
 from finatic_server_python.openapi.models.stream_health_status import StreamHealthStatus as StreamHealthStatus
-from finatic_server_python.openapi.models.strikeprice import Strikeprice as Strikeprice
 from finatic_server_python.openapi.models.success_payload_dict_str_any import SuccessPayloadDictStrAny as SuccessPayloadDictStrAny
 from finatic_server_python.openapi.models.success_payload_list_dict_str_any import SuccessPayloadListDictStrAny as SuccessPayloadListDictStrAny
 from finatic_server_python.openapi.models.success_payload_list_dict_str_any1 import SuccessPayloadListDictStrAny1 as SuccessPayloadListDictStrAny1
@@ -649,8 +573,6 @@ from finatic_server_python.openapi.models.symbol_behavior import SymbolBehavior 
 from finatic_server_python.openapi.models.symbol_realized_pnl import SymbolRealizedPnl as SymbolRealizedPnl
 from finatic_server_python.openapi.models.sync_mode import SyncMode as SyncMode
 from finatic_server_python.openapi.models.syncstatus import Syncstatus as Syncstatus
-from finatic_server_python.openapi.models.ticksize import Ticksize as Ticksize
-from finatic_server_python.openapi.models.tickvalue import Tickvalue as Tickvalue
 from finatic_server_python.openapi.models.timeinforce1 import Timeinforce1 as Timeinforce1
 from finatic_server_python.openapi.models.timing_status import TimingStatus as TimingStatus
 from finatic_server_python.openapi.models.timing_transport import TimingTransport as TimingTransport
@@ -658,19 +580,11 @@ from finatic_server_python.openapi.models.timing_unit import TimingUnit as Timin
 from finatic_server_python.openapi.models.token_response_data import TokenResponseData as TokenResponseData
 from finatic_server_python.openapi.models.token_response_data_envelope import TokenResponseDataEnvelope as TokenResponseDataEnvelope
 from finatic_server_python.openapi.models.token_response_data_payload import TokenResponseDataPayload as TokenResponseDataPayload
-from finatic_server_python.openapi.models.totalcashvalue import Totalcashvalue as Totalcashvalue
-from finatic_server_python.openapi.models.totalrealizedpnl import Totalrealizedpnl as Totalrealizedpnl
 from finatic_server_python.openapi.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue as TotalvaluebycurrencyValue
 from finatic_server_python.openapi.models.trade_stats import TradeStats as TradeStats
 from finatic_server_python.openapi.models.trading_behavior import TradingBehavior as TradingBehavior
 from finatic_server_python.openapi.models.trading_behavior_envelope import TradingBehaviorEnvelope as TradingBehaviorEnvelope
 from finatic_server_python.openapi.models.trading_behavior_payload import TradingBehaviorPayload as TradingBehaviorPayload
-from finatic_server_python.openapi.models.transactionamount import Transactionamount as Transactionamount
-from finatic_server_python.openapi.models.transactionamount1 import Transactionamount1 as Transactionamount1
-from finatic_server_python.openapi.models.units import Units as Units
-from finatic_server_python.openapi.models.unrealizedprofitloss import Unrealizedprofitloss as Unrealizedprofitloss
-from finatic_server_python.openapi.models.unrealizedprofitloss1 import Unrealizedprofitloss1 as Unrealizedprofitloss1
-from finatic_server_python.openapi.models.unrealizedprofitlosspercent import Unrealizedprofitlosspercent as Unrealizedprofitlosspercent
 from finatic_server_python.openapi.models.unreconciled_instrument import UnreconciledInstrument as UnreconciledInstrument
 from finatic_server_python.openapi.models.user_offboarding_connection_result import UserOffboardingConnectionResult as UserOffboardingConnectionResult
 from finatic_server_python.openapi.models.user_offboarding_result import UserOffboardingResult as UserOffboardingResult

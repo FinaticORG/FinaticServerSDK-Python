@@ -14,25 +14,14 @@
 
 from __future__ import annotations
 from finatic_server_python.openapi import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
-from finatic_server_python.openapi.models.availablebalance import Availablebalance
-from finatic_server_python.openapi.models.availabletowithdraw import Availabletowithdraw
-from finatic_server_python.openapi.models.buyingpower import Buyingpower
-from finatic_server_python.openapi.models.cashbalance import Cashbalance
-from finatic_server_python.openapi.models.currentbalance import Currentbalance
-from finatic_server_python.openapi.models.initialmargin import Initialmargin
-from finatic_server_python.openapi.models.maintenancemargin import Maintenancemargin
-from finatic_server_python.openapi.models.netliquidationvalue import Netliquidationvalue
-from finatic_server_python.openapi.models.pendingbalance import Pendingbalance
-from finatic_server_python.openapi.models.totalcashvalue import Totalcashvalue
-from finatic_server_python.openapi.models.totalrealizedpnl import Totalrealizedpnl
-from finatic_server_python.openapi.models.unrealizedprofitloss1 import Unrealizedprofitloss1
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -41,24 +30,24 @@ class FDXV1Balance(BaseModel):
     One balance row (GET /api/v1/accounts/{accountId}/balances).
     """ # noqa: E501
     account_id: StrictStr = Field(alias="accountId")
-    available_balance: Optional[Availablebalance] = Field(default=None, alias="availableBalance")
-    available_to_withdraw: Optional[Availabletowithdraw] = Field(default=None, alias="availableToWithdraw")
+    available_balance: Optional[Decimal] = Field(default=None, alias="availableBalance")
+    available_to_withdraw: Optional[Decimal] = Field(default=None, alias="availableToWithdraw")
     balance_date: Optional[datetime] = Field(default=None, alias="balanceDate")
     balance_id: StrictStr = Field(alias="balanceId")
     balance_name: Optional[StrictStr] = Field(default=None, alias="balanceName")
     balance_type: StrictStr = Field(description="For example CURRENT.", alias="balanceType")
-    buying_power: Optional[Buyingpower] = Field(default=None, alias="buyingPower")
-    cash_balance: Optional[Cashbalance] = Field(default=None, alias="cashBalance")
+    buying_power: Optional[Decimal] = Field(default=None, alias="buyingPower")
+    cash_balance: Optional[Decimal] = Field(default=None, alias="cashBalance")
     currency_code: Optional[StrictStr] = Field(default=None, alias="currencyCode")
-    current_balance: Optional[Currentbalance] = Field(default=None, alias="currentBalance")
-    initial_margin: Optional[Initialmargin] = Field(default=None, alias="initialMargin")
+    current_balance: Optional[Decimal] = Field(default=None, alias="currentBalance")
+    initial_margin: Optional[Decimal] = Field(default=None, alias="initialMargin")
     last_updated: Optional[datetime] = Field(default=None, alias="lastUpdated")
-    maintenance_margin: Optional[Maintenancemargin] = Field(default=None, alias="maintenanceMargin")
-    net_liquidation_value: Optional[Netliquidationvalue] = Field(default=None, alias="netLiquidationValue")
-    pending_balance: Optional[Pendingbalance] = Field(default=None, alias="pendingBalance")
-    total_cash_value: Optional[Totalcashvalue] = Field(default=None, alias="totalCashValue")
-    total_realized_pnl: Optional[Totalrealizedpnl] = Field(default=None, alias="totalRealizedPnl")
-    unrealized_profit_loss: Optional[Unrealizedprofitloss1] = Field(default=None, alias="unrealizedProfitLoss")
+    maintenance_margin: Optional[Decimal] = Field(default=None, alias="maintenanceMargin")
+    net_liquidation_value: Optional[Decimal] = Field(default=None, alias="netLiquidationValue")
+    pending_balance: Optional[Decimal] = Field(default=None, alias="pendingBalance")
+    total_cash_value: Optional[Decimal] = Field(default=None, alias="totalCashValue")
+    total_realized_pnl: Optional[Decimal] = Field(default=None, alias="totalRealizedPnl")
+    unrealized_profit_loss: Optional[Decimal] = Field(default=None, alias="unrealizedProfitLoss")
     additional_properties: Dict[str, Any] = {}
     __properties: ClassVar[List[str]] = ["accountId", "availableBalance", "availableToWithdraw", "balanceDate", "balanceId", "balanceName", "balanceType", "buyingPower", "cashBalance", "currencyCode", "currentBalance", "initialMargin", "lastUpdated", "maintenanceMargin", "netLiquidationValue", "pendingBalance", "totalCashValue", "totalRealizedPnl", "unrealizedProfitLoss"]
 
@@ -103,42 +92,6 @@ class FDXV1Balance(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of available_balance
-        if self.available_balance:
-            _dict['availableBalance'] = self.available_balance.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of available_to_withdraw
-        if self.available_to_withdraw:
-            _dict['availableToWithdraw'] = self.available_to_withdraw.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of buying_power
-        if self.buying_power:
-            _dict['buyingPower'] = self.buying_power.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of cash_balance
-        if self.cash_balance:
-            _dict['cashBalance'] = self.cash_balance.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of current_balance
-        if self.current_balance:
-            _dict['currentBalance'] = self.current_balance.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of initial_margin
-        if self.initial_margin:
-            _dict['initialMargin'] = self.initial_margin.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of maintenance_margin
-        if self.maintenance_margin:
-            _dict['maintenanceMargin'] = self.maintenance_margin.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of net_liquidation_value
-        if self.net_liquidation_value:
-            _dict['netLiquidationValue'] = self.net_liquidation_value.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of pending_balance
-        if self.pending_balance:
-            _dict['pendingBalance'] = self.pending_balance.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of total_cash_value
-        if self.total_cash_value:
-            _dict['totalCashValue'] = self.total_cash_value.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of total_realized_pnl
-        if self.total_realized_pnl:
-            _dict['totalRealizedPnl'] = self.total_realized_pnl.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of unrealized_profit_loss
-        if self.unrealized_profit_loss:
-            _dict['unrealizedProfitLoss'] = self.unrealized_profit_loss.to_dict()
         # puts key-value pairs in additional_properties in the top level
         if self.additional_properties is not None:
             for _key, _value in self.additional_properties.items():
@@ -237,24 +190,24 @@ class FDXV1Balance(BaseModel):
 
         _obj = cls.model_validate({
             "accountId": obj.get("accountId"),
-            "availableBalance": Availablebalance.from_dict(obj["availableBalance"]) if obj.get("availableBalance") is not None else None,
-            "availableToWithdraw": Availabletowithdraw.from_dict(obj["availableToWithdraw"]) if obj.get("availableToWithdraw") is not None else None,
+            "availableBalance": obj.get("availableBalance"),
+            "availableToWithdraw": obj.get("availableToWithdraw"),
             "balanceDate": obj.get("balanceDate"),
             "balanceId": obj.get("balanceId"),
             "balanceName": obj.get("balanceName"),
             "balanceType": obj.get("balanceType"),
-            "buyingPower": Buyingpower.from_dict(obj["buyingPower"]) if obj.get("buyingPower") is not None else None,
-            "cashBalance": Cashbalance.from_dict(obj["cashBalance"]) if obj.get("cashBalance") is not None else None,
+            "buyingPower": obj.get("buyingPower"),
+            "cashBalance": obj.get("cashBalance"),
             "currencyCode": obj.get("currencyCode"),
-            "currentBalance": Currentbalance.from_dict(obj["currentBalance"]) if obj.get("currentBalance") is not None else None,
-            "initialMargin": Initialmargin.from_dict(obj["initialMargin"]) if obj.get("initialMargin") is not None else None,
+            "currentBalance": obj.get("currentBalance"),
+            "initialMargin": obj.get("initialMargin"),
             "lastUpdated": obj.get("lastUpdated"),
-            "maintenanceMargin": Maintenancemargin.from_dict(obj["maintenanceMargin"]) if obj.get("maintenanceMargin") is not None else None,
-            "netLiquidationValue": Netliquidationvalue.from_dict(obj["netLiquidationValue"]) if obj.get("netLiquidationValue") is not None else None,
-            "pendingBalance": Pendingbalance.from_dict(obj["pendingBalance"]) if obj.get("pendingBalance") is not None else None,
-            "totalCashValue": Totalcashvalue.from_dict(obj["totalCashValue"]) if obj.get("totalCashValue") is not None else None,
-            "totalRealizedPnl": Totalrealizedpnl.from_dict(obj["totalRealizedPnl"]) if obj.get("totalRealizedPnl") is not None else None,
-            "unrealizedProfitLoss": Unrealizedprofitloss1.from_dict(obj["unrealizedProfitLoss"]) if obj.get("unrealizedProfitLoss") is not None else None
+            "maintenanceMargin": obj.get("maintenanceMargin"),
+            "netLiquidationValue": obj.get("netLiquidationValue"),
+            "pendingBalance": obj.get("pendingBalance"),
+            "totalCashValue": obj.get("totalCashValue"),
+            "totalRealizedPnl": obj.get("totalRealizedPnl"),
+            "unrealizedProfitLoss": obj.get("unrealizedProfitLoss")
         })
         # store additional fields in additional_properties
         for _key in obj.keys():

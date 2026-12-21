@@ -50,7 +50,7 @@ class FDXBrokerOrderDict(TypedDict, total=False):
     orderId: str
     orderLiveAt: str | None
     orderTerminalAt: str | None
-    orderType: Literal['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT', 'TRAILING_STOP', 'MARKET_IF_TOUCHED'] | str | None
+    orderType: Literal['MARKET', 'LIMIT', 'STOP', 'STOP_LIMIT', 'TRAILING_STOP', 'MARKET_IF_TOUCHED', 'LIMIT_IF_TOUCHED', 'TRAILING_STOP_LIMIT'] | str | None
     orderUpdatedAt: str | None
     state: str | None
     status: Literal['CREATED', 'SUBMITTED', 'RECEIVED', 'NEW', 'PARTIALLY_FILLED', 'FILLED', 'PENDING_CANCEL', 'PENDING_REPLACE', 'CANCELLED', 'REPLACED', 'REJECTED', 'EXPIRED', 'ASSIGNED', 'EXERCISED', 'CORRECTED'] | str
@@ -89,8 +89,8 @@ class FDXBrokerOrderEventDict(TypedDict, total=False):
 
 class FDXBrokerOrderFillDict(TypedDict, total=False):
     assetType: Literal['EQUITY', 'OPTION', 'CRYPTO', 'FOREX', 'FUTURE', 'FUTURE_OPTION', 'BOND', 'CFD', 'EVENT_CONTRACT'] | str
-    commission: str | Decimal | None
-    contractMultiplier: str | Decimal | None
+    commission: Decimal | None
+    contractMultiplier: Decimal | None
     executedAt: str
     executionId: str | None
     fillId: str
@@ -98,14 +98,14 @@ class FDXBrokerOrderFillDict(TypedDict, total=False):
     legId: str | None
     metadata: dict[str, Any] | None
     orderId: str
-    price: str | Decimal
-    quantity: str | Decimal
+    price: Decimal
+    quantity: Decimal
     quoteCurrency: str | None
     securityId: str
     securityIdType: Literal['SYMBOL', 'CUSIP', 'ISIN', 'CONTRACT_CODE'] | str
     side: Literal['BUY', 'SELL', 'UNKNOWN'] | str
-    tickSize: str | Decimal | None
-    tickValue: str | Decimal | None
+    tickSize: Decimal | None
+    tickValue: Decimal | None
     tradeId: str | None
     venue: str | None
 
@@ -113,36 +113,36 @@ class FDXBrokerOrderFillDict(TypedDict, total=False):
 class FDXBrokerPositionDict(TypedDict, total=False):
     accountId: str
     assetType: Literal['EQUITY', 'OPTION', 'CRYPTO', 'FOREX', 'FUTURE', 'FUTURE_OPTION', 'BOND', 'CFD', 'EVENT_CONTRACT'] | str
-    averageBuyPrice: str | Decimal | None
-    averageSellPrice: str | Decimal | None
+    averageBuyPrice: Decimal | None
+    averageSellPrice: Decimal | None
     brokerPositionId: str | None
     connectionId: str
-    costBasis: str | Decimal | None
-    costBasisWithCommission: str | Decimal | None
-    currentPrice: str | Decimal | None
+    costBasis: Decimal | None
+    costBasisWithCommission: Decimal | None
+    currentPrice: Decimal | None
     id: str
     instrument: FDXInstrumentDescriptorDict | None
     instrumentKey: str | None
     internalAccountId: str | None
-    marketValue: str | Decimal | None
+    marketValue: Decimal | None
     metadata: dict[str, Any] | None
     positionClosedAt: str | None
     positionCreatedAt: str | None
     positionGroupId: str | None
     positionUpdatedAt: str | None
     priceSource: str | None
-    quantity: str | Decimal
-    realizedProfitLoss: str | Decimal | None
-    realizedProfitLossPercent: str | Decimal | None
-    realizedProfitLossWithCommission: str | Decimal | None
+    quantity: Decimal
+    realizedProfitLoss: Decimal | None
+    realizedProfitLossPercent: Decimal | None
+    realizedProfitLossWithCommission: Decimal | None
     securityId: str
     securityIdType: Literal['SYMBOL', 'CUSIP', 'ISIN', 'CONTRACT_CODE'] | str
     side: Literal['LONG', 'SHORT', 'UNKNOWN'] | str | None
     snapshotDate: str | None
     status: Literal['OPEN', 'CLOSED'] | str | None
-    units: str | Decimal | None
-    unrealizedProfitLoss: str | Decimal | None
-    unrealizedProfitLossPercent: str | Decimal | None
+    units: Decimal | None
+    unrealizedProfitLoss: Decimal | None
+    unrealizedProfitLossPercent: Decimal | None
 
 
 class FDXFutureInstrumentDetailsDict(TypedDict, total=False):
@@ -184,7 +184,7 @@ class FDXOptionInstrumentDetailsDict(TypedDict, total=False):
     contractMultiplier: int
     expirationDate: str
     optionType: Literal['call', 'put']
-    strikePrice: str | Decimal
+    strikePrice: Decimal
     underlyingFinaticInstrumentId: str
     underlyingSymbol: str
 
@@ -223,7 +223,7 @@ class FDXPartialOptionInstrumentDetailsDict(TypedDict, total=False):
     contractMultiplier: int
     expirationDate: str
     optionType: Literal['call', 'put']
-    strikePrice: str | Decimal
+    strikePrice: Decimal
 
 
 class FDXSyncChangeCountsDict(TypedDict, total=False):

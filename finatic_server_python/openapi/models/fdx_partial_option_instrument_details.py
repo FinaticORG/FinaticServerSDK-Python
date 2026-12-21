@@ -14,14 +14,14 @@
 
 from __future__ import annotations
 from finatic_server_python.openapi import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import date
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
-from finatic_server_python.openapi.models.strikeprice import Strikeprice
+from typing import Any, ClassVar, Dict, List, Union
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,7 +32,7 @@ class FDXPartialOptionInstrumentDetails(BaseModel):
     contract_multiplier: StrictInt = Field(alias="contractMultiplier")
     expiration_date: date = Field(alias="expirationDate")
     option_type: StrictStr = Field(alias="optionType")
-    strike_price: Strikeprice = Field(alias="strikePrice")
+    strike_price: Decimal = Field(alias="strikePrice")
     __properties: ClassVar[List[str]] = ["contractMultiplier", "expirationDate", "optionType", "strikePrice"]
 
     @field_validator('option_type')
@@ -81,9 +81,6 @@ class FDXPartialOptionInstrumentDetails(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of strike_price
-        if self.strike_price:
-            _dict['strikePrice'] = self.strike_price.to_dict()
         return _dict
 
     @classmethod
@@ -99,6 +96,6 @@ class FDXPartialOptionInstrumentDetails(BaseModel):
             "contractMultiplier": obj.get("contractMultiplier"),
             "expirationDate": obj.get("expirationDate"),
             "optionType": obj.get("optionType"),
-            "strikePrice": Strikeprice.from_dict(obj["strikePrice"]) if obj.get("strikePrice") is not None else None
+            "strikePrice": obj.get("strikePrice")
         })
         return _obj

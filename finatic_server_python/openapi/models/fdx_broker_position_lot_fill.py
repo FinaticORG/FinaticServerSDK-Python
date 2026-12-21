@@ -14,17 +14,15 @@
 
 from __future__ import annotations
 from finatic_server_python.openapi import decimal_json
+from decimal import Decimal
 import pprint
 import re  # noqa: F401
 import json
 
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
-from finatic_server_python.openapi.models.commissionshare import Commissionshare
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server_python.openapi.models.fdx_instrument_descriptor import FDXInstrumentDescriptor
-from finatic_server_python.openapi.models.fillprice import Fillprice
-from finatic_server_python.openapi.models.fillquantity import Fillquantity
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -32,10 +30,10 @@ class FDXBrokerPositionLotFill(BaseModel):
     """
     FDX-style position lot fill schema.  Represents individual fills associated with position lots for tax lot tracking.
     """ # noqa: E501
-    commission_share: Optional[Commissionshare] = Field(default=None, alias="commissionShare")
+    commission_share: Optional[Decimal] = Field(default=None, alias="commissionShare")
     executed_at: datetime = Field(description="Execution timestamp", alias="executedAt")
-    fill_price: Fillprice = Field(alias="fillPrice")
-    fill_quantity: Fillquantity = Field(alias="fillQuantity")
+    fill_price: Decimal = Field(description="Fill price", alias="fillPrice")
+    fill_quantity: Decimal = Field(description="Fill quantity", alias="fillQuantity")
     instrument: Optional[FDXInstrumentDescriptor] = None
     lot_fill_id: StrictStr = Field(description="Lot fill identifier", alias="lotFillId")
     lot_id: StrictStr = Field(description="Associated position lot identifier", alias="lotId")
@@ -82,15 +80,6 @@ class FDXBrokerPositionLotFill(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of commission_share
-        if self.commission_share:
-            _dict['commissionShare'] = self.commission_share.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of fill_price
-        if self.fill_price:
-            _dict['fillPrice'] = self.fill_price.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of fill_quantity
-        if self.fill_quantity:
-            _dict['fillQuantity'] = self.fill_quantity.to_dict()
         # override the default output from pydantic by calling `to_dict()` of instrument
         if self.instrument:
             _dict['instrument'] = self.instrument.to_dict()
@@ -121,10 +110,10 @@ class FDXBrokerPositionLotFill(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "commissionShare": Commissionshare.from_dict(obj["commissionShare"]) if obj.get("commissionShare") is not None else None,
+            "commissionShare": obj.get("commissionShare"),
             "executedAt": obj.get("executedAt"),
-            "fillPrice": Fillprice.from_dict(obj["fillPrice"]) if obj.get("fillPrice") is not None else None,
-            "fillQuantity": Fillquantity.from_dict(obj["fillQuantity"]) if obj.get("fillQuantity") is not None else None,
+            "fillPrice": obj.get("fillPrice"),
+            "fillQuantity": obj.get("fillQuantity"),
             "instrument": FDXInstrumentDescriptor.from_dict(obj["instrument"]) if obj.get("instrument") is not None else None,
             "lotFillId": obj.get("lotFillId"),
             "lotId": obj.get("lotId"),
