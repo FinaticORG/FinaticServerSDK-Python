@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes (3.0)
+
+- Clean call shape, the same in every Finatic SDK: `finatic.orders.list(account_id)`, `finatic.webhooks.create(body)`, `finatic.users.offboard(user_id, idempotency_key=key)`. One group per resource replaces the `*_api` readers; names come from the shared rename map (`.github` `sdk-conformance/method-map.json`) applied when the spec is curated, and `tests/unit/test_call_shape.py` fails if a group or method is missing, extra or named differently.
+- A call returns the data itself. `success_data` / `success_meta` are removed; list calls return a `PagedList` and `page_meta(result)` reads the paging metadata and `result_warnings(result)` the API's non-fatal warnings. Errors still raise `ApiError`. Request bodies are named `body`. `paginate` takes the rows a list call returns.
+- Migration table for every operation: `MIGRATION.md` (2.x to 3.0).
+
 ## 2.0.0
 
 ### Breaking changes
@@ -57,12 +65,6 @@
 - **broker-matrix:** dispatch CI on the bot branch and enable auto-merge
 
 ### Notes
-
-### Breaking (3.0)
-
-- Clean call shape, the same in every Finatic SDK: `finatic.orders.list(account_id)`, `finatic.webhooks.create(body)`, `finatic.users.offboard(user_id, idempotency_key=key)`. One group per resource replaces the `*_api` readers; names come from the shared rename map (`.github` `sdk-conformance/method-map.json`) applied when the spec is curated, and `tests/unit/test_call_shape.py` fails if a group or method is missing, extra or named differently.
-- A call returns the data itself. `success_data` / `success_meta` are removed; list calls return a `PagedList` and `page_meta(result)` reads the paging metadata. Errors still raise `ApiError`. Request bodies are named `body`. `paginate` takes the rows a list call returns.
-- Migration table for every operation: `MIGRATION.md` (2.x to 3.0).
 
 ### Structure
 
