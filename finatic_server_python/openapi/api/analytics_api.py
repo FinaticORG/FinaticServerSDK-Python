@@ -50,6 +50,7 @@ class AnalyticsApi:
     async def allocation(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -138,6 +139,7 @@ class AnalyticsApi:
     async def allocation_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -226,6 +228,7 @@ class AnalyticsApi:
     async def allocation_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -397,6 +400,7 @@ class AnalyticsApi:
     async def behavior(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -484,6 +488,7 @@ class AnalyticsApi:
     async def behavior_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -571,6 +576,7 @@ class AnalyticsApi:
     async def behavior_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -750,6 +756,7 @@ class AnalyticsApi:
     async def concentration(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -837,6 +844,7 @@ class AnalyticsApi:
     async def concentration_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -924,6 +932,7 @@ class AnalyticsApi:
     async def concentration_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[date], Field(description="Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today.")] = None,
         top: Annotated[Optional[Annotated[int, Field(le=25, strict=True, ge=1)]], Field(description="How many of the largest symbols the top-N share covers (default 5, at most 25).")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -1094,6 +1103,7 @@ class AnalyticsApi:
     async def realized_pnl(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
@@ -1186,6 +1196,7 @@ class AnalyticsApi:
     async def realized_pnl_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
@@ -1278,6 +1289,7 @@ class AnalyticsApi:
     async def realized_pnl_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         end_date: Annotated[Optional[date], Field(description="Realized P&L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all).")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
@@ -1467,6 +1479,7 @@ class AnalyticsApi:
     async def risk_adjusted(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
@@ -1558,6 +1571,7 @@ class AnalyticsApi:
     async def risk_adjusted_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
@@ -1649,6 +1663,7 @@ class AnalyticsApi:
     async def risk_adjusted_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         risk_free_rate: Annotated[Optional[Union[Annotated[float, Field(le=1, strict=True, ge=0)], Annotated[int, Field(le=1, strict=True, ge=0)]]], Field(description="Annual risk-free rate as a fraction (0.04 = 4%) for Sharpe and Sortino. Defaults to the platform's configured constant (see riskFreeRate.source in the response).")] = None,
@@ -1837,6 +1852,7 @@ class AnalyticsApi:
     async def value_history(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
@@ -1929,6 +1945,7 @@ class AnalyticsApi:
     async def value_history_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,
@@ -2021,6 +2038,7 @@ class AnalyticsApi:
     async def value_history_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[date], Field(description="First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history.")] = None,
         end_date: Annotated[Optional[date], Field(description="Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot.")] = None,
         base_currency: Annotated[Optional[StrictStr], Field(description="Optional ISO 4217 code (for example USD). Adds `converted`: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null.")] = None,

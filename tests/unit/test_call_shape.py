@@ -110,9 +110,9 @@ def test_parameters_are_the_maps_positional_list_then_optional_keywords(
         assert p.default is inspect.Parameter.empty, f"{group}.{method}: {p.name} must be required"
     required_options = [p for p in params[len(expected) :] if p.default is inspect.Parameter.empty]
     for p in params[len(expected) :]:
-        assert p.kind is not inspect.Parameter.VAR_POSITIONAL
+        assert p.kind is inspect.Parameter.KEYWORD_ONLY, f"{group}.{method}: {p.name} must be keyword-only"
     if entry["optionsRequired"]:
-        # The API requires an Idempotency-Key: leaving it out is a TypeError, not a 400.
+        # The API requires an Idempotency-Key: leaving it out fails at call time, not with a 400.
         assert [p.name for p in required_options] == ["idempotency_key"]
         assert required_options[0].kind is inspect.Parameter.KEYWORD_ONLY
     else:

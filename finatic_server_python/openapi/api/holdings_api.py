@@ -47,6 +47,7 @@ class HoldingsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         var_from: Annotated[datetime, Field(description="Start of the span (exclusive).")],
+        *,
         to: Annotated[Optional[datetime], Field(description="End of the span (inclusive); defaults to now.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -135,6 +136,7 @@ class HoldingsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         var_from: Annotated[datetime, Field(description="Start of the span (exclusive).")],
+        *,
         to: Annotated[Optional[datetime], Field(description="End of the span (inclusive); defaults to now.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -223,6 +225,7 @@ class HoldingsApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         var_from: Annotated[datetime, Field(description="Start of the span (exclusive).")],
+        *,
         to: Annotated[Optional[datetime], Field(description="End of the span (inclusive); defaults to now.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -402,6 +405,7 @@ class HoldingsApi:
     async def list(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[datetime], Field(description="Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -486,6 +490,7 @@ class HoldingsApi:
     async def list_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[datetime], Field(description="Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -570,6 +575,7 @@ class HoldingsApi:
     async def list_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         as_of: Annotated[Optional[datetime], Field(description="Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[

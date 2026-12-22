@@ -46,11 +46,11 @@ class AccountGrantsApi:
     async def batch_revoke(
         self,
         body: FDXAccountGrantBatchRevoke,
+        *,
+        idempotency_key: StrictStr,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
-        *,
-        idempotency_key: StrictStr,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -139,11 +139,11 @@ class AccountGrantsApi:
     async def batch_revoke_with_http_info(
         self,
         body: FDXAccountGrantBatchRevoke,
+        *,
+        idempotency_key: StrictStr,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
-        *,
-        idempotency_key: StrictStr,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -232,11 +232,11 @@ class AccountGrantsApi:
     async def batch_revoke_without_preload_content(
         self,
         body: FDXAccountGrantBatchRevoke,
+        *,
+        idempotency_key: StrictStr,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
-        *,
-        idempotency_key: StrictStr,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -411,6 +411,7 @@ class AccountGrantsApi:
     async def get(
         self,
         grant_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -491,6 +492,7 @@ class AccountGrantsApi:
     async def get_with_http_info(
         self,
         grant_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -571,6 +573,7 @@ class AccountGrantsApi:
     async def get_without_preload_content(
         self,
         grant_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -714,6 +717,7 @@ class AccountGrantsApi:
     @validate_call
     async def list(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -790,6 +794,7 @@ class AccountGrantsApi:
     @validate_call
     async def list_with_http_info(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -866,6 +871,7 @@ class AccountGrantsApi:
     @validate_call
     async def list_without_preload_content(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1004,6 +1010,7 @@ class AccountGrantsApi:
     async def revoke(
         self,
         grant_id: UUID,
+        *,
         idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
@@ -1096,6 +1103,7 @@ class AccountGrantsApi:
     async def revoke_with_http_info(
         self,
         grant_id: UUID,
+        *,
         idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
@@ -1188,6 +1196,7 @@ class AccountGrantsApi:
     async def revoke_without_preload_content(
         self,
         grant_id: UUID,
+        *,
         idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
@@ -1354,6 +1363,7 @@ class AccountGrantsApi:
         self,
         grant_id: UUID,
         body: FDXAccountGrantUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1438,6 +1448,7 @@ class AccountGrantsApi:
         self,
         grant_id: UUID,
         body: FDXAccountGrantUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1522,6 +1533,7 @@ class AccountGrantsApi:
         self,
         grant_id: UUID,
         body: FDXAccountGrantUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,

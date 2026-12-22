@@ -45,6 +45,7 @@ class FillsApi:
     async def list(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[datetime], Field(description="Inclusive ISO-8601 lower bound on executedAt.")] = None,
         end_date: Annotated[Optional[datetime], Field(description="Exclusive ISO-8601 upper bound on executedAt.")] = None,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
@@ -141,6 +142,7 @@ class FillsApi:
     async def list_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[datetime], Field(description="Inclusive ISO-8601 lower bound on executedAt.")] = None,
         end_date: Annotated[Optional[datetime], Field(description="Exclusive ISO-8601 upper bound on executedAt.")] = None,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
@@ -237,6 +239,7 @@ class FillsApi:
     async def list_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         start_date: Annotated[Optional[datetime], Field(description="Inclusive ISO-8601 lower bound on executedAt.")] = None,
         end_date: Annotated[Optional[datetime], Field(description="Exclusive ISO-8601 upper bound on executedAt.")] = None,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,

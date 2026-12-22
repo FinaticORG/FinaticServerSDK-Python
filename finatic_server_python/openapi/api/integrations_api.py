@@ -42,6 +42,7 @@ class IntegrationsApi:
     @validate_call
     async def list(
         self,
+        *,
         environment: Annotated[Optional[Any], Field(description="Finatic catalog environment.")] = None,
         if_none_match: Optional[List[StrictStr]] = None,
         _request_timeout: Union[
@@ -124,6 +125,7 @@ class IntegrationsApi:
     @validate_call
     async def list_with_http_info(
         self,
+        *,
         environment: Annotated[Optional[Any], Field(description="Finatic catalog environment.")] = None,
         if_none_match: Optional[List[StrictStr]] = None,
         _request_timeout: Union[
@@ -206,6 +208,7 @@ class IntegrationsApi:
     @validate_call
     async def list_without_preload_content(
         self,
+        *,
         environment: Annotated[Optional[Any], Field(description="Finatic catalog environment.")] = None,
         if_none_match: Optional[List[StrictStr]] = None,
         _request_timeout: Union[
@@ -354,6 +357,7 @@ class IntegrationsApi:
     async def order_schema(
         self,
         broker: Annotated[StrictStr, Field(description="Integration id, e.g. robinhood or tasty_trade.")],
+        *,
         action: Annotated[Optional[StrictStr], Field(description="Order action the schema describes.")] = None,
         asset_type: Annotated[Optional[StrictStr], Field(description="Only this asset type, e.g. equity_option (place only).")] = None,
         _request_timeout: Union[
@@ -438,6 +442,7 @@ class IntegrationsApi:
     async def order_schema_with_http_info(
         self,
         broker: Annotated[StrictStr, Field(description="Integration id, e.g. robinhood or tasty_trade.")],
+        *,
         action: Annotated[Optional[StrictStr], Field(description="Order action the schema describes.")] = None,
         asset_type: Annotated[Optional[StrictStr], Field(description="Only this asset type, e.g. equity_option (place only).")] = None,
         _request_timeout: Union[
@@ -522,6 +527,7 @@ class IntegrationsApi:
     async def order_schema_without_preload_content(
         self,
         broker: Annotated[StrictStr, Field(description="Integration id, e.g. robinhood or tasty_trade.")],
+        *,
         action: Annotated[Optional[StrictStr], Field(description="Order action the schema describes.")] = None,
         asset_type: Annotated[Optional[StrictStr], Field(description="Only this asset type, e.g. equity_option (place only).")] = None,
         _request_timeout: Union[

@@ -50,10 +50,10 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -143,10 +143,10 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -236,10 +236,10 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -404,6 +404,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -488,6 +489,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -572,6 +574,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -723,6 +726,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -815,6 +819,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -907,6 +912,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -1076,6 +1082,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1160,6 +1167,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1244,6 +1252,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1394,6 +1403,7 @@ class OrdersApi:
     async def list(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
@@ -1498,6 +1508,7 @@ class OrdersApi:
     async def list_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
@@ -1602,6 +1613,7 @@ class OrdersApi:
     async def list_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
@@ -1802,9 +1814,9 @@ class OrdersApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         body: AccountOrderCommandRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1895,9 +1907,9 @@ class OrdersApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         body: AccountOrderCommandRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1988,9 +2000,9 @@ class OrdersApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
         body: AccountOrderCommandRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2166,9 +2178,9 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         body: AccountOrderCommandRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2255,9 +2267,9 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         body: AccountOrderCommandRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2344,9 +2356,9 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         body: AccountOrderCommandRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2516,6 +2528,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         action: Annotated[StrictStr, Field(description="Order command action: place, modify, or cancel.")],
+        *,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2604,6 +2617,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         action: Annotated[StrictStr, Field(description="Order command action: place, modify, or cancel.")],
+        *,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -2692,6 +2706,7 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         action: Annotated[StrictStr, Field(description="Order command action: place, modify, or cancel.")],
+        *,
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[

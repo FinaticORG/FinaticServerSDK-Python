@@ -46,9 +46,9 @@ class UsersApi:
     async def offboard(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -131,9 +131,9 @@ class UsersApi:
     async def offboard_with_http_info(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -216,9 +216,9 @@ class UsersApi:
     async def offboard_without_preload_content(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -369,9 +369,9 @@ class UsersApi:
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
         body: BrokerConnectionOffboardingRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -458,9 +458,9 @@ class UsersApi:
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
         body: BrokerConnectionOffboardingRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -547,9 +547,9 @@ class UsersApi:
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
         body: BrokerConnectionOffboardingRequest,
-        x_finatic_environment: Optional[StrictStr] = None,
         *,
         idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")],
+        x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],

@@ -1,18 +1,23 @@
-{{! Upstream openapi-generator v7.18.0 python partial_api_args.mustache. Only delta: parameters flagged x-finatic-required (the Idempotency-Key header) are required keyword-only arguments after `*`, so leaving one out is a TypeError at call time. Re-extract and re-apply when the generator version changes. }}(
+{{! Upstream openapi-generator v7.18.0 python partial_api_args.mustache. Only delta: the call shape every Finatic SDK shares. Required parameters are positional (path ids, other required parameters, the required body); a bare `*` follows, so every option is keyword-only. A parameter flagged x-finatic-required (the Idempotency-Key header) is a required keyword-only argument without a default: leaving it out fails at call time (pydantic ValidationError, a ValueError, naming the argument) instead of with a 400. Re-extract and re-apply when the generator version changes. }}(
         self,
         {{#allParams}}
+        {{#required}}
         {{^vendorExtensions.x-finatic-required}}
-        {{paramName}}: {{{vendorExtensions.x-py-typing}}}{{^required}} = None{{/required}},
+        {{paramName}}: {{{vendorExtensions.x-py-typing}}},
         {{/vendorExtensions.x-finatic-required}}
+        {{/required}}
         {{/allParams}}
-        {{#vendorExtensions.x-finatic-options-required}}
         *,
         {{#allParams}}
         {{#vendorExtensions.x-finatic-required}}
         {{paramName}}: {{{vendorExtensions.x-py-typing}}},
         {{/vendorExtensions.x-finatic-required}}
         {{/allParams}}
-        {{/vendorExtensions.x-finatic-options-required}}
+        {{#allParams}}
+        {{^required}}
+        {{paramName}}: {{{vendorExtensions.x-py-typing}}} = None,
+        {{/required}}
+        {{/allParams}}
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],

@@ -8,6 +8,7 @@ reachable through :func:`page_meta`.
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Mapping
 from typing import Any, Generic, TypeVar
 
@@ -24,6 +25,25 @@ class PagedList(list[T], Generic[T]):
     def __init__(self, rows: Any = (), meta: Mapping[str, Any] | None = None) -> None:
         super().__init__(rows)
         self.meta = dict(meta or {})
+
+
+# Non-fatal API warnings of a result. Generated models reject unknown attributes and plain values
+# cannot carry any, so the warnings live beside the result (keyed by identity, dropped with it).
+_WARNINGS: dict[int, tuple[weakref.ref[Any], list[Any]]] = {}
+
+
+def attach_warnings(result: Any, warnings: list[Any]) -> None:
+    try:
+        key = id(result)
+        _WARNINGS[key] = (weakref.ref(result, lambda _ref, k=key: _WARNINGS.pop(k, None)), warnings)
+    except TypeError:  # None, str, int, dict: nothing to attach to
+        return
+
+
+def result_warnings(result: Any) -> list[Any]:
+    """Non-fatal warnings the API attached to a result (models and lists), or ``[]``."""
+    entry = _WARNINGS.get(id(result))
+    return list(entry[1]) if entry is not None and entry[0]() is result else []
 
 
 def page_meta(result: Any) -> dict[str, Any]:
@@ -56,22 +76,34 @@ def envelope_error(envelope: Any) -> ApiError | None:
 
 
 def is_envelope(body: Any) -> bool:
-    return isinstance(body, Mapping) and ("success" in body or "error" in body)
+    """An object with ``success``, or with an ``error`` object (anything else passes through unchanged)."""
+    return isinstance(body, Mapping) and ("success" in body or isinstance(body.get("error"), Mapping))
 
 
-def unwrap(body: Any) -> tuple[Any, dict[str, Any]]:
-    """``(success.data, success.meta)`` of a parsed wire envelope.
+def unwrap(body: Any, status: int | None = 200) -> tuple[Any, dict[str, Any], list[Any]]:
+    """``(success.data, success.meta, warnings)`` of a parsed wire envelope.
 
-    Raises :class:`ApiError` when the envelope carries an error. A body that is not
-    an envelope is returned unchanged with no metadata.
+    Raises :class:`ApiError` (with the HTTP ``status``) when the envelope carries an error, or
+    carries neither ``success`` nor ``error``. A body that is not an envelope is returned unchanged.
     """
     if not is_envelope(body):
-        return body, {}
+        return body, {}, []
     error = envelope_error(body)
     if error is not None:
+        if error.status_code is None:
+            error.status_code = status
         raise error
     success = body.get("success")
     if not isinstance(success, Mapping):
-        return None, {}
+        raise ApiError(
+            "Response carried neither success nor error",
+            status,
+            trace_id=_trace_id(body),
+        )
     meta = success.get("meta")
-    return success.get("data"), dict(meta) if isinstance(meta, Mapping) else {}
+    warning = body.get("warning") or body.get("warnings")
+    return (
+        success.get("data"),
+        dict(meta) if isinstance(meta, Mapping) else {},
+        list(warning) if isinstance(warning, list) else [],
+    )

@@ -47,6 +47,7 @@ class SessionApi:
     @validate_call
     async def init(
         self,
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -123,6 +124,7 @@ class SessionApi:
     @validate_call
     async def init_with_http_info(
         self,
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -199,6 +201,7 @@ class SessionApi:
     @validate_call
     async def init_without_preload_content(
         self,
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -336,6 +339,7 @@ class SessionApi:
     async def portal_url(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -416,6 +420,7 @@ class SessionApi:
     async def portal_url_with_http_info(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -496,6 +501,7 @@ class SessionApi:
     async def portal_url_without_preload_content(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -640,6 +646,7 @@ class SessionApi:
     async def start(
         self,
         one_time_token: Annotated[StrictStr, Field(description="One-time use token obtained from init_session endpoint to authenticate and start the session")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         body: Annotated[Optional[SessionStartRequest], Field(description="Session start request containing optional user ID to associate with the session")] = None,
         _request_timeout: Union[
@@ -724,6 +731,7 @@ class SessionApi:
     async def start_with_http_info(
         self,
         one_time_token: Annotated[StrictStr, Field(description="One-time use token obtained from init_session endpoint to authenticate and start the session")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         body: Annotated[Optional[SessionStartRequest], Field(description="Session start request containing optional user ID to associate with the session")] = None,
         _request_timeout: Union[
@@ -808,6 +816,7 @@ class SessionApi:
     async def start_without_preload_content(
         self,
         one_time_token: Annotated[StrictStr, Field(description="One-time use token obtained from init_session endpoint to authenticate and start the session")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         body: Annotated[Optional[SessionStartRequest], Field(description="Session start request containing optional user ID to associate with the session")] = None,
         _request_timeout: Union[
@@ -970,6 +979,7 @@ class SessionApi:
     async def user(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -1050,6 +1060,7 @@ class SessionApi:
     async def user_with_http_info(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,
@@ -1130,6 +1141,7 @@ class SessionApi:
     async def user_without_preload_content(
         self,
         session_id: Annotated[StrictStr, Field(description="Session ID")],
+        *,
         x_finatic_environment: Annotated[Optional[FinaticEnvironment], Field(description="Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted.")] = None,
         _request_timeout: Union[
             None,

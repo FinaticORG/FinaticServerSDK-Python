@@ -42,6 +42,7 @@ class RealtimeApi:
     @validate_call
     async def create_ticket(
         self,
+        *,
         purpose: Annotated[Optional[StrictStr], Field(description="`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -122,6 +123,7 @@ class RealtimeApi:
     @validate_call
     async def create_ticket_with_http_info(
         self,
+        *,
         purpose: Annotated[Optional[StrictStr], Field(description="`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -202,6 +204,7 @@ class RealtimeApi:
     @validate_call
     async def create_ticket_without_preload_content(
         self,
+        *,
         purpose: Annotated[Optional[StrictStr], Field(description="`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[

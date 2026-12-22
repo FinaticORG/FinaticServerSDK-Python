@@ -69,7 +69,7 @@ await finatic.users.offboard(user_id, idempotency_key=key)
 ```
 
 A call returns the data itself; a failed call **raises `ApiError`**. Paging metadata of a list
-call stays reachable: `page_meta(orders)` gives `has_more` / `next_page_token` / `next_offset`.
+call stays reachable: `page_meta(orders)` gives `has_more` / `next_page_token` / `next_offset`. Non-fatal API warnings are read with `result_warnings(orders)` (`[]` when none).
 
 The hand-written helpers on `FinaticServer` cover what generation cannot:
 `get_token`, `start_session`, `get_portal_url`, `create/modify/cancel_account_order`,

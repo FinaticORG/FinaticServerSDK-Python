@@ -270,12 +270,25 @@ def test_page_meta_reads_list_results_and_plain_pages() -> None:
 def test_unwrap_returns_data_and_raises_on_error() -> None:
     from finatic_server_python.helpers.envelope import unwrap
 
-    assert unwrap({"success": {"data": [1], "meta": {"has_more": False}}}) == ([1], {"has_more": False})
-    assert unwrap({"success": None}) == (None, {})
-    assert unwrap([1, 2]) == ([1, 2], {})
+    assert unwrap({"success": {"data": [1], "meta": {"has_more": False}}}) == ([1], {"has_more": False}, [])
+    assert unwrap({"success": {"data": 1}, "warning": ["w"]}) == (1, {}, ["w"])
+    assert unwrap([1, 2]) == ([1, 2], {}, [])
     with pytest.raises(ApiError) as info:
         unwrap({"error": {"code": "X", "message": "m"}, "trace_id": "t1"})
-    assert info.value.code == "X" and info.value.trace_id == "t1"
+    assert info.value.code == "X" and info.value.trace_id == "t1" and info.value.status_code == 200
+    with pytest.raises(ApiError) as neither:  # neither success nor error is a failure, never None
+        unwrap({"success": None, "trace_id": "t2"})
+    assert neither.value.trace_id == "t2" and neither.value.status_code == 200
+
+
+def test_result_warnings_follow_the_result() -> None:
+    from finatic_server_python import PagedList, result_warnings
+    from finatic_server_python.helpers.envelope import attach_warnings
+
+    rows = PagedList([1], {})
+    attach_warnings(rows, ["careful"])
+    assert result_warnings(rows) == ["careful"]
+    assert result_warnings(PagedList([1], {})) == [] and result_warnings(None) == []
 
 
 def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:

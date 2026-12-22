@@ -45,6 +45,7 @@ class AccountsApi:
     async def get(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -125,6 +126,7 @@ class AccountsApi:
     async def get_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -205,6 +207,7 @@ class AccountsApi:
     async def get_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -348,6 +351,7 @@ class AccountsApi:
     @validate_call
     async def list(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -424,6 +428,7 @@ class AccountsApi:
     @validate_call
     async def list_with_http_info(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -500,6 +505,7 @@ class AccountsApi:
     @validate_call
     async def list_without_preload_content(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -638,6 +644,7 @@ class AccountsApi:
     async def risk_status(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -718,6 +725,7 @@ class AccountsApi:
     async def risk_status_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -798,6 +806,7 @@ class AccountsApi:
     async def risk_status_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,

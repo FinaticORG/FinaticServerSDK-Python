@@ -14,8 +14,8 @@ OpenAPI spec the SDK is generated from.
 | returns a typed envelope; `success_data(result)` or `result.success.data` | returns **the data itself**: `orders = await finatic.orders.list(account_id)` |
 | `result.success.meta` | `page_meta(result)` (`has_more`, `next_page_token`, `next_offset`, `limit`); a list result is a `PagedList` (a `list` with `.meta`) |
 | `success_data`, `success_meta` | removed. `page_meta` and `PagedList` are exported from `finatic_server_python` |
+| `result.warning` | `result_warnings(result)` returns the API's non-fatal warnings (`[]` when none). A response with neither `success` nor `error` raises `ApiError`; a 2xx error envelope raises with status 200 |
 | `webhooks_api.create_webhook_subscription(fDX_webhook_subscription_create)` | `webhooks.create(body)`: request bodies are always called `body` |
-| `orders.place(account_id, idempotency_key, body)` (the first 3.0 draft) | `orders.place(account_id, body, idempotency_key=...)`: positional ids and body first, then keyword options |
 | `finatic.realtime_api.create_realtime_ticket()` | not public; `finatic.realtime()` is the realtime helper |
 | `finatic.user_lifecycle_api` | `finatic.users` |
 | `FinaticServer.get_account_risk_status`, `create/modify/cancel_account_order`, `iterate_*`, `paginate`, `start_session`, `get_portal_url`, `get_session_user`, `get_token`, `realtime` | unchanged (hand-written helpers keep their names) |

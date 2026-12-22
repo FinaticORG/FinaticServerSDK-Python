@@ -44,6 +44,7 @@ class TransactionsApi:
     async def list(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
@@ -144,6 +145,7 @@ class TransactionsApi:
     async def list_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,
@@ -244,6 +246,7 @@ class TransactionsApi:
     async def list_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
+        *,
         limit: Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]] = None,
         offset: Annotated[Optional[Annotated[int, Field(strict=True, ge=0)]], Field(description="Deprecated: use pageToken (meta.next_page_token). Still accepted.")] = None,
         sync_batch_id: Optional[UUID] = None,

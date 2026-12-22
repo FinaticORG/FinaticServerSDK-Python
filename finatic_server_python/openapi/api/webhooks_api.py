@@ -48,6 +48,7 @@ class WebhooksApi:
     @validate_call
     async def catalog(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -124,6 +125,7 @@ class WebhooksApi:
     @validate_call
     async def catalog_with_http_info(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -200,6 +202,7 @@ class WebhooksApi:
     @validate_call
     async def catalog_without_preload_content(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -336,6 +339,7 @@ class WebhooksApi:
     async def create(
         self,
         body: FDXWebhookSubscriptionCreate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -416,6 +420,7 @@ class WebhooksApi:
     async def create_with_http_info(
         self,
         body: FDXWebhookSubscriptionCreate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -496,6 +501,7 @@ class WebhooksApi:
     async def create_without_preload_content(
         self,
         body: FDXWebhookSubscriptionCreate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -654,6 +660,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         redelivery_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -738,6 +745,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         redelivery_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -822,6 +830,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         redelivery_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -971,6 +980,7 @@ class WebhooksApi:
     @validate_call
     async def list(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1047,6 +1057,7 @@ class WebhooksApi:
     @validate_call
     async def list_with_http_info(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1123,6 +1134,7 @@ class WebhooksApi:
     @validate_call
     async def list_without_preload_content(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1261,6 +1273,7 @@ class WebhooksApi:
     async def list_redeliveries(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1341,6 +1354,7 @@ class WebhooksApi:
     async def list_redeliveries_with_http_info(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1421,6 +1435,7 @@ class WebhooksApi:
     async def list_redeliveries_without_preload_content(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1564,6 +1579,7 @@ class WebhooksApi:
     @validate_call
     async def payload_schema(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1640,6 +1656,7 @@ class WebhooksApi:
     @validate_call
     async def payload_schema_with_http_info(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1716,6 +1733,7 @@ class WebhooksApi:
     @validate_call
     async def payload_schema_without_preload_content(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1853,6 +1871,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         body: FDXWebhookRedeliveryCreate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1937,6 +1956,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         body: FDXWebhookRedeliveryCreate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2021,6 +2041,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         body: FDXWebhookRedeliveryCreate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2184,6 +2205,7 @@ class WebhooksApi:
     async def resume(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2264,6 +2286,7 @@ class WebhooksApi:
     async def resume_with_http_info(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2344,6 +2367,7 @@ class WebhooksApi:
     async def resume_without_preload_content(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2488,6 +2512,7 @@ class WebhooksApi:
     async def revoke(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2568,6 +2593,7 @@ class WebhooksApi:
     async def revoke_with_http_info(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2648,6 +2674,7 @@ class WebhooksApi:
     async def revoke_without_preload_content(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2792,6 +2819,7 @@ class WebhooksApi:
     async def rotate_secret(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         body: Optional[FDXWebhookSecretRotate] = None,
         _request_timeout: Union[
@@ -2876,6 +2904,7 @@ class WebhooksApi:
     async def rotate_secret_with_http_info(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         body: Optional[FDXWebhookSecretRotate] = None,
         _request_timeout: Union[
@@ -2960,6 +2989,7 @@ class WebhooksApi:
     async def rotate_secret_without_preload_content(
         self,
         subscription_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         body: Optional[FDXWebhookSecretRotate] = None,
         _request_timeout: Union[
@@ -3125,6 +3155,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         body: FDXWebhookSubscriptionUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3209,6 +3240,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         body: FDXWebhookSubscriptionUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -3293,6 +3325,7 @@ class WebhooksApi:
         self,
         subscription_id: UUID,
         body: FDXWebhookSubscriptionUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
