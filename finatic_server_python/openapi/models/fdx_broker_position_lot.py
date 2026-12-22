@@ -37,22 +37,22 @@ class FDXBrokerPositionLot(BaseModel):
     asset_type: Assettype = Field(alias="assetType")
     close_price_avg: Optional[Decimal] = Field(default=None, alias="closePriceAvg")
     closed_at: Optional[datetime] = Field(default=None, alias="closedAt")
-    closed_quantity: Decimal = Field(description="Closed quantity", alias="closedQuantity")
+    closed_quantity: Optional[Decimal] = Field(default=None, alias="closedQuantity")
     connection_id: Optional[StrictStr] = Field(default=None, alias="connectionId")
-    cost_basis: Decimal = Field(description="Lot cost basis", alias="costBasis")
-    cost_basis_with_commission: Decimal = Field(description="Cost basis with commissions", alias="costBasisWithCommission")
+    cost_basis: Optional[Decimal] = Field(default=None, alias="costBasis")
+    cost_basis_with_commission: Optional[Decimal] = Field(default=None, alias="costBasisWithCommission")
     instrument: Optional[FDXInstrumentDescriptor] = None
     internal_account_id: Optional[StrictStr] = Field(default=None, alias="internalAccountId")
     lot_id: StrictStr = Field(description="Lot identifier", alias="lotId")
     metadata: Optional[Dict[str, Any]] = None
-    open_price: Decimal = Field(description="Lot open price", alias="openPrice")
-    open_quantity: Decimal = Field(description="Original lot quantity", alias="openQuantity")
+    open_price: Optional[Decimal] = Field(default=None, alias="openPrice")
+    open_quantity: Optional[Decimal] = Field(default=None, alias="openQuantity")
     opened_at: datetime = Field(description="When lot was opened", alias="openedAt")
     position_id: Optional[StrictStr] = Field(default=None, alias="positionId")
     position_lot_fills: Optional[List[FDXBrokerPositionLotFill]] = Field(default=None, description="Fills associated with this lot", alias="positionLotFills")
-    realized_profit_loss: Decimal = Field(description="Realized profit/loss", alias="realizedProfitLoss")
-    realized_profit_loss_with_commission: Decimal = Field(description="Realized P&L with commissions", alias="realizedProfitLossWithCommission")
-    remaining_quantity: Decimal = Field(description="Remaining open quantity", alias="remainingQuantity")
+    realized_profit_loss: Optional[Decimal] = Field(default=None, alias="realizedProfitLoss")
+    realized_profit_loss_with_commission: Optional[Decimal] = Field(default=None, alias="realizedProfitLossWithCommission")
+    remaining_quantity: Optional[Decimal] = Field(default=None, alias="remainingQuantity")
     security_id: StrictStr = Field(description="Security identifier", alias="securityId")
     side: Optional[Side2] = None
     __properties: ClassVar[List[str]] = ["accountId", "assetType", "closePriceAvg", "closedAt", "closedQuantity", "connectionId", "costBasis", "costBasisWithCommission", "instrument", "internalAccountId", "lotId", "metadata", "openPrice", "openQuantity", "openedAt", "positionId", "positionLotFills", "realizedProfitLoss", "realizedProfitLossWithCommission", "remainingQuantity", "securityId", "side"]
@@ -122,10 +122,25 @@ class FDXBrokerPositionLot(BaseModel):
         if self.closed_at is None and "closed_at" in self.model_fields_set:
             _dict['closedAt'] = None
 
+        # set to None if closed_quantity (nullable) is None
+        # and model_fields_set contains the field
+        if self.closed_quantity is None and "closed_quantity" in self.model_fields_set:
+            _dict['closedQuantity'] = None
+
         # set to None if connection_id (nullable) is None
         # and model_fields_set contains the field
         if self.connection_id is None and "connection_id" in self.model_fields_set:
             _dict['connectionId'] = None
+
+        # set to None if cost_basis (nullable) is None
+        # and model_fields_set contains the field
+        if self.cost_basis is None and "cost_basis" in self.model_fields_set:
+            _dict['costBasis'] = None
+
+        # set to None if cost_basis_with_commission (nullable) is None
+        # and model_fields_set contains the field
+        if self.cost_basis_with_commission is None and "cost_basis_with_commission" in self.model_fields_set:
+            _dict['costBasisWithCommission'] = None
 
         # set to None if instrument (nullable) is None
         # and model_fields_set contains the field
@@ -142,10 +157,35 @@ class FDXBrokerPositionLot(BaseModel):
         if self.metadata is None and "metadata" in self.model_fields_set:
             _dict['metadata'] = None
 
+        # set to None if open_price (nullable) is None
+        # and model_fields_set contains the field
+        if self.open_price is None and "open_price" in self.model_fields_set:
+            _dict['openPrice'] = None
+
+        # set to None if open_quantity (nullable) is None
+        # and model_fields_set contains the field
+        if self.open_quantity is None and "open_quantity" in self.model_fields_set:
+            _dict['openQuantity'] = None
+
         # set to None if position_id (nullable) is None
         # and model_fields_set contains the field
         if self.position_id is None and "position_id" in self.model_fields_set:
             _dict['positionId'] = None
+
+        # set to None if realized_profit_loss (nullable) is None
+        # and model_fields_set contains the field
+        if self.realized_profit_loss is None and "realized_profit_loss" in self.model_fields_set:
+            _dict['realizedProfitLoss'] = None
+
+        # set to None if realized_profit_loss_with_commission (nullable) is None
+        # and model_fields_set contains the field
+        if self.realized_profit_loss_with_commission is None and "realized_profit_loss_with_commission" in self.model_fields_set:
+            _dict['realizedProfitLossWithCommission'] = None
+
+        # set to None if remaining_quantity (nullable) is None
+        # and model_fields_set contains the field
+        if self.remaining_quantity is None and "remaining_quantity" in self.model_fields_set:
+            _dict['remainingQuantity'] = None
 
         # set to None if side (nullable) is None
         # and model_fields_set contains the field
