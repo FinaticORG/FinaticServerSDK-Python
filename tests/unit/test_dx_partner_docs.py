@@ -24,7 +24,7 @@ def test_readme_uses_published_v1_methods() -> None:
         ), f"README still documents unpublished API: {snippet}"
     assert "finatic.get_token()" in readme
     assert "finatic.get_portal_url" in readme
-    assert "accounts_api.list_accounts()" in readme
+    assert "accounts.list()" in readme
     assert "finatic.v1" not in readme and "MIGRATION.md" in readme
     assert (
         "https://github.com/FinaticORG/FinaticClientSDK/blob/develop/README.md"
@@ -67,7 +67,7 @@ def test_readme_guards_authenticated_session_before_account_reads() -> None:
         "authed = await finatic.start_session(user_id=portal_user_id)"
     )
     account_read = readme.index(
-        "accounts = success_data(await finatic.accounts_api.list_accounts())"
+        "accounts = await finatic.accounts.list() or []"
     )
     authenticated_session_guard = readme.index('if not authed.get("authenticated"):')
     assert authenticated_session < authenticated_session_guard < account_read

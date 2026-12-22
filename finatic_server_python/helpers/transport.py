@@ -2,8 +2,9 @@
 
 ``FinaticApiClient`` subclasses the generated ``ApiClient`` and adds, in one
 place, what the generated layer does not: the SDK version header, retry policy
-(see :mod:`.retry`) and error normalization (every non-2xx answer raises
-:class:`~.errors.ApiError`).
+(see :mod:`.retry`), error normalization (every non-2xx answer raises
+:class:`~.errors.ApiError`) and envelope unwrapping (a call returns ``success.data``;
+an ``error`` envelope raises; list results are :class:`~.envelope.PagedList`).
 """
 
 from __future__ import annotations
@@ -11,10 +12,12 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from finatic_server_python.openapi import decimal_json
 from finatic_server_python.openapi.api_client import ApiClient
 from finatic_server_python.openapi.configuration import Configuration
 
 from ..version import SDK_HEADER_NAME, SDK_HEADER_VALUE
+from .envelope import PagedList, unwrap
 from .errors import error_from_response
 from .retry import (
     DEFAULT_MAX_RETRIES,
@@ -108,3 +111,11 @@ class FinaticApiClient(ApiClient):
                 status, response_data.data, response_data.headers
             )
         return super().response_deserialize(response_data, response_types_map)
+
+    def deserialize(self, response_text: str, response_type: str, content_type: str | None) -> Any:  # type: ignore[override]
+        """Read the wire envelope, then deserialize its ``success.data`` as the generated type."""
+        if not response_type or not (content_type or "").lower().startswith("application/") or not response_text:
+            return super().deserialize(response_text, response_type, content_type)
+        data, meta = unwrap(decimal_json.loads(response_text))
+        result = self._ApiClient__deserialize(data, response_type)  # type: ignore[attr-defined]
+        return PagedList(result, meta) if isinstance(result, list) else result

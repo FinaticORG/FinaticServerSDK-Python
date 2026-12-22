@@ -30,7 +30,7 @@ class FinaticV1ResponseEnvelope(BaseModel):
     error: Optional[Dict[str, Any]] = None
     success: Optional[Dict[str, Any]] = None
     trace_id: StrictStr = Field(description="Request id for this call. Always equals the X-Request-Id response header; quote it to support.")
-    warning: Optional[List[Dict[str, Any]]] = None
+    warning: Optional[List[Optional[Dict[str, Any]]]] = None
     additional_properties: Dict[str, Any] = {}
     __properties: ClassVar[List[str]] = ["error", "success", "trace_id", "warning"]
 

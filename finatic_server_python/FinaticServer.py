@@ -1,7 +1,7 @@
 """Finatic Server SDK entry point.
 
 Hand-written and thin: every API operation is the *generated* client, exposed as
-``*_api`` readers (``finatic.accounts_api.list_orders(account_id)``) that share one
+one group per resource (``await finatic.orders.list(account_id)``) that share one
 configured transport (company API key, session id, SDK header, environment,
 retries, typed errors). This class adds only the session / portal / order /
 pagination / realtime helpers the generated layer cannot express.
@@ -16,18 +16,25 @@ from typing import Any, Literal
 from finatic_server_python.openapi.api import (
     AccountGrantsApi,
     AccountsApi,
+    AnalyticsApi,
+    BalancesApi,
+    FillsApi,
+    HoldingsApi,
     IntegrationsApi,
+    OrdersApi,
+    PortfolioApi,
+    PositionsApi,
     RealtimeApi,
     SessionApi,
     SessionsApi,
-    UserLifecycleApi,
+    TransactionsApi,
+    UsersApi,
     WebhooksApi,
 )
 from finatic_server_python.openapi.configuration import Configuration
 from finatic_server_python.openapi.models.session_start_request import SessionStartRequest
 
 from .config import SdkConfig, apply_overrides, get_config, resolve_environment
-from .helpers.envelope import success_data
 from .helpers.errors import ApiError, FeatureNotSupportedError
 from .helpers.orders import order_command_request, require_idempotency_key
 from .helpers.pagination import PageMode, paginate
@@ -87,15 +94,25 @@ class FinaticServer:
         self._user_id: str | None = None
         self._authenticated = False
         self._realtime: RealtimeClient | None = None
-        # Generated operations, one reader per API tag.
-        self.accounts_api = AccountsApi(self.api_client)
-        self.account_grants_api = AccountGrantsApi(self.api_client)
-        self.session_api = SessionApi(self.api_client)
-        self.sessions_api = SessionsApi(self.api_client)
-        self.webhooks_api = WebhooksApi(self.api_client)
-        self.user_lifecycle_api = UserLifecycleApi(self.api_client)
-        self.integrations_api = IntegrationsApi(self.api_client)
-        self.realtime_api = RealtimeApi(self.api_client)
+        # Generated operations, one group per resource. A call returns the data itself
+        # (list calls: a ``PagedList``; paging metadata via ``page_meta(result)``).
+        self.accounts = AccountsApi(self.api_client)
+        self.account_grants = AccountGrantsApi(self.api_client)
+        self.balances = BalancesApi(self.api_client)
+        self.orders = OrdersApi(self.api_client)
+        self.fills = FillsApi(self.api_client)
+        self.positions = PositionsApi(self.api_client)
+        self.transactions = TransactionsApi(self.api_client)
+        self.holdings = HoldingsApi(self.api_client)
+        self.analytics = AnalyticsApi(self.api_client)
+        self.portfolio = PortfolioApi(self.api_client)
+        self.integrations = IntegrationsApi(self.api_client)
+        self.session = SessionApi(self.api_client)
+        self.sessions = SessionsApi(self.api_client)
+        self.users = UsersApi(self.api_client)
+        self.webhooks = WebhooksApi(self.api_client)
+        # Used by realtime(); the public ``realtime`` name is that helper.
+        self._realtime_api = RealtimeApi(self.api_client)
 
     @classmethod
     async def init(
@@ -186,7 +203,7 @@ class FinaticServer:
 
         Does not start a session. Never send the API key to a device.
         """
-        data = success_data(await self.session_api.init_session())
+        data = await self.session.init()
         token = getattr(data, "one_time_token", None)
         if not token:
             raise ValueError("Failed to get one-time token from /api/v1/session/init")
@@ -207,11 +224,7 @@ class FinaticServer:
         try:
             token = one_time_token or await self.get_token()
             request = SessionStartRequest(user_id=user_id) if user_id else None
-            data = success_data(
-                await self.session_api.start_session(
-                    token, session_start_request=request
-                )
-            )
+            data = await self.session.start(token, body=request)
             result = session_start_result(data)
         except Exception as error:
             self._authenticated = False
@@ -242,7 +255,7 @@ class FinaticServer:
         ``asset_types`` is a deprecated alias of ``asset_classes``.
         """
         session_id = self._require_session_id()
-        data = success_data(await self.session_api.get_portal_url(session_id))
+        data = await self.session.portal_url(session_id)
         return build_portal_url(
             getattr(data, "portal_url", None),
             theme=theme,
@@ -259,7 +272,7 @@ class FinaticServer:
     async def get_session_user(self) -> dict[str, str]:
         """User of the current session; remembers the user id."""
         session_id = self._require_session_id()
-        data = success_data(await self.session_api.get_session_user(session_id))
+        data = await self.session.user(session_id)
         user_id = str(getattr(data, "user_id", "") or "")
         if user_id:
             self._user_id = user_id
@@ -278,7 +291,7 @@ class FinaticServer:
         return self._realtime
 
     async def _fetch_realtime_ticket(self) -> RealtimeTicket:
-        data = success_data(await self.realtime_api.create_realtime_ticket())
+        data = await self._realtime_api.create_ticket()
         ticket, url = getattr(data, "ticket", None), getattr(data, "url", None)
         if not ticket or not url:
             raise ApiError("Realtime ticket response is missing ticket or url", 502)
@@ -303,7 +316,7 @@ class FinaticServer:
     ) -> Any:
         """Place an order (``POST /accounts/{id}/orders``).
 
-        ``order`` holds broker fields (see ``accounts_api.get_order_schemas``);
+        ``order`` holds broker fields (see ``orders.schemas``);
         provider-specific keys are sent unchanged. An ``event_contract`` order must
         carry ``positionEffect`` ``open`` or ``close`` (``EventContractOrderValidationError``
         otherwise, before any request). ``idempotency_key`` is required and makes the
@@ -311,7 +324,7 @@ class FinaticServer:
         """
         key = require_idempotency_key(idempotency_key)
         body = order_command_request(order, broker, place=True)
-        return await self.accounts_api.place_order(account_id, key, body)
+        return await self.orders.place(account_id, key, body)
 
     async def modify_account_order(
         self,
@@ -325,7 +338,7 @@ class FinaticServer:
         """Modify an order (same body rules as :meth:`create_account_order`)."""
         key = require_idempotency_key(idempotency_key)
         body = order_command_request(order, broker)
-        return await self.accounts_api.modify_order(account_id, order_id, key, body)
+        return await self.orders.modify(account_id, order_id, key, body)
 
     async def cancel_account_order(
         self,
@@ -337,7 +350,7 @@ class FinaticServer:
     ) -> Any:
         """Cancel an order."""
         key = require_idempotency_key(idempotency_key)
-        return await self.accounts_api.cancel_order(
+        return await self.orders.cancel(
             account_id, order_id, key, broker=broker
         )
 
@@ -345,7 +358,7 @@ class FinaticServer:
         """Broker-reported risk state; raises :class:`FeatureNotSupportedError` when
         the integration does not provide it (never an empty / "normal" result)."""
         try:
-            return await self.accounts_api.get_risk_status(account_id)
+            return await self.accounts.risk_status(account_id)
         except ApiError as error:
             if error.code == "FEATURE_NOT_SUPPORTED":
                 raise FeatureNotSupportedError(
@@ -385,7 +398,7 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Every order of an account, typed rows (keyset pagination)."""
         return self._iterate_typed(
-            self.accounts_api.list_orders, account_id, "orders", limit, page_token
+            self.orders.list, account_id, "orders", limit, page_token
         )
 
     def iterate_positions(
@@ -393,7 +406,7 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Every position of an account, typed rows (keyset pagination)."""
         return self._iterate_typed(
-            self.accounts_api.list_positions, account_id, "positions", limit, page_token
+            self.positions.list, account_id, "positions", limit, page_token
         )
 
     def iterate_balances(
@@ -401,7 +414,7 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Every balance row of an account, typed rows (keyset pagination)."""
         return self._iterate_typed(
-            self.accounts_api.list_balances, account_id, "balances", limit, page_token
+            self.balances.list, account_id, "balances", limit, page_token
         )
 
     def iterate_transactions(
@@ -409,7 +422,7 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Every transaction of an account, typed rows (keyset pagination)."""
         return self._iterate_typed(
-            self.accounts_api.list_transactions,
+            self.transactions.list,
             account_id,
             "transactions",
             limit,
@@ -421,7 +434,7 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Every fill of an order (offset pagination, ``limit`` <= 1000)."""
         return paginate(
-            lambda offset: self.accounts_api.list_order_fills(
+            lambda offset: self.orders.fills(
                 account_id, order_id, limit=limit, offset=offset or None
             ),
             mode="offset",
@@ -438,7 +451,7 @@ class FinaticServer:
     ) -> AsyncIterator[Any]:
         """Every fill of an account in a date range (keyset pagination)."""
         return paginate(
-            lambda token: self.accounts_api.list_fills(
+            lambda token: self.fills.list(
                 account_id,
                 start_date=start_date,
                 end_date=end_date,

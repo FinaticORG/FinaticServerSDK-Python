@@ -10,7 +10,9 @@
       "FDXBrokerTransaction",
       "FinaticV1Error",
       "FinaticV1ErrorCategory"
-    ]
+    ],
+    "clean_names": true,
+    "unwrap_envelope": true
   },
   "version": {
     "source": {

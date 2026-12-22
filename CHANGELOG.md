@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Breaking (3.0)
+
+- Clean call shape, the same in every Finatic SDK: `finatic.orders.list(account_id)`, `finatic.webhooks.create(body)`, `finatic.users.offboard(user_id, idempotency_key)`. One group per resource replaces the `*_api` readers; names come from the shared rename map (`.github` `sdk-conformance/method-map.json`) applied when the spec is curated, and `tests/unit/test_call_shape.py` fails if a group or method is missing, extra or named differently.
+- A call returns the data itself. `success_data` / `success_meta` are removed; list calls return a `PagedList` and `page_meta(result)` reads the paging metadata. Errors still raise `ApiError`. Request bodies are named `body`. `paginate` takes the rows a list call returns.
+- Migration table for every operation: `MIGRATION.md` (2.x to 3.0).
+
 ### Structure
 
 - One real package. The hand-written SDK that used to live in `src/` (and was installed as the top-level package `src`) is now `finatic_server_python` itself, and the generated client moved from `src/openapi/finatic_server` to `finatic_server_python/openapi`. `pip install finatic-server-python` installs exactly two top-level packages: `finatic_server_python` and the compatibility alias `finatic_server`. `from finatic_server_python import ...` is unchanged; `from finatic_server.models.x import X` still works and yields the same module/classes as `finatic_server_python.openapi.models.x`. Migration: only code that imported the accidental top-level `src` (`from src.helpers.errors import ApiError`) must change to `finatic_server_python.helpers.errors`. `scripts/generate.sh`, the decimal post-process, the drift paths in `sdk-tooling.json` and the coverage/lint configs use the new paths.

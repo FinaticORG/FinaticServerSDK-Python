@@ -13,7 +13,7 @@ Shared by all SDKs and documented once: generation from the OpenAPI contract, au
 | Path | What it is | Hand-written |
 |---|---|---|
 | `finatic_server_python/openapi/` | Generated Python client and Pydantic models (never edited) | No |
-| `finatic_server_python/FinaticServer.py` | One flat class: generated `*_api` readers plus `get_token`, `start_session`, `get_portal_url`, order, pagination and realtime helpers | Yes |
+| `finatic_server_python/FinaticServer.py` | One flat class: generated resource groups (`orders.list`, `webhooks.create`, ...) plus `get_token`, `start_session`, `get_portal_url`, order, pagination and realtime helpers | Yes |
 | `finatic_server_python/helpers/` | `transport` (SDK header, environment, retries, typed errors), `retry`, `errors`, `envelope`, `pagination`, `portal`, `session`, `orders` | Yes |
 | `finatic_server_python/webhooks.py`, `finatic_server_python/realtime.py` | Webhook verification; WebSocket realtime | Yes |
 | `finatic_server_python/finatic_fdx_typed_dicts.py` | Webhook and subscription TypedDicts, generated from the pinned artifact by `scripts/generate_fdx_typeddicts.py` | Generated |
@@ -24,7 +24,7 @@ Generator: `python`, library `asyncio` and regenerates `finatic_server_python/fi
 
 ## Modules and behavior
 
-Operations are typed methods such as `accounts_api.list_orders(...)`; a non-2xx answer raises `ApiError`. `FinaticServer(api_key, sdk_config)` builds one `FinaticApiClient` (generated client plus headers, retries and error normalization).
+Operations are typed methods such as `orders.list(...)`; a non-2xx answer raises `ApiError`. `FinaticServer(api_key, sdk_config)` builds one `FinaticApiClient` (generated client plus headers, retries and error normalization).
 
 Webhook verification: `verify_webhook(...)`. Scheme and headers: see the shared doc.
 

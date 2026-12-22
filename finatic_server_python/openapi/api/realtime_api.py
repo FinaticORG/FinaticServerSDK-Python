@@ -18,7 +18,7 @@ from typing_extensions import Annotated
 
 from pydantic import StrictStr
 from typing import Optional
-from finatic_server_python.openapi.models.realtime_ticket_response_envelope import RealtimeTicketResponseEnvelope
+from finatic_server_python.openapi.models.realtime_ticket_response import RealtimeTicketResponse
 
 from finatic_server_python.openapi.api_client import ApiClient, RequestSerialized
 from finatic_server_python.openapi.api_response import ApiResponse
@@ -39,7 +39,7 @@ class RealtimeApi:
 
 
     @validate_call
-    async def create_realtime_ticket(
+    async def create_ticket(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -54,7 +54,7 @@ class RealtimeApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RealtimeTicketResponseEnvelope:
+    ) -> RealtimeTicketResponse:
         """Create Realtime Ticket
 
         Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
@@ -83,7 +83,7 @@ class RealtimeApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._create_realtime_ticket_serialize(
+        _param = self._create_ticket_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -92,7 +92,7 @@ class RealtimeApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "RealtimeTicketResponseEnvelope",
+            '200': "RealtimeTicketResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -115,7 +115,7 @@ class RealtimeApi:
 
 
     @validate_call
-    async def create_realtime_ticket_with_http_info(
+    async def create_ticket_with_http_info(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -130,7 +130,7 @@ class RealtimeApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[RealtimeTicketResponseEnvelope]:
+    ) -> ApiResponse[RealtimeTicketResponse]:
         """Create Realtime Ticket
 
         Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
@@ -159,7 +159,7 @@ class RealtimeApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._create_realtime_ticket_serialize(
+        _param = self._create_ticket_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -168,7 +168,7 @@ class RealtimeApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "RealtimeTicketResponseEnvelope",
+            '200': "RealtimeTicketResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -191,7 +191,7 @@ class RealtimeApi:
 
 
     @validate_call
-    async def create_realtime_ticket_without_preload_content(
+    async def create_ticket_without_preload_content(
         self,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
@@ -235,7 +235,7 @@ class RealtimeApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._create_realtime_ticket_serialize(
+        _param = self._create_ticket_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -244,7 +244,7 @@ class RealtimeApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "RealtimeTicketResponseEnvelope",
+            '200': "RealtimeTicketResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -262,7 +262,7 @@ class RealtimeApi:
         return response_data.response
 
 
-    def _create_realtime_ticket_serialize(
+    def _create_ticket_serialize(
         self,
         x_finatic_environment,
         _request_auth,

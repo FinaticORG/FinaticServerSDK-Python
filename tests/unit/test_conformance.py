@@ -18,6 +18,7 @@ import pytest
 from multidict import CIMultiDict
 
 from finatic_server_python.helpers import retry
+from finatic_server_python.helpers.envelope import PagedList, envelope_error
 from finatic_server_python.helpers.errors import ApiError, error_from_response
 from finatic_server_python.helpers.pagination import paginate
 from finatic_server_python.helpers.portal import build_portal_url
@@ -312,9 +313,9 @@ def test_pagination(case: dict[str, Any]) -> None:
     async def fetch_page(cursor: Any) -> dict[str, Any]:
         cursors.append(cursor if cursor else None)  # a zero offset counts as none
         page = pages[len(cursors) - 1]
-        if "error" in page:
-            return {"error": page["error"]}
-        return {"success": {"data": page.get("rows", []), "meta": page.get("meta")}}
+        if "error" in page:  # the transport raises an error envelope
+            raise envelope_error({"error": page["error"]})
+        return PagedList(page.get("rows", []), page.get("meta"))
 
     async def walk() -> tuple[list[Any], Exception | None]:
         rows: list[Any] = []

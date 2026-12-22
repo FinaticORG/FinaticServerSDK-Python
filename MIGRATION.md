@@ -1,3 +1,116 @@
+# Migrating from 2.x to 3.0
+
+3.0 makes the generated calls read the way every Finatic SDK reads. The rename map is one file
+(`method-map.json` in FinaticORG/.github `sdk-conformance`), the Node server and JS client SDKs use
+the same groups and methods (camelCase there), and a conformance test in each SDK fails if a group or
+method is missing or named differently. Nothing here is hand-written wrapper code: names come from the
+OpenAPI spec the SDK is generated from.
+
+## What changed in shape
+
+| 2.x | 3.0 |
+|-----|-----|
+| `finatic.accounts_api.list_orders(account_id)` | `finatic.orders.list(account_id)`: one attribute per resource group (`accounts`, `account_grants`, `balances`, `orders`, `fills`, `positions`, `transactions`, `holdings`, `analytics`, `portfolio`, `integrations`, `session`, `sessions`, `users`, `webhooks`) |
+| returns a typed envelope; `success_data(result)` or `result.success.data` | returns **the data itself**: `orders = await finatic.orders.list(account_id)` |
+| `result.success.meta` | `page_meta(result)` (`has_more`, `next_page_token`, `next_offset`, `limit`); a list result is a `PagedList` (a `list` with `.meta`) |
+| `success_data`, `success_meta` | removed. `page_meta` and `PagedList` are exported from `finatic_server_python` |
+| `webhooks_api.create_webhook_subscription(fDX_webhook_subscription_create)` | `webhooks.create(body)`: request bodies are always called `body` |
+| `finatic.realtime_api.create_realtime_ticket()` | not public; `finatic.realtime()` is the realtime helper |
+| `finatic.user_lifecycle_api` | `finatic.users` |
+| `FinaticServer.get_account_risk_status`, `create/modify/cancel_account_order`, `iterate_*`, `paginate`, `start_session`, `get_portal_url`, `get_session_user`, `get_token`, `realtime` | unchanged (hand-written helpers keep their names) |
+
+Errors are unchanged: a non-2xx answer or an `error` envelope raises `ApiError`.
+`paginate(fetch_page)` now takes the list call's result (its rows) instead of an envelope:
+`paginate(lambda token: finatic.orders.list(account_id, page_token=token))`.
+
+## Method table
+
+Every server operation. Arguments are unchanged except where the 2.x name was ambiguous
+(`holdings.changes(account_id, var_from=, to=)`; `session.start(one_time_token, body=)`).
+
+| 2.x | 3.0 |
+|---|---|
+| `account_grants_api.batch_revoke_account_grants` | `account_grants.batch_revoke` |
+| `account_grants_api.get_account_grant` | `account_grants.get` |
+| `account_grants_api.list_account_grants` | `account_grants.list` |
+| `account_grants_api.revoke_account_grant` | `account_grants.revoke` |
+| `account_grants_api.update_account_grant` | `account_grants.update` |
+| `accounts_api.get_account` | `accounts.get` |
+| `accounts_api.list_accounts` | `accounts.list` |
+| `accounts_api.get_risk_status` | `accounts.risk_status` |
+| `accounts_api.get_account_allocation` | `analytics.allocation` |
+| `accounts_api.get_account_behavior_analytics` | `analytics.behavior` |
+| `accounts_api.get_account_concentration_analytics` | `analytics.concentration` |
+| `accounts_api.get_account_realized_pnl` | `analytics.realized_pnl` |
+| `accounts_api.get_account_risk_adjusted_analytics` | `analytics.risk_adjusted` |
+| `accounts_api.get_account_value_history` | `analytics.value_history` |
+| `accounts_api.list_balances` | `balances.list` |
+| `accounts_api.list_fills` | `fills.list` |
+| `accounts_api.list_account_holdings_changes` | `holdings.changes` |
+| `accounts_api.list_account_holdings` | `holdings.list` |
+| `integrations_api.list_integrations` | `integrations.list` |
+| `integrations_api.get_public_order_schema` | `integrations.order_schema` |
+| `accounts_api.cancel_order` | `orders.cancel` |
+| `accounts_api.list_order_events` | `orders.events` |
+| `accounts_api.list_order_fills` | `orders.fills` |
+| `accounts_api.get_order` | `orders.get` |
+| `accounts_api.list_orders` | `orders.list` |
+| `accounts_api.modify_order` | `orders.modify` |
+| `accounts_api.place_order` | `orders.place` |
+| `accounts_api.get_order_schemas` | `orders.schemas` |
+| `accounts_api.get_allocation` | `portfolio.allocation` |
+| `accounts_api.get_behavior_analytics` | `portfolio.behavior` |
+| `accounts_api.get_concentration_analytics` | `portfolio.concentration` |
+| `accounts_api.get_realized_pnl` | `portfolio.realized_pnl` |
+| `accounts_api.get_risk_adjusted_analytics` | `portfolio.risk_adjusted` |
+| `accounts_api.get_value_history` | `portfolio.value_history` |
+| `accounts_api.do_not_exercise_position` | `positions.do_not_exercise` |
+| `accounts_api.exercise_position` | `positions.exercise` |
+| `accounts_api.list_positions` | `positions.list` |
+| `realtime_api.create_realtime_ticket` | `realtime.create_ticket` |
+| `session_api.init_session` | `session.init` |
+| `session_api.get_portal_url` | `session.portal_url` |
+| `session_api.start_session` | `session.start` |
+| `session_api.get_session_user` | `session.user` |
+| `sessions_api.create_connect_link` | `sessions.connect_link` |
+| `sessions_api.create_session` | `sessions.create` |
+| `sessions_api.get_session` | `sessions.get` |
+| `sessions_api.create_portal_link` | `sessions.portal_link` |
+| `sessions_api.get_session_sync_status` | `sessions.sync_status` |
+| `sessions_api.get_session_user_for_company` | `sessions.user` |
+| `accounts_api.list_transactions` | `transactions.list` |
+| `user_lifecycle_api.offboard_user_broker_connections` | `users.offboard_broker_connections` |
+| `user_lifecycle_api.offboard_user` | `users.offboard` |
+| `webhooks_api.get_webhook_catalog` | `webhooks.catalog` |
+| `webhooks_api.create_webhook_subscription` | `webhooks.create` |
+| `webhooks_api.get_webhook_redelivery` | `webhooks.get_redelivery` |
+| `webhooks_api.list_webhook_redeliveries` | `webhooks.list_redeliveries` |
+| `webhooks_api.list_webhook_subscriptions` | `webhooks.list` |
+| `webhooks_api.get_webhook_payload_schema` | `webhooks.payload_schema` |
+| `webhooks_api.create_webhook_redelivery` | `webhooks.redeliver` |
+| `webhooks_api.resume_webhook_subscription` | `webhooks.resume` |
+| `webhooks_api.revoke_webhook_subscription` | `webhooks.revoke` |
+| `webhooks_api.rotate_webhook_secret` | `webhooks.rotate_secret` |
+| `webhooks_api.update_webhook_subscription` | `webhooks.update` |
+
+## Examples
+
+```python
+# 2.x
+from finatic_server_python import success_data
+
+orders = success_data(await finatic.accounts_api.list_orders(account_id))
+meta = (await finatic.accounts_api.list_orders(account_id)).success.meta
+
+# 3.0
+from finatic_server_python import page_meta
+
+orders = await finatic.orders.list(account_id)
+meta = page_meta(orders)  # {"has_more": ..., "next_page_token": ...}
+```
+
+---
+
 # Migrating from 1.x to 2.0
 
 2.0 moves this SDK onto the design the other server SDKs (Go, Java, .NET, PHP,

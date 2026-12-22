@@ -17,7 +17,7 @@ Package layout (one real package):
 - ``finatic_server_python`` -- hand-written SDK: ``FinaticServer`` and ``helpers/`` (transport, retry, errors,
   pagination, portal, session, orders), ``realtime``, ``webhooks``.
 - ``finatic_server_python.openapi`` -- generated OpenAPI transport client (never edited by hand); exposed as
-  ``FinaticServer.accounts_api`` & co. The older import name ``finatic_server`` is an alias of it.
+  ``FinaticServer.orders``, ``.accounts`` & co. The older import name ``finatic_server`` is an alias of it.
 
 Portal auth UX runs in the hosted Connect flow (FinaticWeb ``/connect``). This SDK mints one-time tokens and
 portal URLs and exposes post-grant account, order, grant, and webhook APIs.
@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from .FinaticServer import FinaticServer
 
-from .helpers.envelope import success_data, success_meta  # noqa: F401
+from .helpers.envelope import PagedList, page_meta  # noqa: F401
 from .helpers.errors import (  # noqa: F401
     ApiError,
     FeatureNotSupportedError,
