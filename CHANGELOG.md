@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 3.0.0
+
+### Breaking changes
+
+- clean call shape (finatic.orders.list, data returned directly) (#253)
+
+### Other changes
+
+- **integration:** seed sandbox company key in account_api_keys (#2668)
+
+### Notes
 
 ### Breaking changes (3.0)
 
