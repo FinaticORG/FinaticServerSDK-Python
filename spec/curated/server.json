@@ -11572,11 +11572,12 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -11772,6 +11773,7 @@
         ],
         "x-finatic-extension": "fdx-account-grants",
         "x-finatic-operation-id": "finaticV1PostAccountGrantsBatchRevoke",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -16589,13 +16591,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -16757,6 +16760,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PostAccountsAccountIdOrders",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -16813,13 +16817,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -16970,6 +16975,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1DeleteAccountsAccountIdOrdersOrderId",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -17188,13 +17194,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -17356,6 +17363,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PatchAccountsAccountIdOrdersOrderId",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -18043,13 +18051,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -18200,6 +18209,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PostAccountsAccountIdPositionsPositionIdDoNotExercise",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -18258,13 +18268,14 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -18415,6 +18426,7 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1PostAccountsAccountIdPositionsPositionIdExercise",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -21321,12 +21333,13 @@
             "description": "Client-generated retry key scoped to the calling company, environment, user, and selected account.",
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "description": "Client-generated retry key scoped to the calling company, environment, user, and selected account.",
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -21487,6 +21500,7 @@
           "INTERNAL"
         ],
         "x-finatic-operation-id": "finaticV1PostUsersUserIdBrokerConnectionsOffboarding",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },
@@ -21519,12 +21533,13 @@
             "description": "Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.",
             "in": "header",
             "name": "Idempotency-Key",
-            "required": true,
+            "required": false,
             "schema": {
               "description": "Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.",
               "title": "Idempotency-Key",
               "type": "string"
-            }
+            },
+            "x-finatic-required": true
           },
           {
             "in": "header",
@@ -21674,6 +21689,7 @@
           "INTERNAL"
         ],
         "x-finatic-operation-id": "finaticV1PostUsersUserIdOffboarding",
+        "x-finatic-options-required": true,
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },

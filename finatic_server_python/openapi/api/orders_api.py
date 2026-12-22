@@ -50,8 +50,8 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -74,10 +74,10 @@ class OrdersApi:
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -105,8 +105,8 @@ class OrdersApi:
         _param = self._cancel_serialize(
             account_id=account_id,
             order_id=order_id,
-            idempotency_key=idempotency_key,
             broker=broker,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -142,8 +142,8 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -166,10 +166,10 @@ class OrdersApi:
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -197,8 +197,8 @@ class OrdersApi:
         _param = self._cancel_serialize(
             account_id=account_id,
             order_id=order_id,
-            idempotency_key=idempotency_key,
             broker=broker,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -234,8 +234,8 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -258,10 +258,10 @@ class OrdersApi:
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -289,8 +289,8 @@ class OrdersApi:
         _param = self._cancel_serialize(
             account_id=account_id,
             order_id=order_id,
-            idempotency_key=idempotency_key,
             broker=broker,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -321,8 +321,8 @@ class OrdersApi:
         self,
         account_id,
         order_id,
-        idempotency_key,
         broker,
+        idempotency_key,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -1798,8 +1798,8 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         body: AccountOrderCommandRequest,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1822,10 +1822,10 @@ class OrdersApi:
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: AccountOrderCommandRequest
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1853,8 +1853,8 @@ class OrdersApi:
         _param = self._modify_serialize(
             account_id=account_id,
             order_id=order_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1890,8 +1890,8 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         body: AccountOrderCommandRequest,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1914,10 +1914,10 @@ class OrdersApi:
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: AccountOrderCommandRequest
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1945,8 +1945,8 @@ class OrdersApi:
         _param = self._modify_serialize(
             account_id=account_id,
             order_id=order_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1982,8 +1982,8 @@ class OrdersApi:
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         order_id: StrictStr,
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         body: AccountOrderCommandRequest,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2006,10 +2006,10 @@ class OrdersApi:
         :type account_id: UUID
         :param order_id: (required)
         :type order_id: str
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: AccountOrderCommandRequest
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2037,8 +2037,8 @@ class OrdersApi:
         _param = self._modify_serialize(
             account_id=account_id,
             order_id=order_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2069,8 +2069,8 @@ class OrdersApi:
         self,
         account_id,
         order_id,
-        idempotency_key,
         body,
+        idempotency_key,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -2159,8 +2159,8 @@ class OrdersApi:
     async def place(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         body: AccountOrderCommandRequest,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2181,10 +2181,10 @@ class OrdersApi:
 
         :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: AccountOrderCommandRequest
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2211,8 +2211,8 @@ class OrdersApi:
 
         _param = self._place_serialize(
             account_id=account_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2247,8 +2247,8 @@ class OrdersApi:
     async def place_with_http_info(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         body: AccountOrderCommandRequest,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2269,10 +2269,10 @@ class OrdersApi:
 
         :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: AccountOrderCommandRequest
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2299,8 +2299,8 @@ class OrdersApi:
 
         _param = self._place_serialize(
             account_id=account_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2335,8 +2335,8 @@ class OrdersApi:
     async def place_without_preload_content(
         self,
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
-        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         body: AccountOrderCommandRequest,
+        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -2357,10 +2357,10 @@ class OrdersApi:
 
         :param account_id: Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. (required)
         :type account_id: UUID
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: AccountOrderCommandRequest
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2387,8 +2387,8 @@ class OrdersApi:
 
         _param = self._place_serialize(
             account_id=account_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2418,8 +2418,8 @@ class OrdersApi:
     def _place_serialize(
         self,
         account_id,
-        idempotency_key,
         body,
+        idempotency_key,
         x_finatic_environment,
         _request_auth,
         _content_type,

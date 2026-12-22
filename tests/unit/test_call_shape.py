@@ -84,3 +84,31 @@ def test_list_call_returns_rows_and_keeps_page_meta() -> None:
     result = run(client.orders.list(ACCT))
     assert isinstance(result, PagedList) and [o.order_id for o in result] == ["o1"]
     assert page_meta(result) == {"limit": 50, "has_more": True, "next_page_token": "x"}
+
+
+def _params(group: str, method: str) -> list[inspect.Parameter]:
+    params = list(inspect.signature(getattr(group_object(group), method)).parameters.values())
+    return [p for p in params if not p.name.startswith("_")]
+
+
+def _py_name(name: str) -> str:
+    # The generator renames the reserved word `from`; nothing else is renamed.
+    return "var_from" if name == "from" else snake(name)
+
+
+MAPPED = [(snake(e["group"]), snake(e["method"]), e) for e in MAP.values() if PROFILE in e["profiles"]]
+
+
+@pytest.mark.parametrize(("group", "method", "entry"), MAPPED, ids=lambda v: v if isinstance(v, str) else "")
+def test_parameters_are_the_maps_positional_list_then_optional_keywords(
+    group: str, method: str, entry: dict[str, Any]
+) -> None:
+    params = _params(group, method)
+    expected = [_py_name(n) for n in entry["positional"]]
+    assert [p.name for p in params[: len(expected)]] == expected
+    for p in params[: len(expected)]:
+        assert p.default is inspect.Parameter.empty, f"{group}.{method}: {p.name} must be required"
+    for p in params[len(expected) :]:
+        assert p.default is not inspect.Parameter.empty, f"{group}.{method}: {p.name} must be an optional keyword"
+    if entry["optionsRequired"]:
+        assert "idempotency_key" in [p.name for p in params[len(expected) :]]

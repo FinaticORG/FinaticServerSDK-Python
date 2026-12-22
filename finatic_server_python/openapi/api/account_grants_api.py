@@ -45,8 +45,8 @@ class AccountGrantsApi:
     @validate_call
     async def batch_revoke(
         self,
-        idempotency_key: StrictStr,
         body: FDXAccountGrantBatchRevoke,
+        idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -67,10 +67,10 @@ class AccountGrantsApi:
 
         Revoke an exact, bounded grant set in one audited transaction.
 
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: FDXAccountGrantBatchRevoke
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_correlation_id:
         :type x_correlation_id: UUID
         :param x_operation_id:
@@ -100,8 +100,8 @@ class AccountGrantsApi:
         """ # noqa: E501
 
         _param = self._batch_revoke_serialize(
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_correlation_id=x_correlation_id,
             x_operation_id=x_operation_id,
             x_finatic_environment=x_finatic_environment,
@@ -137,8 +137,8 @@ class AccountGrantsApi:
     @validate_call
     async def batch_revoke_with_http_info(
         self,
-        idempotency_key: StrictStr,
         body: FDXAccountGrantBatchRevoke,
+        idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -159,10 +159,10 @@ class AccountGrantsApi:
 
         Revoke an exact, bounded grant set in one audited transaction.
 
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: FDXAccountGrantBatchRevoke
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_correlation_id:
         :type x_correlation_id: UUID
         :param x_operation_id:
@@ -192,8 +192,8 @@ class AccountGrantsApi:
         """ # noqa: E501
 
         _param = self._batch_revoke_serialize(
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_correlation_id=x_correlation_id,
             x_operation_id=x_operation_id,
             x_finatic_environment=x_finatic_environment,
@@ -229,8 +229,8 @@ class AccountGrantsApi:
     @validate_call
     async def batch_revoke_without_preload_content(
         self,
-        idempotency_key: StrictStr,
         body: FDXAccountGrantBatchRevoke,
+        idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -251,10 +251,10 @@ class AccountGrantsApi:
 
         Revoke an exact, bounded grant set in one audited transaction.
 
-        :param idempotency_key: (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: FDXAccountGrantBatchRevoke
+        :param idempotency_key:
+        :type idempotency_key: str
         :param x_correlation_id:
         :type x_correlation_id: UUID
         :param x_operation_id:
@@ -284,8 +284,8 @@ class AccountGrantsApi:
         """ # noqa: E501
 
         _param = self._batch_revoke_serialize(
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_correlation_id=x_correlation_id,
             x_operation_id=x_operation_id,
             x_finatic_environment=x_finatic_environment,
@@ -316,8 +316,8 @@ class AccountGrantsApi:
 
     def _batch_revoke_serialize(
         self,
-        idempotency_key,
         body,
+        idempotency_key,
         x_correlation_id,
         x_operation_id,
         x_finatic_environment,

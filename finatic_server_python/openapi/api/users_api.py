@@ -46,7 +46,7 @@ class UsersApi:
     async def offboard(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")],
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -67,7 +67,7 @@ class UsersApi:
 
         :param user_id: Stable Finatic end-user UUID (required)
         :type user_id: UUID
-        :param idempotency_key: Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict. (required)
+        :param idempotency_key: Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
         :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -130,7 +130,7 @@ class UsersApi:
     async def offboard_with_http_info(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")],
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -151,7 +151,7 @@ class UsersApi:
 
         :param user_id: Stable Finatic end-user UUID (required)
         :type user_id: UUID
-        :param idempotency_key: Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict. (required)
+        :param idempotency_key: Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
         :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -214,7 +214,7 @@ class UsersApi:
     async def offboard_without_preload_content(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")],
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -235,7 +235,7 @@ class UsersApi:
 
         :param user_id: Stable Finatic end-user UUID (required)
         :type user_id: UUID
-        :param idempotency_key: Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict. (required)
+        :param idempotency_key: Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.
         :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
@@ -365,8 +365,8 @@ class UsersApi:
     async def offboard_broker_connections(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")],
         body: BrokerConnectionOffboardingRequest,
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -387,10 +387,10 @@ class UsersApi:
 
         :param user_id: Stable Finatic end-user UUID (required)
         :type user_id: UUID
-        :param idempotency_key: Client-generated retry key scoped to the calling company, environment, user, and selected account. (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: BrokerConnectionOffboardingRequest
+        :param idempotency_key: Client-generated retry key scoped to the calling company, environment, user, and selected account.
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -417,8 +417,8 @@ class UsersApi:
 
         _param = self._offboard_broker_connections_serialize(
             user_id=user_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -453,8 +453,8 @@ class UsersApi:
     async def offboard_broker_connections_with_http_info(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")],
         body: BrokerConnectionOffboardingRequest,
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -475,10 +475,10 @@ class UsersApi:
 
         :param user_id: Stable Finatic end-user UUID (required)
         :type user_id: UUID
-        :param idempotency_key: Client-generated retry key scoped to the calling company, environment, user, and selected account. (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: BrokerConnectionOffboardingRequest
+        :param idempotency_key: Client-generated retry key scoped to the calling company, environment, user, and selected account.
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -505,8 +505,8 @@ class UsersApi:
 
         _param = self._offboard_broker_connections_serialize(
             user_id=user_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -541,8 +541,8 @@ class UsersApi:
     async def offboard_broker_connections_without_preload_content(
         self,
         user_id: Annotated[UUID, Field(description="Stable Finatic end-user UUID")],
-        idempotency_key: Annotated[StrictStr, Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")],
         body: BrokerConnectionOffboardingRequest,
+        idempotency_key: Annotated[Optional[StrictStr], Field(description="Client-generated retry key scoped to the calling company, environment, user, and selected account.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -563,10 +563,10 @@ class UsersApi:
 
         :param user_id: Stable Finatic end-user UUID (required)
         :type user_id: UUID
-        :param idempotency_key: Client-generated retry key scoped to the calling company, environment, user, and selected account. (required)
-        :type idempotency_key: str
         :param body: (required)
         :type body: BrokerConnectionOffboardingRequest
+        :param idempotency_key: Client-generated retry key scoped to the calling company, environment, user, and selected account.
+        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -593,8 +593,8 @@ class UsersApi:
 
         _param = self._offboard_broker_connections_serialize(
             user_id=user_id,
-            idempotency_key=idempotency_key,
             body=body,
+            idempotency_key=idempotency_key,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -624,8 +624,8 @@ class UsersApi:
     def _offboard_broker_connections_serialize(
         self,
         user_id,
-        idempotency_key,
         body,
+        idempotency_key,
         x_finatic_environment,
         _request_auth,
         _content_type,

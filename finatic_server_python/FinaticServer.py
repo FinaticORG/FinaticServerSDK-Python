@@ -324,7 +324,7 @@ class FinaticServer:
         """
         key = require_idempotency_key(idempotency_key)
         body = order_command_request(order, broker, place=True)
-        return await self.orders.place(account_id, key, body)
+        return await self.orders.place(account_id, body, idempotency_key=key)
 
     async def modify_account_order(
         self,
@@ -338,7 +338,7 @@ class FinaticServer:
         """Modify an order (same body rules as :meth:`create_account_order`)."""
         key = require_idempotency_key(idempotency_key)
         body = order_command_request(order, broker)
-        return await self.orders.modify(account_id, order_id, key, body)
+        return await self.orders.modify(account_id, order_id, body, idempotency_key=key)
 
     async def cancel_account_order(
         self,
@@ -351,7 +351,7 @@ class FinaticServer:
         """Cancel an order."""
         key = require_idempotency_key(idempotency_key)
         return await self.orders.cancel(
-            account_id, order_id, key, broker=broker
+            account_id, order_id, idempotency_key=key, broker=broker
         )
 
     async def get_account_risk_status(self, account_id: str) -> Any:

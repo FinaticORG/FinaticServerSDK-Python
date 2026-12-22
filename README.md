@@ -60,12 +60,12 @@ id, SDK header, environment, retries). The call shape is the same in the Node an
 ```python
 accounts = await finatic.accounts.list()
 orders = await finatic.orders.list(account_id)
-placed = await finatic.orders.place(account_id, idempotency_key, body)
+placed = await finatic.orders.place(account_id, body, idempotency_key=key)
 fills = await finatic.orders.fills(account_id, order_id)
 positions = await finatic.positions.list(account_id)
 pnl = await finatic.analytics.realized_pnl(account_id)
 hook = await finatic.webhooks.create(body)
-await finatic.users.offboard(user_id, idempotency_key)
+await finatic.users.offboard(user_id, idempotency_key=key)
 ```
 
 A call returns the data itself; a failed call **raises `ApiError`**. Paging metadata of a list

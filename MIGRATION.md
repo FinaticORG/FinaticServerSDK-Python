@@ -15,6 +15,7 @@ OpenAPI spec the SDK is generated from.
 | `result.success.meta` | `page_meta(result)` (`has_more`, `next_page_token`, `next_offset`, `limit`); a list result is a `PagedList` (a `list` with `.meta`) |
 | `success_data`, `success_meta` | removed. `page_meta` and `PagedList` are exported from `finatic_server_python` |
 | `webhooks_api.create_webhook_subscription(fDX_webhook_subscription_create)` | `webhooks.create(body)`: request bodies are always called `body` |
+| `orders.place(account_id, idempotency_key, body)` (the first 3.0 draft) | `orders.place(account_id, body, idempotency_key=...)`: positional ids and body first, then keyword options |
 | `finatic.realtime_api.create_realtime_ticket()` | not public; `finatic.realtime()` is the realtime helper |
 | `finatic.user_lifecycle_api` | `finatic.users` |
 | `FinaticServer.get_account_risk_status`, `create/modify/cancel_account_order`, `iterate_*`, `paginate`, `start_session`, `get_portal_url`, `get_session_user`, `get_token`, `realtime` | unchanged (hand-written helpers keep their names) |
@@ -25,73 +26,76 @@ Errors are unchanged: a non-2xx answer or an `error` envelope raises `ApiError`.
 
 ## Method table
 
-Every server operation. Arguments are unchanged except where the 2.x name was ambiguous
-(`holdings.changes(account_id, var_from=, to=)`; `session.start(one_time_token, body=)`).
+Every server operation with its 3.0 call. Required arguments come first, positionally (path ids in
+path order, other required parameters, the required request body); everything else (query
+parameters, paging, `idempotency_key`, `x_finatic_environment`, an optional body) is a keyword
+argument, shown as `...`. `idempotency_key=` is always sent by the order, grant and offboarding
+writes: the API rejects those writes without it, and the generated method treats it as a keyword.
 
 | 2.x | 3.0 |
 |---|---|
-| `account_grants_api.batch_revoke_account_grants` | `account_grants.batch_revoke` |
-| `account_grants_api.get_account_grant` | `account_grants.get` |
-| `account_grants_api.list_account_grants` | `account_grants.list` |
-| `account_grants_api.revoke_account_grant` | `account_grants.revoke` |
-| `account_grants_api.update_account_grant` | `account_grants.update` |
-| `accounts_api.get_account` | `accounts.get` |
-| `accounts_api.list_accounts` | `accounts.list` |
-| `accounts_api.get_risk_status` | `accounts.risk_status` |
-| `accounts_api.get_account_allocation` | `analytics.allocation` |
-| `accounts_api.get_account_behavior_analytics` | `analytics.behavior` |
-| `accounts_api.get_account_concentration_analytics` | `analytics.concentration` |
-| `accounts_api.get_account_realized_pnl` | `analytics.realized_pnl` |
-| `accounts_api.get_account_risk_adjusted_analytics` | `analytics.risk_adjusted` |
-| `accounts_api.get_account_value_history` | `analytics.value_history` |
-| `accounts_api.list_balances` | `balances.list` |
-| `accounts_api.list_fills` | `fills.list` |
-| `accounts_api.list_account_holdings_changes` | `holdings.changes` |
-| `accounts_api.list_account_holdings` | `holdings.list` |
-| `integrations_api.list_integrations` | `integrations.list` |
-| `integrations_api.get_public_order_schema` | `integrations.order_schema` |
-| `accounts_api.cancel_order` | `orders.cancel` |
-| `accounts_api.list_order_events` | `orders.events` |
-| `accounts_api.list_order_fills` | `orders.fills` |
-| `accounts_api.get_order` | `orders.get` |
-| `accounts_api.list_orders` | `orders.list` |
-| `accounts_api.modify_order` | `orders.modify` |
-| `accounts_api.place_order` | `orders.place` |
-| `accounts_api.get_order_schemas` | `orders.schemas` |
-| `accounts_api.get_allocation` | `portfolio.allocation` |
-| `accounts_api.get_behavior_analytics` | `portfolio.behavior` |
-| `accounts_api.get_concentration_analytics` | `portfolio.concentration` |
-| `accounts_api.get_realized_pnl` | `portfolio.realized_pnl` |
-| `accounts_api.get_risk_adjusted_analytics` | `portfolio.risk_adjusted` |
-| `accounts_api.get_value_history` | `portfolio.value_history` |
-| `accounts_api.do_not_exercise_position` | `positions.do_not_exercise` |
-| `accounts_api.exercise_position` | `positions.exercise` |
-| `accounts_api.list_positions` | `positions.list` |
-| `realtime_api.create_realtime_ticket` | `realtime.create_ticket` |
-| `session_api.init_session` | `session.init` |
-| `session_api.get_portal_url` | `session.portal_url` |
-| `session_api.start_session` | `session.start` |
-| `session_api.get_session_user` | `session.user` |
-| `sessions_api.create_connect_link` | `sessions.connect_link` |
-| `sessions_api.create_session` | `sessions.create` |
-| `sessions_api.get_session` | `sessions.get` |
-| `sessions_api.create_portal_link` | `sessions.portal_link` |
-| `sessions_api.get_session_sync_status` | `sessions.sync_status` |
-| `sessions_api.get_session_user_for_company` | `sessions.user` |
-| `accounts_api.list_transactions` | `transactions.list` |
-| `user_lifecycle_api.offboard_user_broker_connections` | `users.offboard_broker_connections` |
-| `user_lifecycle_api.offboard_user` | `users.offboard` |
-| `webhooks_api.get_webhook_catalog` | `webhooks.catalog` |
-| `webhooks_api.create_webhook_subscription` | `webhooks.create` |
-| `webhooks_api.get_webhook_redelivery` | `webhooks.get_redelivery` |
-| `webhooks_api.list_webhook_redeliveries` | `webhooks.list_redeliveries` |
-| `webhooks_api.list_webhook_subscriptions` | `webhooks.list` |
-| `webhooks_api.get_webhook_payload_schema` | `webhooks.payload_schema` |
-| `webhooks_api.create_webhook_redelivery` | `webhooks.redeliver` |
-| `webhooks_api.resume_webhook_subscription` | `webhooks.resume` |
-| `webhooks_api.revoke_webhook_subscription` | `webhooks.revoke` |
-| `webhooks_api.rotate_webhook_secret` | `webhooks.rotate_secret` |
-| `webhooks_api.update_webhook_subscription` | `webhooks.update` |
+| `account_grants_api.batch_revoke_account_grants` | `account_grants.batch_revoke(body, idempotency_key=..., ...)` |
+| `account_grants_api.get_account_grant` | `account_grants.get(grant_id, ...)` |
+| `account_grants_api.list_account_grants` | `account_grants.list(...)` |
+| `account_grants_api.revoke_account_grant` | `account_grants.revoke(grant_id, ...)` |
+| `account_grants_api.update_account_grant` | `account_grants.update(grant_id, body, ...)` |
+| `accounts_api.get_account` | `accounts.get(account_id, ...)` |
+| `accounts_api.list_accounts` | `accounts.list(...)` |
+| `accounts_api.get_risk_status` | `accounts.risk_status(account_id, ...)` |
+| `accounts_api.get_account_allocation` | `analytics.allocation(account_id, ...)` |
+| `accounts_api.get_account_behavior_analytics` | `analytics.behavior(account_id, ...)` |
+| `accounts_api.get_account_concentration_analytics` | `analytics.concentration(account_id, ...)` |
+| `accounts_api.get_account_realized_pnl` | `analytics.realized_pnl(account_id, ...)` |
+| `accounts_api.get_account_risk_adjusted_analytics` | `analytics.risk_adjusted(account_id, ...)` |
+| `accounts_api.get_account_value_history` | `analytics.value_history(account_id, ...)` |
+| `accounts_api.list_balances` | `balances.list(account_id, ...)` |
+| `accounts_api.list_fills` | `fills.list(account_id, ...)` |
+| `accounts_api.list_account_holdings_changes` | `holdings.changes(account_id, var_from, ...)` |
+| `accounts_api.list_account_holdings` | `holdings.list(account_id, ...)` |
+| `integrations_api.list_integrations` | `integrations.list(...)` |
+| `integrations_api.get_public_order_schema` | `integrations.order_schema(broker, ...)` |
+| `accounts_api.cancel_order` | `orders.cancel(account_id, order_id, idempotency_key=..., ...)` |
+| `accounts_api.list_order_events` | `orders.events(account_id, order_id, ...)` |
+| `accounts_api.list_order_fills` | `orders.fills(account_id, order_id, ...)` |
+| `accounts_api.get_order` | `orders.get(account_id, order_id, ...)` |
+| `accounts_api.list_orders` | `orders.list(account_id, ...)` |
+| `accounts_api.modify_order` | `orders.modify(account_id, order_id, body, idempotency_key=..., ...)` |
+| `accounts_api.place_order` | `orders.place(account_id, body, idempotency_key=..., ...)` |
+| `accounts_api.get_order_schemas` | `orders.schemas(account_id, action, ...)` |
+| `accounts_api.get_allocation` | `portfolio.allocation(...)` |
+| `accounts_api.get_behavior_analytics` | `portfolio.behavior(...)` |
+| `accounts_api.get_concentration_analytics` | `portfolio.concentration(...)` |
+| `accounts_api.get_realized_pnl` | `portfolio.realized_pnl(...)` |
+| `accounts_api.get_risk_adjusted_analytics` | `portfolio.risk_adjusted(...)` |
+| `accounts_api.get_value_history` | `portfolio.value_history(...)` |
+| `accounts_api.do_not_exercise_position` | `positions.do_not_exercise(account_id, position_id, idempotency_key=..., ...)` |
+| `accounts_api.exercise_position` | `positions.exercise(account_id, position_id, idempotency_key=..., ...)` |
+| `accounts_api.list_positions` | `positions.list(account_id, ...)` |
+| `realtime_api.create_realtime_ticket` | `realtime.create_ticket(...)` |
+| `session_api.init_session` | `session.init(...)` |
+| `session_api.get_portal_url` | `session.portal_url(session_id, ...)` |
+| `session_api.start_session` | `session.start(one_time_token, ...)` |
+| `session_api.get_session_user` | `session.user(session_id, ...)` |
+| `sessions_api.create_connect_link` | `sessions.connect_link(...)` |
+| `sessions_api.create_session` | `sessions.create(...)` |
+| `sessions_api.get_session` | `sessions.get(session_id, ...)` |
+| `sessions_api.create_portal_link` | `sessions.portal_link(session_id, ...)` |
+| `sessions_api.get_session_sync_status` | `sessions.sync_status(session_id, ...)` |
+| `sessions_api.get_session_user_for_company` | `sessions.user(session_id, ...)` |
+| `accounts_api.list_transactions` | `transactions.list(account_id, ...)` |
+| `user_lifecycle_api.offboard_user_broker_connections` | `users.offboard_broker_connections(user_id, body, idempotency_key=..., ...)` |
+| `user_lifecycle_api.offboard_user` | `users.offboard(user_id, idempotency_key=..., ...)` |
+| `webhooks_api.get_webhook_catalog` | `webhooks.catalog(...)` |
+| `webhooks_api.create_webhook_subscription` | `webhooks.create(body, ...)` |
+| `webhooks_api.get_webhook_redelivery` | `webhooks.get_redelivery(subscription_id, redelivery_id, ...)` |
+| `webhooks_api.list_webhook_redeliveries` | `webhooks.list_redeliveries(subscription_id, ...)` |
+| `webhooks_api.list_webhook_subscriptions` | `webhooks.list(...)` |
+| `webhooks_api.get_webhook_payload_schema` | `webhooks.payload_schema(...)` |
+| `webhooks_api.create_webhook_redelivery` | `webhooks.redeliver(subscription_id, body, ...)` |
+| `webhooks_api.resume_webhook_subscription` | `webhooks.resume(subscription_id, ...)` |
+| `webhooks_api.revoke_webhook_subscription` | `webhooks.revoke(subscription_id, ...)` |
+| `webhooks_api.rotate_webhook_secret` | `webhooks.rotate_secret(subscription_id, ...)` |
+| `webhooks_api.update_webhook_subscription` | `webhooks.update(subscription_id, body, ...)` |
 
 ## Examples
 
@@ -162,9 +166,9 @@ Helpers keep their name; they just moved up one level.
 | `get_session_sync_status(session_id=None)` | `finatic.sessions_api.get_session_sync_status(session_id)` |
 | `realtime(**options)` | `finatic.realtime(**options)` |
 | `create_realtime_ticket()` | `finatic.realtime_api.create_realtime_ticket()` |
-| `create_account_order(account_id, order, idempotency_key=)` | `finatic.create_account_order(account_id, order, idempotency_key=, broker=None)` |
-| `modify_account_order(account_id, order_id, order, idempotency_key=)` | `finatic.modify_account_order(...)` |
-| `cancel_account_order(account_id, order_id, idempotency_key=)` | `finatic.cancel_account_order(...)` |
+| `create_account_order(account_id, order, idempotency_key=...)` | `finatic.create_account_order(account_id, order, idempotency_key=, broker=None)` |
+| `modify_account_order(account_id, order_id, order, idempotency_key=...)` | `finatic.modify_account_order(...)` |
+| `cancel_account_order(account_id, order_id, idempotency_key=...)` | `finatic.cancel_account_order(...)` |
 | `get_account_risk_status(account_id)` | `finatic.get_account_risk_status(account_id)` (still raises `FeatureNotSupportedError`) |
 | `iterate_orders/positions/balances/transactions(account_id, limit=)` | same names on `finatic` (typed rows) |
 | `iterate_account_resource(account_id, resource, ...)` | same (plain dict rows) |
@@ -188,9 +192,9 @@ Helpers keep their name; they just moved up one level.
 | `list_account_holdings_changes(id, from_date=, to_date=)` | `accounts_api.list_account_holdings_changes(id, var_from=, to=)` |
 | `list_account_fills(id, start_date=, end_date=, limit=, page_token=)` | `accounts_api.list_fills(id, ...)` |
 | `list_account_grants()` / `get_account_grant(id)` / `update_account_grant(id, body)` / `revoke_account_grant(id)` | `account_grants_api.list_account_grants()` / `get_account_grant` / `update_account_grant` / `revoke_account_grant` |
-| `batch_revoke_account_grants(ids, declared_count=, confirmation=, idempotency_key=)` | `account_grants_api.batch_revoke_account_grants(idempotency_key, FDXAccountGrantBatchRevoke(...))` |
-| `offboard_broker_connection(user_id, account_id, idempotency_key=)` | `user_lifecycle_api.offboard_user_broker_connections(user_id, idempotency_key, BrokerConnectionOffboardingRequest(account_id=...))` |
-| `offboard_user(user_id, idempotency_key=)` | `user_lifecycle_api.offboard_user(user_id, idempotency_key)` |
+| `batch_revoke_account_grants(ids, declared_count=, confirmation=, idempotency_key=...)` | `account_grants.batch_revoke(FDXAccountGrantBatchRevoke(...), idempotency_key=key)` |
+| `offboard_broker_connection(user_id, account_id, idempotency_key=...)` | `users.offboard_broker_connections(user_id, BrokerConnectionOffboardingRequest(account_id=...), idempotency_key=key)` |
+| `offboard_user(user_id, idempotency_key=...)` | `users.offboard(user_id, idempotency_key=key)` |
 | `list_integrations(environment=)` | `integrations_api.list_integrations(environment=)` |
 | `get_public_order_schema(broker, action=, asset_type=)` | `integrations_api.get_public_order_schema(broker, ...)` |
 | `get_webhook_catalog()` / `get_webhook_payload_schema()` | `webhooks_api.get_webhook_catalog()` / `get_webhook_payload_schema()` |
