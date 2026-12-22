@@ -12,7 +12,8 @@
       "FinaticV1ErrorCategory"
     ],
     "clean_names": true,
-    "unwrap_envelope": true
+    "unwrap_envelope": true,
+    "idempotency_key_mode": "required-flag"
   },
   "version": {
     "source": {

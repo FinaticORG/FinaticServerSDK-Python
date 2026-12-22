@@ -47,8 +47,9 @@ class PositionsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
+        *,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -70,10 +71,10 @@ class PositionsApi:
         :type account_id: UUID
         :param position_id: Broker position or contract id from GET positions. (required)
         :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param idempotency_key:
-        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -101,8 +102,8 @@ class PositionsApi:
         _param = self._do_not_exercise_serialize(
             account_id=account_id,
             position_id=position_id,
-            broker=broker,
             idempotency_key=idempotency_key,
+            broker=broker,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -139,8 +140,9 @@ class PositionsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
+        *,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -162,10 +164,10 @@ class PositionsApi:
         :type account_id: UUID
         :param position_id: Broker position or contract id from GET positions. (required)
         :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param idempotency_key:
-        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -193,8 +195,8 @@ class PositionsApi:
         _param = self._do_not_exercise_serialize(
             account_id=account_id,
             position_id=position_id,
-            broker=broker,
             idempotency_key=idempotency_key,
+            broker=broker,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -231,8 +233,9 @@ class PositionsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
+        *,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -254,10 +257,10 @@ class PositionsApi:
         :type account_id: UUID
         :param position_id: Broker position or contract id from GET positions. (required)
         :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param idempotency_key:
-        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -285,8 +288,8 @@ class PositionsApi:
         _param = self._do_not_exercise_serialize(
             account_id=account_id,
             position_id=position_id,
-            broker=broker,
             idempotency_key=idempotency_key,
+            broker=broker,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -317,8 +320,8 @@ class PositionsApi:
         self,
         account_id,
         position_id,
-        broker,
         idempotency_key,
+        broker,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -398,8 +401,9 @@ class PositionsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
+        *,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -421,10 +425,10 @@ class PositionsApi:
         :type account_id: UUID
         :param position_id: Broker position or contract id from GET positions. (required)
         :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param idempotency_key:
-        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -452,8 +456,8 @@ class PositionsApi:
         _param = self._exercise_serialize(
             account_id=account_id,
             position_id=position_id,
-            broker=broker,
             idempotency_key=idempotency_key,
+            broker=broker,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -490,8 +494,9 @@ class PositionsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
+        *,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -513,10 +518,10 @@ class PositionsApi:
         :type account_id: UUID
         :param position_id: Broker position or contract id from GET positions. (required)
         :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param idempotency_key:
-        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -544,8 +549,8 @@ class PositionsApi:
         _param = self._exercise_serialize(
             account_id=account_id,
             position_id=position_id,
-            broker=broker,
             idempotency_key=idempotency_key,
+            broker=broker,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -582,8 +587,9 @@ class PositionsApi:
         account_id: Annotated[UUID, Field(description="Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.")],
         position_id: Annotated[StrictStr, Field(description="Broker position or contract id from GET positions.")],
         broker: Annotated[Optional[StrictStr], Field(description="Optional broker id hint; must match account grant if set.")] = None,
-        idempotency_key: Optional[Annotated[str, Field(min_length=1, strict=True, max_length=255)]] = None,
         x_finatic_environment: Optional[StrictStr] = None,
+        *,
+        idempotency_key: Annotated[str, Field(min_length=1, strict=True, max_length=255)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -605,10 +611,10 @@ class PositionsApi:
         :type account_id: UUID
         :param position_id: Broker position or contract id from GET positions. (required)
         :type position_id: str
+        :param idempotency_key: (required)
+        :type idempotency_key: str
         :param broker: Optional broker id hint; must match account grant if set.
         :type broker: str
-        :param idempotency_key:
-        :type idempotency_key: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -636,8 +642,8 @@ class PositionsApi:
         _param = self._exercise_serialize(
             account_id=account_id,
             position_id=position_id,
-            broker=broker,
             idempotency_key=idempotency_key,
+            broker=broker,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -668,8 +674,8 @@ class PositionsApi:
         self,
         account_id,
         position_id,
-        broker,
         idempotency_key,
+        broker,
         x_finatic_environment,
         _request_auth,
         _content_type,

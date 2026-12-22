@@ -11632,7 +11632,7 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "title": "Idempotency-Key",
               "type": "string"
@@ -16651,7 +16651,7 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
@@ -16877,7 +16877,7 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
@@ -17254,7 +17254,7 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
@@ -18111,7 +18111,7 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
@@ -18328,7 +18328,7 @@
           {
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "maxLength": 255,
               "minLength": 1,
@@ -21409,7 +21409,7 @@
             "description": "Client-generated retry key scoped to the calling company, environment, user, and selected account.",
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "description": "Client-generated retry key scoped to the calling company, environment, user, and selected account.",
               "title": "Idempotency-Key",
@@ -21609,7 +21609,7 @@
             "description": "Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.",
             "in": "header",
             "name": "Idempotency-Key",
-            "required": false,
+            "required": true,
             "schema": {
               "description": "Client-generated retry key scoped to the calling company and Finatic environment. Repeating the key for the same user replays the original aggregate result; using it for another user returns an IDEMPOTENCY_KEY_REUSED conflict.",
               "title": "Idempotency-Key",

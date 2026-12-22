@@ -29,8 +29,10 @@ Errors are unchanged: a non-2xx answer or an `error` envelope raises `ApiError`.
 Every server operation with its 3.0 call. Required arguments come first, positionally (path ids in
 path order, other required parameters, the required request body); everything else (query
 parameters, paging, `idempotency_key`, `x_finatic_environment`, an optional body) is a keyword
-argument, shown as `...`. `idempotency_key=` is always sent by the order, grant and offboarding
-writes: the API rejects those writes without it, and the generated method treats it as a keyword.
+argument, shown as `...`. `idempotency_key=` is a **required keyword-only argument** on every operation where the API requires an
+Idempotency-Key (orders place/modify/cancel, position exercise, grant batch revoke, user offboarding):
+leaving it out fails at call time (pydantic `ValidationError`, a `ValueError`, naming the argument)
+instead of a 400 from the API. Every other option is an optional keyword.
 
 | 2.x | 3.0 |
 |---|---|

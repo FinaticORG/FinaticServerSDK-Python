@@ -108,7 +108,26 @@ def test_parameters_are_the_maps_positional_list_then_optional_keywords(
     assert [p.name for p in params[: len(expected)]] == expected
     for p in params[: len(expected)]:
         assert p.default is inspect.Parameter.empty, f"{group}.{method}: {p.name} must be required"
+    required_options = [p for p in params[len(expected) :] if p.default is inspect.Parameter.empty]
     for p in params[len(expected) :]:
-        assert p.default is not inspect.Parameter.empty, f"{group}.{method}: {p.name} must be an optional keyword"
+        assert p.kind is not inspect.Parameter.VAR_POSITIONAL
     if entry["optionsRequired"]:
-        assert "idempotency_key" in [p.name for p in params[len(expected) :]]
+        # The API requires an Idempotency-Key: leaving it out is a TypeError, not a 400.
+        assert [p.name for p in required_options] == ["idempotency_key"]
+        assert required_options[0].kind is inspect.Parameter.KEYWORD_ONLY
+    else:
+        assert required_options == [], f"{group}.{method}: options must all be optional keywords"
+
+
+def test_leaving_out_the_idempotency_key_fails_at_call_time_not_with_a_400() -> None:
+    # Generated methods are @validate_call: a missing required keyword-only argument raises pydantic's
+    # ValidationError (a ValueError) naming the argument, before any request is sent.
+    from pydantic import ValidationError
+
+    from finatic_server_python.openapi.models.account_order_command_request import AccountOrderCommandRequest
+
+    client, _, requests = make_client([])
+    body = AccountOrderCommandRequest.model_construct()
+    with pytest.raises((TypeError, ValidationError), match="idempotency_key"):
+        run(client.orders.place(ACCT, body))  # type: ignore[call-arg]
+    assert requests == []

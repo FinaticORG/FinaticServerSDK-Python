@@ -14,8 +14,8 @@ IMAGE="openapitools/openapi-generator-cli:v7.18.0"
 scripts/tooling.sh curate_spec --profile "$PROFILE" >/dev/null
 SCRATCH="${TMPDIR:-/home/claw/work-tmp}"; [ -d "$SCRATCH" ] || SCRATCH=/tmp
 TMP="$(mktemp -d "$SCRATCH/sdk-gen.XXXXXX")"; trap 'rm -rf -- "$TMP"' EXIT
-docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" "$IMAGE" generate \
-  -g python --library asyncio \
+docker run --rm -u "$(id -u):$(id -g)" -v "$ROOT/spec/curated:/spec:ro" -v "$TMP:/out" -v "$ROOT/scripts/templates:/work/scripts/templates:ro" -w /work "$IMAGE" generate \
+  -g python --library asyncio -t scripts/templates/python \
   --additional-properties "packageName=finatic_server_python.openapi,projectName=finatic-server-python,packageVersion=0.1.0,generateSourceCodeOnly=true" \
   --global-property apiDocs=false,modelDocs=false,apiTests=false,modelTests=false \
   --inline-schema-name-mappings Notional=Notional2,Timeinforce=Timeinforce1 \
