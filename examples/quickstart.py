@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import os
 
-from finatic_server_python import ApiError, FinaticServer, success_data
+from finatic_server_python import ApiError, FinaticServer
 
 
 async def main() -> None:
@@ -30,7 +30,7 @@ async def main() -> None:
             authed = await finatic.start_session(user_id=portal_user_id)
             if not authed["authenticated"]:
                 raise RuntimeError(authed["error"] or "session is not authenticated")
-            for account in success_data(await finatic.accounts_api.list_accounts()) or []:
+            for account in await finatic.accounts.list() or []:
                 print(account.account_id, account.broker_id)
                 async for order in finatic.iterate_orders(account.account_id, limit=100):
                     print(" ", order.order_id)

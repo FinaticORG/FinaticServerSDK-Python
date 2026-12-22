@@ -3,13 +3,13 @@
 import importlib
 
 import finatic_server_python
-from finatic_server_python.openapi.models.page_meta import PageMeta
+from finatic_server_python.openapi.models.account_allocation import AccountAllocation
 
 
 def test_finatic_server_alias_is_the_same_modules() -> None:
-    legacy = importlib.import_module("finatic_server.models.page_meta")
-    assert legacy is importlib.import_module("finatic_server_python.openapi.models.page_meta")
-    assert legacy.PageMeta is PageMeta
+    legacy = importlib.import_module("finatic_server.models.account_allocation")
+    assert legacy is importlib.import_module("finatic_server_python.openapi.models.account_allocation")
+    assert legacy.AccountAllocation is AccountAllocation
     assert importlib.import_module("finatic_server") is importlib.import_module("finatic_server_python.openapi")
     from finatic_server.api_client import ApiClient as LegacyApiClient
     from finatic_server_python.openapi.api_client import ApiClient

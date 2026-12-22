@@ -17,12 +17,11 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from pydantic import StrictStr
-from typing import Optional
+from typing import List, Optional
 from uuid import UUID
+from finatic_server_python.openapi.models.fdx_account_grant import FDXAccountGrant
 from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke import FDXAccountGrantBatchRevoke
-from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke_result_envelope import FDXAccountGrantBatchRevokeResultEnvelope
-from finatic_server_python.openapi.models.fdx_account_grant_envelope import FDXAccountGrantEnvelope
-from finatic_server_python.openapi.models.fdx_account_grant_list_envelope import FDXAccountGrantListEnvelope
+from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke_result import FDXAccountGrantBatchRevokeResult
 from finatic_server_python.openapi.models.fdx_account_grant_update import FDXAccountGrantUpdate
 
 from finatic_server_python.openapi.api_client import ApiClient, RequestSerialized
@@ -44,10 +43,11 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def batch_revoke_account_grants(
+    async def batch_revoke(
         self,
+        body: FDXAccountGrantBatchRevoke,
+        *,
         idempotency_key: StrictStr,
-        fdx_account_grant_batch_revoke: FDXAccountGrantBatchRevoke,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -63,15 +63,15 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FDXAccountGrantBatchRevokeResultEnvelope:
+    ) -> FDXAccountGrantBatchRevokeResult:
         """Revoke Account Grants Batch
 
         Revoke an exact, bounded grant set in one audited transaction.
 
         :param idempotency_key: (required)
         :type idempotency_key: str
-        :param fdx_account_grant_batch_revoke: (required)
-        :type fdx_account_grant_batch_revoke: FDXAccountGrantBatchRevoke
+        :param body: (required)
+        :type body: FDXAccountGrantBatchRevoke
         :param x_correlation_id:
         :type x_correlation_id: UUID
         :param x_operation_id:
@@ -100,9 +100,9 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._batch_revoke_account_grants_serialize(
+        _param = self._batch_revoke_serialize(
             idempotency_key=idempotency_key,
-            fdx_account_grant_batch_revoke=fdx_account_grant_batch_revoke,
+            body=body,
             x_correlation_id=x_correlation_id,
             x_operation_id=x_operation_id,
             x_finatic_environment=x_finatic_environment,
@@ -113,7 +113,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantBatchRevokeResultEnvelope",
+            '200': "FDXAccountGrantBatchRevokeResult",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -136,10 +136,11 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def batch_revoke_account_grants_with_http_info(
+    async def batch_revoke_with_http_info(
         self,
+        body: FDXAccountGrantBatchRevoke,
+        *,
         idempotency_key: StrictStr,
-        fdx_account_grant_batch_revoke: FDXAccountGrantBatchRevoke,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -155,15 +156,15 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FDXAccountGrantBatchRevokeResultEnvelope]:
+    ) -> ApiResponse[FDXAccountGrantBatchRevokeResult]:
         """Revoke Account Grants Batch
 
         Revoke an exact, bounded grant set in one audited transaction.
 
         :param idempotency_key: (required)
         :type idempotency_key: str
-        :param fdx_account_grant_batch_revoke: (required)
-        :type fdx_account_grant_batch_revoke: FDXAccountGrantBatchRevoke
+        :param body: (required)
+        :type body: FDXAccountGrantBatchRevoke
         :param x_correlation_id:
         :type x_correlation_id: UUID
         :param x_operation_id:
@@ -192,9 +193,9 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._batch_revoke_account_grants_serialize(
+        _param = self._batch_revoke_serialize(
             idempotency_key=idempotency_key,
-            fdx_account_grant_batch_revoke=fdx_account_grant_batch_revoke,
+            body=body,
             x_correlation_id=x_correlation_id,
             x_operation_id=x_operation_id,
             x_finatic_environment=x_finatic_environment,
@@ -205,7 +206,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantBatchRevokeResultEnvelope",
+            '200': "FDXAccountGrantBatchRevokeResult",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -228,10 +229,11 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def batch_revoke_account_grants_without_preload_content(
+    async def batch_revoke_without_preload_content(
         self,
+        body: FDXAccountGrantBatchRevoke,
+        *,
         idempotency_key: StrictStr,
-        fdx_account_grant_batch_revoke: FDXAccountGrantBatchRevoke,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
         x_finatic_environment: Optional[StrictStr] = None,
@@ -254,8 +256,8 @@ class AccountGrantsApi:
 
         :param idempotency_key: (required)
         :type idempotency_key: str
-        :param fdx_account_grant_batch_revoke: (required)
-        :type fdx_account_grant_batch_revoke: FDXAccountGrantBatchRevoke
+        :param body: (required)
+        :type body: FDXAccountGrantBatchRevoke
         :param x_correlation_id:
         :type x_correlation_id: UUID
         :param x_operation_id:
@@ -284,9 +286,9 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._batch_revoke_account_grants_serialize(
+        _param = self._batch_revoke_serialize(
             idempotency_key=idempotency_key,
-            fdx_account_grant_batch_revoke=fdx_account_grant_batch_revoke,
+            body=body,
             x_correlation_id=x_correlation_id,
             x_operation_id=x_operation_id,
             x_finatic_environment=x_finatic_environment,
@@ -297,7 +299,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantBatchRevokeResultEnvelope",
+            '200': "FDXAccountGrantBatchRevokeResult",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -315,10 +317,10 @@ class AccountGrantsApi:
         return response_data.response
 
 
-    def _batch_revoke_account_grants_serialize(
+    def _batch_revoke_serialize(
         self,
         idempotency_key,
-        fdx_account_grant_batch_revoke,
+        body,
         x_correlation_id,
         x_operation_id,
         x_finatic_environment,
@@ -355,8 +357,8 @@ class AccountGrantsApi:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
         # process the form parameters
         # process the body parameter
-        if fdx_account_grant_batch_revoke is not None:
-            _body_params = fdx_account_grant_batch_revoke
+        if body is not None:
+            _body_params = body
 
 
         # set the HTTP header `Accept`
@@ -406,9 +408,10 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def get_account_grant(
+    async def get(
         self,
         grant_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -422,7 +425,7 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FDXAccountGrantEnvelope:
+    ) -> FDXAccountGrant:
         """Get Account Grant
 
         Get one account grant for the current company account.
@@ -453,7 +456,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_account_grant_serialize(
+        _param = self._get_serialize(
             grant_id=grant_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
@@ -463,7 +466,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -486,9 +489,10 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def get_account_grant_with_http_info(
+    async def get_with_http_info(
         self,
         grant_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -502,7 +506,7 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FDXAccountGrantEnvelope]:
+    ) -> ApiResponse[FDXAccountGrant]:
         """Get Account Grant
 
         Get one account grant for the current company account.
@@ -533,7 +537,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_account_grant_serialize(
+        _param = self._get_serialize(
             grant_id=grant_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
@@ -543,7 +547,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -566,9 +570,10 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def get_account_grant_without_preload_content(
+    async def get_without_preload_content(
         self,
         grant_id: UUID,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -613,7 +618,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._get_account_grant_serialize(
+        _param = self._get_serialize(
             grant_id=grant_id,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
@@ -623,7 +628,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -641,7 +646,7 @@ class AccountGrantsApi:
         return response_data.response
 
 
-    def _get_account_grant_serialize(
+    def _get_serialize(
         self,
         grant_id,
         x_finatic_environment,
@@ -710,8 +715,9 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def list_account_grants(
+    async def list(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -725,7 +731,7 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FDXAccountGrantListEnvelope:
+    ) -> List[FDXAccountGrant]:
         """List Account Grants
 
         List account grants for the current company account.
@@ -754,7 +760,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._list_account_grants_serialize(
+        _param = self._list_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -763,7 +769,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantListEnvelope",
+            '200': "List[FDXAccountGrant]",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -786,8 +792,9 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def list_account_grants_with_http_info(
+    async def list_with_http_info(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -801,7 +808,7 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FDXAccountGrantListEnvelope]:
+    ) -> ApiResponse[List[FDXAccountGrant]]:
         """List Account Grants
 
         List account grants for the current company account.
@@ -830,7 +837,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._list_account_grants_serialize(
+        _param = self._list_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -839,7 +846,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantListEnvelope",
+            '200': "List[FDXAccountGrant]",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -862,8 +869,9 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def list_account_grants_without_preload_content(
+    async def list_without_preload_content(
         self,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -906,7 +914,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._list_account_grants_serialize(
+        _param = self._list_serialize(
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -915,7 +923,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantListEnvelope",
+            '200': "List[FDXAccountGrant]",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -933,7 +941,7 @@ class AccountGrantsApi:
         return response_data.response
 
 
-    def _list_account_grants_serialize(
+    def _list_serialize(
         self,
         x_finatic_environment,
         _request_auth,
@@ -999,9 +1007,10 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def revoke_account_grant(
+    async def revoke(
         self,
         grant_id: UUID,
+        *,
         idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
@@ -1018,7 +1027,7 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FDXAccountGrantEnvelope:
+    ) -> FDXAccountGrant:
         """Revoke Account Grant
 
         Revoke one account grant for the current company account.  Callers that omit ``Idempotency-Key`` receive a stable server-managed grant scope, while explicit keys retain the stricter replay contract.
@@ -1055,7 +1064,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._revoke_account_grant_serialize(
+        _param = self._revoke_serialize(
             grant_id=grant_id,
             idempotency_key=idempotency_key,
             x_correlation_id=x_correlation_id,
@@ -1068,7 +1077,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1091,9 +1100,10 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def revoke_account_grant_with_http_info(
+    async def revoke_with_http_info(
         self,
         grant_id: UUID,
+        *,
         idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
@@ -1110,7 +1120,7 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FDXAccountGrantEnvelope]:
+    ) -> ApiResponse[FDXAccountGrant]:
         """Revoke Account Grant
 
         Revoke one account grant for the current company account.  Callers that omit ``Idempotency-Key`` receive a stable server-managed grant scope, while explicit keys retain the stricter replay contract.
@@ -1147,7 +1157,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._revoke_account_grant_serialize(
+        _param = self._revoke_serialize(
             grant_id=grant_id,
             idempotency_key=idempotency_key,
             x_correlation_id=x_correlation_id,
@@ -1160,7 +1170,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1183,9 +1193,10 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def revoke_account_grant_without_preload_content(
+    async def revoke_without_preload_content(
         self,
         grant_id: UUID,
+        *,
         idempotency_key: Optional[StrictStr] = None,
         x_correlation_id: Optional[UUID] = None,
         x_operation_id: Optional[UUID] = None,
@@ -1239,7 +1250,7 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._revoke_account_grant_serialize(
+        _param = self._revoke_serialize(
             grant_id=grant_id,
             idempotency_key=idempotency_key,
             x_correlation_id=x_correlation_id,
@@ -1252,7 +1263,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1270,7 +1281,7 @@ class AccountGrantsApi:
         return response_data.response
 
 
-    def _revoke_account_grant_serialize(
+    def _revoke_serialize(
         self,
         grant_id,
         idempotency_key,
@@ -1348,10 +1359,11 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def update_account_grant(
+    async def update(
         self,
         grant_id: UUID,
-        fdx_account_grant_update: FDXAccountGrantUpdate,
+        body: FDXAccountGrantUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1365,15 +1377,15 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> FDXAccountGrantEnvelope:
+    ) -> FDXAccountGrant:
         """Update Account Grant
 
         Update mutable account grant fields.
 
         :param grant_id: (required)
         :type grant_id: UUID
-        :param fdx_account_grant_update: (required)
-        :type fdx_account_grant_update: FDXAccountGrantUpdate
+        :param body: (required)
+        :type body: FDXAccountGrantUpdate
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1398,9 +1410,9 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._update_account_grant_serialize(
+        _param = self._update_serialize(
             grant_id=grant_id,
-            fdx_account_grant_update=fdx_account_grant_update,
+            body=body,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1409,7 +1421,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1432,10 +1444,11 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def update_account_grant_with_http_info(
+    async def update_with_http_info(
         self,
         grant_id: UUID,
-        fdx_account_grant_update: FDXAccountGrantUpdate,
+        body: FDXAccountGrantUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1449,15 +1462,15 @@ class AccountGrantsApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[FDXAccountGrantEnvelope]:
+    ) -> ApiResponse[FDXAccountGrant]:
         """Update Account Grant
 
         Update mutable account grant fields.
 
         :param grant_id: (required)
         :type grant_id: UUID
-        :param fdx_account_grant_update: (required)
-        :type fdx_account_grant_update: FDXAccountGrantUpdate
+        :param body: (required)
+        :type body: FDXAccountGrantUpdate
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1482,9 +1495,9 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._update_account_grant_serialize(
+        _param = self._update_serialize(
             grant_id=grant_id,
-            fdx_account_grant_update=fdx_account_grant_update,
+            body=body,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1493,7 +1506,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1516,10 +1529,11 @@ class AccountGrantsApi:
 
 
     @validate_call
-    async def update_account_grant_without_preload_content(
+    async def update_without_preload_content(
         self,
         grant_id: UUID,
-        fdx_account_grant_update: FDXAccountGrantUpdate,
+        body: FDXAccountGrantUpdate,
+        *,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -1540,8 +1554,8 @@ class AccountGrantsApi:
 
         :param grant_id: (required)
         :type grant_id: UUID
-        :param fdx_account_grant_update: (required)
-        :type fdx_account_grant_update: FDXAccountGrantUpdate
+        :param body: (required)
+        :type body: FDXAccountGrantUpdate
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1566,9 +1580,9 @@ class AccountGrantsApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._update_account_grant_serialize(
+        _param = self._update_serialize(
             grant_id=grant_id,
-            fdx_account_grant_update=fdx_account_grant_update,
+            body=body,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1577,7 +1591,7 @@ class AccountGrantsApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "FDXAccountGrantEnvelope",
+            '200': "FDXAccountGrant",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -1595,10 +1609,10 @@ class AccountGrantsApi:
         return response_data.response
 
 
-    def _update_account_grant_serialize(
+    def _update_serialize(
         self,
         grant_id,
-        fdx_account_grant_update,
+        body,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -1629,8 +1643,8 @@ class AccountGrantsApi:
             _header_params['X-Finatic-Environment'] = x_finatic_environment
         # process the form parameters
         # process the body parameter
-        if fdx_account_grant_update is not None:
-            _body_params = fdx_account_grant_update
+        if body is not None:
+            _body_params = body
 
 
         # set the HTTP header `Accept`

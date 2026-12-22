@@ -38,32 +38,42 @@ def session_data(**overrides: Any) -> dict[str, Any]:
 # -- surface ------------------------------------------------------------------
 
 
-def test_generated_readers_are_exposed_and_share_one_transport() -> None:
+def test_generated_groups_are_exposed_and_share_one_transport() -> None:
     client = FinaticServer("fntc_test")
-    readers = {
+    groups = {
         name: getattr(client, name)
         for name in (
-            "accounts_api",
-            "account_grants_api",
-            "session_api",
-            "sessions_api",
-            "webhooks_api",
-            "user_lifecycle_api",
-            "integrations_api",
-            "realtime_api",
+            "accounts",
+            "account_grants",
+            "balances",
+            "orders",
+            "fills",
+            "positions",
+            "transactions",
+            "holdings",
+            "analytics",
+            "portfolio",
+            "integrations",
+            "session",
+            "sessions",
+            "users",
+            "webhooks",
         )
     }
-    assert all(r.api_client is client.api_client for r in readers.values())
+    assert all(g.api_client is client.api_client for g in groups.values())
+    # The old *_api readers are gone; `realtime` stays the socket helper.
+    assert not any(hasattr(client, n) for n in ("accounts_api", "session_api", "realtime_api"))
+    assert inspect.ismethod(client.realtime)
     # Analytics + holdings come from generation (no hand wrapper to drift).
-    for name in (
-        "get_behavior_analytics",
-        "get_risk_adjusted_analytics",
-        "get_concentration_analytics",
-        "list_account_holdings",
-        "list_account_holdings_changes",
-        "get_account_risk_adjusted_analytics",
+    for group, name in (
+        ("portfolio", "behavior"),
+        ("portfolio", "risk_adjusted"),
+        ("portfolio", "concentration"),
+        ("holdings", "list"),
+        ("holdings", "changes"),
+        ("analytics", "risk_adjusted"),
     ):
-        assert inspect.iscoroutinefunction(getattr(client.accounts_api, name))
+        assert inspect.iscoroutinefunction(getattr(groups[group], name))
 
 
 def test_removed_mt_ingest_host_operations_are_gone() -> None:
@@ -119,7 +129,7 @@ def test_start_session_preserves_authoritative_active_identity() -> None:
     # The session id authenticates later calls.
     client2, api2, _ = make_client([ok([])])
     client2.session_id = "sess-1"
-    run(client2.accounts_api.list_orders(ACCT))
+    run(client2.orders.list(ACCT))
     assert api2.calls[0]["headers"]["x-session-id"] == "sess-1"
 
 
@@ -280,7 +290,7 @@ def test_risk_status_returns_the_state() -> None:
         ]
     )
     result = run(client.get_account_risk_status(ACCT))
-    assert result.success.data is not None
+    assert result is not None
 
 
 def test_risk_status_unsupported_raises_typed_error_other_errors_pass_through() -> None:

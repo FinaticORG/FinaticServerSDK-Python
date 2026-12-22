@@ -32,8 +32,8 @@ class FDXBrokerPositionLotFill(BaseModel):
     """ # noqa: E501
     commission_share: Optional[Decimal] = Field(default=None, alias="commissionShare")
     executed_at: datetime = Field(description="Execution timestamp", alias="executedAt")
-    fill_price: Decimal = Field(description="Fill price", alias="fillPrice")
-    fill_quantity: Decimal = Field(description="Fill quantity", alias="fillQuantity")
+    fill_price: Optional[Decimal] = Field(default=None, alias="fillPrice")
+    fill_quantity: Optional[Decimal] = Field(default=None, alias="fillQuantity")
     instrument: Optional[FDXInstrumentDescriptor] = None
     lot_fill_id: StrictStr = Field(description="Lot fill identifier", alias="lotFillId")
     lot_id: StrictStr = Field(description="Associated position lot identifier", alias="lotId")
@@ -87,6 +87,16 @@ class FDXBrokerPositionLotFill(BaseModel):
         # and model_fields_set contains the field
         if self.commission_share is None and "commission_share" in self.model_fields_set:
             _dict['commissionShare'] = None
+
+        # set to None if fill_price (nullable) is None
+        # and model_fields_set contains the field
+        if self.fill_price is None and "fill_price" in self.model_fields_set:
+            _dict['fillPrice'] = None
+
+        # set to None if fill_quantity (nullable) is None
+        # and model_fields_set contains the field
+        if self.fill_quantity is None and "fill_quantity" in self.model_fields_set:
+            _dict['fillQuantity'] = None
 
         # set to None if instrument (nullable) is None
         # and model_fields_set contains the field

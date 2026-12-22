@@ -94,16 +94,15 @@ async def bootstrap_sandbox_api_key() -> (
             await cursor.execute(
                 """
                 INSERT INTO accounts (
-                    id, name, email, is_personal_account, primary_owner_user_id,
-                    public_data, sandbox_api_key_hash, sandbox_key_created_at,
-                    sandbox_key_expires_at, trading_enabled
+                    id, name, email, slug, is_personal_account, primary_owner_user_id,
+                    public_data, trading_enabled
                 ) VALUES (
-                    %s::uuid, %s, %s, true, %s::uuid,
-                    '{}'::jsonb, %s, NOW(), NULL, true
+                    %s::uuid, %s, %s, 'it-' || left(%s::text, 8), false, %s::uuid,
+                    '{}'::jsonb, true
                 )
                 ON CONFLICT (id) DO UPDATE SET
-                    sandbox_api_key_hash = EXCLUDED.sandbox_api_key_hash,
-                    sandbox_key_created_at = EXCLUDED.sandbox_key_created_at,
+                    is_personal_account = false,
+                    slug = EXCLUDED.slug,
                     trading_enabled = EXCLUDED.trading_enabled
                 """,
                 (
@@ -111,8 +110,21 @@ async def bootstrap_sandbox_api_key() -> (
                     "SDK Integration Sandbox Company",
                     test_email,
                     account_id,
-                    sandbox_api_key_hash,
+                    account_id,
                 ),
+            )
+            await cursor.execute(
+                """
+                INSERT INTO account_api_keys (
+                    account_id, owner_type, environment, label, key_hash,
+                    masked_key, scopes, abilities, legacy
+                ) VALUES (
+                    %s::uuid, 'company', 'sandbox', 'sdk integration key', %s,
+                    'fntc_***test', ARRAY['read']::text[],
+                    public.api_key_all_abilities(), true
+                )
+                """,
+                (account_id, sandbox_api_key_hash),
             )
         await connection.commit()
 

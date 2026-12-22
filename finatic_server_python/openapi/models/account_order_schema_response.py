@@ -32,7 +32,7 @@ class AccountOrderSchemaResponse(BaseModel):
     broker_id: StrictStr = Field(description="Broker adapter selected by the grant.", alias="brokerId")
     broker_wire_schema: Optional[Dict[str, Any]] = Field(alias="brokerWireSchema")
     event_contract: EventContractCapabilityResponse = Field(description="Account-scoped Event Contract capability axes.", alias="eventContract")
-    order_features_by_asset_class: Dict[str, Dict[str, Any]] = Field(description="Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified).", alias="orderFeaturesByAssetClass")
+    order_features_by_asset_class: Dict[str, Optional[Dict[str, Any]]] = Field(description="Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified).", alias="orderFeaturesByAssetClass")
     order_schema: Dict[str, Any] = Field(description="Developer-facing normalized order JSON Schema.", alias="orderSchema")
     supported_order_types_by_asset_class: Dict[str, List[StrictStr]] = Field(description="Supported order types keyed by normalized asset class.", alias="supportedOrderTypesByAssetClass")
     additional_properties: Dict[str, Any] = {}

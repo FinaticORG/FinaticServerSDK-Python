@@ -20,11 +20,19 @@ __version__ = "0.1.0"
 __all__ = [
     "AccountGrantsApi",
     "AccountsApi",
+    "AnalyticsApi",
+    "BalancesApi",
+    "FillsApi",
+    "HoldingsApi",
     "IntegrationsApi",
+    "OrdersApi",
+    "PortfolioApi",
+    "PositionsApi",
     "RealtimeApi",
     "SessionApi",
     "SessionsApi",
-    "UserLifecycleApi",
+    "TransactionsApi",
+    "UsersApi",
     "WebhooksApi",
     "ApiResponse",
     "ApiClient",
@@ -36,30 +44,18 @@ __all__ = [
     "ApiAttributeError",
     "ApiException",
     "AccountAllocation",
-    "AccountAllocationEnvelope",
-    "AccountAllocationPayload",
     "AccountOrderCommandRequest",
     "AccountOrderPayload",
     "AccountOrderSchemaResponse",
-    "AccountOrderSchemaResponseEnvelope",
-    "AccountOrderSchemaResponsePayload",
     "AccountRealizedPnl",
-    "AccountRealizedPnlEnvelope",
-    "AccountRealizedPnlPayload",
     "AccountRiskStatusResponse",
-    "AccountRiskStatusResponseEnvelope",
-    "AccountRiskStatusResponsePayload",
     "AccountValueHistory",
-    "AccountValueHistoryEnvelope",
-    "AccountValueHistoryPayload",
     "AllocationBucket",
     "Assettype",
     "AuthenticationType",
     "BehaviorBucket",
     "BrokerConnectionOffboardingRequest",
     "BrokerConnectionOffboardingResult",
-    "BrokerConnectionOffboardingResultEnvelope",
-    "BrokerConnectionOffboardingResultPayload",
     "BrokerRealizedCheck",
     "CatalogEnvironment",
     "Concentration",
@@ -67,8 +63,6 @@ __all__ = [
     "ConcentrationCoverage",
     "ConcentrationPosition",
     "ConnectLinkResponseData",
-    "ConnectLinkResponseDataEnvelope",
-    "ConnectLinkResponseDataPayload",
     "Consistency",
     "ConvertedLine",
     "ConvertedTotal",
@@ -84,43 +78,20 @@ __all__ = [
     "DailyValue",
     "Data",
     "DeliveryMode",
-    "DictStrObjectEnvelope",
-    "DictStrObjectPayload",
-    "DictStrUnionStrNoneTypeEnvelope",
-    "DictStrUnionStrNoneTypePayload",
-    "DictStrUnionStrNoneTypePayloadDataValue",
     "DrawdownRecovery",
     "EventContractCapabilityResponse",
     "Eventtype",
     "FDXAccountGrant",
     "FDXAccountGrantBatchRevoke",
     "FDXAccountGrantBatchRevokeResult",
-    "FDXAccountGrantBatchRevokeResultEnvelope",
-    "FDXAccountGrantBatchRevokeResultPayload",
-    "FDXAccountGrantEnvelope",
-    "FDXAccountGrantListEnvelope",
-    "FDXAccountGrantListPayload",
-    "FDXAccountGrantPayload",
     "FDXAccountGrantUpdate",
     "FDXAssetType",
     "FDXBrokerOrder",
     "FDXBrokerOrderCommandResult",
-    "FDXBrokerOrderCommandResultEnvelope",
-    "FDXBrokerOrderCommandResultPayload",
-    "FDXBrokerOrderEnvelope",
     "FDXBrokerOrderEvent",
-    "FDXBrokerOrderEventListEnvelope",
-    "FDXBrokerOrderEventListPayload",
     "FDXBrokerOrderFill",
-    "FDXBrokerOrderFillListEnvelope",
-    "FDXBrokerOrderFillListPayload",
     "FDXBrokerOrderGroup",
-    "FDXBrokerOrderListEnvelope",
-    "FDXBrokerOrderListPayload",
-    "FDXBrokerOrderPayload",
     "FDXBrokerPosition",
-    "FDXBrokerPositionListEnvelope",
-    "FDXBrokerPositionListPayload",
     "FDXBrokerPositionLot",
     "FDXBrokerPositionLotFill",
     "FDXBrokerTransaction",
@@ -139,8 +110,6 @@ __all__ = [
     "FDXOrderType",
     "FDXPartialOptionInstrumentDetails",
     "FDXPositionActionResult",
-    "FDXPositionActionResultEnvelope",
-    "FDXPositionActionResultPayload",
     "FDXPositionSide",
     "FDXPositionStatus",
     "FDXSecurityIdType",
@@ -149,30 +118,16 @@ __all__ = [
     "FDXSyncSucceededData",
     "FDXTimeInForce",
     "FDXV1Account",
-    "FDXV1AccountEnvelope",
-    "FDXV1AccountListEnvelope",
     "FDXV1Balance",
-    "FDXV1BalanceListEnvelope",
     "FDXV1Transaction",
-    "FDXV1TransactionListEnvelope",
     "FDXWebhookEventDefinition",
-    "FDXWebhookEventDefinitionListEnvelope",
-    "FDXWebhookEventDefinitionListPayload",
     "FDXWebhookPayload",
     "FDXWebhookPayloadResource",
     "FDXWebhookRedelivery",
     "FDXWebhookRedeliveryCreate",
-    "FDXWebhookRedeliveryEnvelope",
-    "FDXWebhookRedeliveryListEnvelope",
-    "FDXWebhookRedeliveryListPayload",
-    "FDXWebhookRedeliveryPayload",
     "FDXWebhookSecretRotate",
     "FDXWebhookSubscription",
     "FDXWebhookSubscriptionCreate",
-    "FDXWebhookSubscriptionEnvelope",
-    "FDXWebhookSubscriptionListEnvelope",
-    "FDXWebhookSubscriptionListPayload",
-    "FDXWebhookSubscriptionPayload",
     "FDXWebhookSubscriptionUpdate",
     "FeatureSupportLevel",
     "FeeSummary",
@@ -189,34 +144,23 @@ __all__ = [
     "HoldingBucket",
     "HoldingChange",
     "HoldingChanges",
-    "HoldingChangesEnvelope",
-    "HoldingChangesPayload",
     "HoldingTime",
     "HoldingsAsOf",
-    "HoldingsAsOfEnvelope",
-    "HoldingsAsOfPayload",
     "HoldingsCoverage",
     "Instrumentid",
     "IntegrationKind",
     "Lastsyncedat",
     "ModifyStrategy",
     "NotComputed",
-    "ObjectEnvelope",
-    "ObjectPayload",
     "OpenPosition",
     "Orderclass",
     "Orderstatus",
     "Ordertype",
     "OutOfDateAccount",
-    "PageMeta",
     "PeriodRealizedPnl",
     "PnlSummary",
     "PortalUrlResponse",
-    "PortalUrlResponseEnvelope",
-    "PortalUrlResponsePayload",
     "PositionConcentration",
-    "PositionConcentrationEnvelope",
-    "PositionConcentrationPayload",
     "Positionintent",
     "Previousstatus",
     "PublicAliasIdentity",
@@ -224,8 +168,6 @@ __all__ = [
     "PublicIntegration",
     "PublicIntegrationCapabilities",
     "PublicIntegrationCatalog",
-    "PublicIntegrationCatalogEnvelope",
-    "PublicIntegrationCatalogPayload",
     "PublicIntegrationHealth",
     "PublicIntegrationTimings",
     "PublicOrderExecutionCapability",
@@ -240,29 +182,19 @@ __all__ = [
     "RealizedPnlCoverage",
     "RealizedTrade",
     "RealtimeTicketResponse",
-    "RealtimeTicketResponseEnvelope",
-    "RealtimeTicketResponsePayload",
     "ReleaseStage",
     "ResourceKind",
     "RiskAdjustedCoverage",
     "RiskAdjustedReturns",
-    "RiskAdjustedReturnsEnvelope",
-    "RiskAdjustedReturnsPayload",
     "RiskFreeRate",
     "Securityidtype",
     "ServiceReason",
     "SessionResponseData",
-    "SessionResponseDataEnvelope",
-    "SessionResponseDataPayload",
     "SessionStartRequest",
     "SessionStatus",
     "SessionSyncAccountStatus",
     "SessionSyncStatusResponse",
-    "SessionSyncStatusResponseEnvelope",
-    "SessionSyncStatusResponsePayload",
     "SessionUserResponse",
-    "SessionUserResponseEnvelope",
-    "SessionUserResponsePayload",
     "Side",
     "Side1",
     "Side2",
@@ -273,10 +205,6 @@ __all__ = [
     "Streaks",
     "StreamCapability",
     "StreamHealthStatus",
-    "SuccessPayloadDictStrAny",
-    "SuccessPayloadListDictStrAny",
-    "SuccessPayloadListDictStrAny1",
-    "SuccessPayloadListDictStrAny2",
     "SymbolBehavior",
     "SymbolRealizedPnl",
     "SyncMode",
@@ -286,18 +214,13 @@ __all__ = [
     "TimingTransport",
     "TimingUnit",
     "TokenResponseData",
-    "TokenResponseDataEnvelope",
-    "TokenResponseDataPayload",
     "TotalvaluebycurrencyValue",
     "TradeStats",
     "TradingBehavior",
-    "TradingBehaviorEnvelope",
-    "TradingBehaviorPayload",
     "UnreconciledInstrument",
+    "User200ResponseValue",
     "UserOffboardingConnectionResult",
     "UserOffboardingResult",
-    "UserOffboardingResultEnvelope",
-    "UserOffboardingResultPayload",
     "ValueHistoryGroup",
     "ValueHistoryMetrics",
     "ValueHistoryPoint",
@@ -308,11 +231,19 @@ __all__ = [
 # import apis into sdk package
 from finatic_server_python.openapi.api.account_grants_api import AccountGrantsApi as AccountGrantsApi
 from finatic_server_python.openapi.api.accounts_api import AccountsApi as AccountsApi
+from finatic_server_python.openapi.api.analytics_api import AnalyticsApi as AnalyticsApi
+from finatic_server_python.openapi.api.balances_api import BalancesApi as BalancesApi
+from finatic_server_python.openapi.api.fills_api import FillsApi as FillsApi
+from finatic_server_python.openapi.api.holdings_api import HoldingsApi as HoldingsApi
 from finatic_server_python.openapi.api.integrations_api import IntegrationsApi as IntegrationsApi
+from finatic_server_python.openapi.api.orders_api import OrdersApi as OrdersApi
+from finatic_server_python.openapi.api.portfolio_api import PortfolioApi as PortfolioApi
+from finatic_server_python.openapi.api.positions_api import PositionsApi as PositionsApi
 from finatic_server_python.openapi.api.realtime_api import RealtimeApi as RealtimeApi
 from finatic_server_python.openapi.api.session_api import SessionApi as SessionApi
 from finatic_server_python.openapi.api.sessions_api import SessionsApi as SessionsApi
-from finatic_server_python.openapi.api.user_lifecycle_api import UserLifecycleApi as UserLifecycleApi
+from finatic_server_python.openapi.api.transactions_api import TransactionsApi as TransactionsApi
+from finatic_server_python.openapi.api.users_api import UsersApi as UsersApi
 from finatic_server_python.openapi.api.webhooks_api import WebhooksApi as WebhooksApi
 
 # import ApiClient
@@ -328,30 +259,18 @@ from finatic_server_python.openapi.exceptions import ApiException as ApiExceptio
 
 # import models into sdk package
 from finatic_server_python.openapi.models.account_allocation import AccountAllocation as AccountAllocation
-from finatic_server_python.openapi.models.account_allocation_envelope import AccountAllocationEnvelope as AccountAllocationEnvelope
-from finatic_server_python.openapi.models.account_allocation_payload import AccountAllocationPayload as AccountAllocationPayload
 from finatic_server_python.openapi.models.account_order_command_request import AccountOrderCommandRequest as AccountOrderCommandRequest
 from finatic_server_python.openapi.models.account_order_payload import AccountOrderPayload as AccountOrderPayload
 from finatic_server_python.openapi.models.account_order_schema_response import AccountOrderSchemaResponse as AccountOrderSchemaResponse
-from finatic_server_python.openapi.models.account_order_schema_response_envelope import AccountOrderSchemaResponseEnvelope as AccountOrderSchemaResponseEnvelope
-from finatic_server_python.openapi.models.account_order_schema_response_payload import AccountOrderSchemaResponsePayload as AccountOrderSchemaResponsePayload
 from finatic_server_python.openapi.models.account_realized_pnl import AccountRealizedPnl as AccountRealizedPnl
-from finatic_server_python.openapi.models.account_realized_pnl_envelope import AccountRealizedPnlEnvelope as AccountRealizedPnlEnvelope
-from finatic_server_python.openapi.models.account_realized_pnl_payload import AccountRealizedPnlPayload as AccountRealizedPnlPayload
 from finatic_server_python.openapi.models.account_risk_status_response import AccountRiskStatusResponse as AccountRiskStatusResponse
-from finatic_server_python.openapi.models.account_risk_status_response_envelope import AccountRiskStatusResponseEnvelope as AccountRiskStatusResponseEnvelope
-from finatic_server_python.openapi.models.account_risk_status_response_payload import AccountRiskStatusResponsePayload as AccountRiskStatusResponsePayload
 from finatic_server_python.openapi.models.account_value_history import AccountValueHistory as AccountValueHistory
-from finatic_server_python.openapi.models.account_value_history_envelope import AccountValueHistoryEnvelope as AccountValueHistoryEnvelope
-from finatic_server_python.openapi.models.account_value_history_payload import AccountValueHistoryPayload as AccountValueHistoryPayload
 from finatic_server_python.openapi.models.allocation_bucket import AllocationBucket as AllocationBucket
 from finatic_server_python.openapi.models.assettype import Assettype as Assettype
 from finatic_server_python.openapi.models.authentication_type import AuthenticationType as AuthenticationType
 from finatic_server_python.openapi.models.behavior_bucket import BehaviorBucket as BehaviorBucket
 from finatic_server_python.openapi.models.broker_connection_offboarding_request import BrokerConnectionOffboardingRequest as BrokerConnectionOffboardingRequest
 from finatic_server_python.openapi.models.broker_connection_offboarding_result import BrokerConnectionOffboardingResult as BrokerConnectionOffboardingResult
-from finatic_server_python.openapi.models.broker_connection_offboarding_result_envelope import BrokerConnectionOffboardingResultEnvelope as BrokerConnectionOffboardingResultEnvelope
-from finatic_server_python.openapi.models.broker_connection_offboarding_result_payload import BrokerConnectionOffboardingResultPayload as BrokerConnectionOffboardingResultPayload
 from finatic_server_python.openapi.models.broker_realized_check import BrokerRealizedCheck as BrokerRealizedCheck
 from finatic_server_python.openapi.models.catalog_environment import CatalogEnvironment as CatalogEnvironment
 from finatic_server_python.openapi.models.concentration import Concentration as Concentration
@@ -359,8 +278,6 @@ from finatic_server_python.openapi.models.concentration_block import Concentrati
 from finatic_server_python.openapi.models.concentration_coverage import ConcentrationCoverage as ConcentrationCoverage
 from finatic_server_python.openapi.models.concentration_position import ConcentrationPosition as ConcentrationPosition
 from finatic_server_python.openapi.models.connect_link_response_data import ConnectLinkResponseData as ConnectLinkResponseData
-from finatic_server_python.openapi.models.connect_link_response_data_envelope import ConnectLinkResponseDataEnvelope as ConnectLinkResponseDataEnvelope
-from finatic_server_python.openapi.models.connect_link_response_data_payload import ConnectLinkResponseDataPayload as ConnectLinkResponseDataPayload
 from finatic_server_python.openapi.models.consistency import Consistency as Consistency
 from finatic_server_python.openapi.models.converted_line import ConvertedLine as ConvertedLine
 from finatic_server_python.openapi.models.converted_total import ConvertedTotal as ConvertedTotal
@@ -376,43 +293,20 @@ from finatic_server_python.openapi.models.currency_value_history import Currency
 from finatic_server_python.openapi.models.daily_value import DailyValue as DailyValue
 from finatic_server_python.openapi.models.data import Data as Data
 from finatic_server_python.openapi.models.delivery_mode import DeliveryMode as DeliveryMode
-from finatic_server_python.openapi.models.dict_str_object_envelope import DictStrObjectEnvelope as DictStrObjectEnvelope
-from finatic_server_python.openapi.models.dict_str_object_payload import DictStrObjectPayload as DictStrObjectPayload
-from finatic_server_python.openapi.models.dict_str_union_str_none_type_envelope import DictStrUnionStrNoneTypeEnvelope as DictStrUnionStrNoneTypeEnvelope
-from finatic_server_python.openapi.models.dict_str_union_str_none_type_payload import DictStrUnionStrNoneTypePayload as DictStrUnionStrNoneTypePayload
-from finatic_server_python.openapi.models.dict_str_union_str_none_type_payload_data_value import DictStrUnionStrNoneTypePayloadDataValue as DictStrUnionStrNoneTypePayloadDataValue
 from finatic_server_python.openapi.models.drawdown_recovery import DrawdownRecovery as DrawdownRecovery
 from finatic_server_python.openapi.models.event_contract_capability_response import EventContractCapabilityResponse as EventContractCapabilityResponse
 from finatic_server_python.openapi.models.eventtype import Eventtype as Eventtype
 from finatic_server_python.openapi.models.fdx_account_grant import FDXAccountGrant as FDXAccountGrant
 from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke import FDXAccountGrantBatchRevoke as FDXAccountGrantBatchRevoke
 from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke_result import FDXAccountGrantBatchRevokeResult as FDXAccountGrantBatchRevokeResult
-from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke_result_envelope import FDXAccountGrantBatchRevokeResultEnvelope as FDXAccountGrantBatchRevokeResultEnvelope
-from finatic_server_python.openapi.models.fdx_account_grant_batch_revoke_result_payload import FDXAccountGrantBatchRevokeResultPayload as FDXAccountGrantBatchRevokeResultPayload
-from finatic_server_python.openapi.models.fdx_account_grant_envelope import FDXAccountGrantEnvelope as FDXAccountGrantEnvelope
-from finatic_server_python.openapi.models.fdx_account_grant_list_envelope import FDXAccountGrantListEnvelope as FDXAccountGrantListEnvelope
-from finatic_server_python.openapi.models.fdx_account_grant_list_payload import FDXAccountGrantListPayload as FDXAccountGrantListPayload
-from finatic_server_python.openapi.models.fdx_account_grant_payload import FDXAccountGrantPayload as FDXAccountGrantPayload
 from finatic_server_python.openapi.models.fdx_account_grant_update import FDXAccountGrantUpdate as FDXAccountGrantUpdate
 from finatic_server_python.openapi.models.fdx_asset_type import FDXAssetType as FDXAssetType
 from finatic_server_python.openapi.models.fdx_broker_order import FDXBrokerOrder as FDXBrokerOrder
 from finatic_server_python.openapi.models.fdx_broker_order_command_result import FDXBrokerOrderCommandResult as FDXBrokerOrderCommandResult
-from finatic_server_python.openapi.models.fdx_broker_order_command_result_envelope import FDXBrokerOrderCommandResultEnvelope as FDXBrokerOrderCommandResultEnvelope
-from finatic_server_python.openapi.models.fdx_broker_order_command_result_payload import FDXBrokerOrderCommandResultPayload as FDXBrokerOrderCommandResultPayload
-from finatic_server_python.openapi.models.fdx_broker_order_envelope import FDXBrokerOrderEnvelope as FDXBrokerOrderEnvelope
 from finatic_server_python.openapi.models.fdx_broker_order_event import FDXBrokerOrderEvent as FDXBrokerOrderEvent
-from finatic_server_python.openapi.models.fdx_broker_order_event_list_envelope import FDXBrokerOrderEventListEnvelope as FDXBrokerOrderEventListEnvelope
-from finatic_server_python.openapi.models.fdx_broker_order_event_list_payload import FDXBrokerOrderEventListPayload as FDXBrokerOrderEventListPayload
 from finatic_server_python.openapi.models.fdx_broker_order_fill import FDXBrokerOrderFill as FDXBrokerOrderFill
-from finatic_server_python.openapi.models.fdx_broker_order_fill_list_envelope import FDXBrokerOrderFillListEnvelope as FDXBrokerOrderFillListEnvelope
-from finatic_server_python.openapi.models.fdx_broker_order_fill_list_payload import FDXBrokerOrderFillListPayload as FDXBrokerOrderFillListPayload
 from finatic_server_python.openapi.models.fdx_broker_order_group import FDXBrokerOrderGroup as FDXBrokerOrderGroup
-from finatic_server_python.openapi.models.fdx_broker_order_list_envelope import FDXBrokerOrderListEnvelope as FDXBrokerOrderListEnvelope
-from finatic_server_python.openapi.models.fdx_broker_order_list_payload import FDXBrokerOrderListPayload as FDXBrokerOrderListPayload
-from finatic_server_python.openapi.models.fdx_broker_order_payload import FDXBrokerOrderPayload as FDXBrokerOrderPayload
 from finatic_server_python.openapi.models.fdx_broker_position import FDXBrokerPosition as FDXBrokerPosition
-from finatic_server_python.openapi.models.fdx_broker_position_list_envelope import FDXBrokerPositionListEnvelope as FDXBrokerPositionListEnvelope
-from finatic_server_python.openapi.models.fdx_broker_position_list_payload import FDXBrokerPositionListPayload as FDXBrokerPositionListPayload
 from finatic_server_python.openapi.models.fdx_broker_position_lot import FDXBrokerPositionLot as FDXBrokerPositionLot
 from finatic_server_python.openapi.models.fdx_broker_position_lot_fill import FDXBrokerPositionLotFill as FDXBrokerPositionLotFill
 from finatic_server_python.openapi.models.fdx_broker_transaction import FDXBrokerTransaction as FDXBrokerTransaction
@@ -431,8 +325,6 @@ from finatic_server_python.openapi.models.fdx_order_status import FDXOrderStatus
 from finatic_server_python.openapi.models.fdx_order_type import FDXOrderType as FDXOrderType
 from finatic_server_python.openapi.models.fdx_partial_option_instrument_details import FDXPartialOptionInstrumentDetails as FDXPartialOptionInstrumentDetails
 from finatic_server_python.openapi.models.fdx_position_action_result import FDXPositionActionResult as FDXPositionActionResult
-from finatic_server_python.openapi.models.fdx_position_action_result_envelope import FDXPositionActionResultEnvelope as FDXPositionActionResultEnvelope
-from finatic_server_python.openapi.models.fdx_position_action_result_payload import FDXPositionActionResultPayload as FDXPositionActionResultPayload
 from finatic_server_python.openapi.models.fdx_position_side import FDXPositionSide as FDXPositionSide
 from finatic_server_python.openapi.models.fdx_position_status import FDXPositionStatus as FDXPositionStatus
 from finatic_server_python.openapi.models.fdx_security_id_type import FDXSecurityIdType as FDXSecurityIdType
@@ -441,30 +333,16 @@ from finatic_server_python.openapi.models.fdx_sync_resource_counts import FDXSyn
 from finatic_server_python.openapi.models.fdx_sync_succeeded_data import FDXSyncSucceededData as FDXSyncSucceededData
 from finatic_server_python.openapi.models.fdx_time_in_force import FDXTimeInForce as FDXTimeInForce
 from finatic_server_python.openapi.models.fdxv1_account import FDXV1Account as FDXV1Account
-from finatic_server_python.openapi.models.fdxv1_account_envelope import FDXV1AccountEnvelope as FDXV1AccountEnvelope
-from finatic_server_python.openapi.models.fdxv1_account_list_envelope import FDXV1AccountListEnvelope as FDXV1AccountListEnvelope
 from finatic_server_python.openapi.models.fdxv1_balance import FDXV1Balance as FDXV1Balance
-from finatic_server_python.openapi.models.fdxv1_balance_list_envelope import FDXV1BalanceListEnvelope as FDXV1BalanceListEnvelope
 from finatic_server_python.openapi.models.fdxv1_transaction import FDXV1Transaction as FDXV1Transaction
-from finatic_server_python.openapi.models.fdxv1_transaction_list_envelope import FDXV1TransactionListEnvelope as FDXV1TransactionListEnvelope
 from finatic_server_python.openapi.models.fdx_webhook_event_definition import FDXWebhookEventDefinition as FDXWebhookEventDefinition
-from finatic_server_python.openapi.models.fdx_webhook_event_definition_list_envelope import FDXWebhookEventDefinitionListEnvelope as FDXWebhookEventDefinitionListEnvelope
-from finatic_server_python.openapi.models.fdx_webhook_event_definition_list_payload import FDXWebhookEventDefinitionListPayload as FDXWebhookEventDefinitionListPayload
 from finatic_server_python.openapi.models.fdx_webhook_payload import FDXWebhookPayload as FDXWebhookPayload
 from finatic_server_python.openapi.models.fdx_webhook_payload_resource import FDXWebhookPayloadResource as FDXWebhookPayloadResource
 from finatic_server_python.openapi.models.fdx_webhook_redelivery import FDXWebhookRedelivery as FDXWebhookRedelivery
 from finatic_server_python.openapi.models.fdx_webhook_redelivery_create import FDXWebhookRedeliveryCreate as FDXWebhookRedeliveryCreate
-from finatic_server_python.openapi.models.fdx_webhook_redelivery_envelope import FDXWebhookRedeliveryEnvelope as FDXWebhookRedeliveryEnvelope
-from finatic_server_python.openapi.models.fdx_webhook_redelivery_list_envelope import FDXWebhookRedeliveryListEnvelope as FDXWebhookRedeliveryListEnvelope
-from finatic_server_python.openapi.models.fdx_webhook_redelivery_list_payload import FDXWebhookRedeliveryListPayload as FDXWebhookRedeliveryListPayload
-from finatic_server_python.openapi.models.fdx_webhook_redelivery_payload import FDXWebhookRedeliveryPayload as FDXWebhookRedeliveryPayload
 from finatic_server_python.openapi.models.fdx_webhook_secret_rotate import FDXWebhookSecretRotate as FDXWebhookSecretRotate
 from finatic_server_python.openapi.models.fdx_webhook_subscription import FDXWebhookSubscription as FDXWebhookSubscription
 from finatic_server_python.openapi.models.fdx_webhook_subscription_create import FDXWebhookSubscriptionCreate as FDXWebhookSubscriptionCreate
-from finatic_server_python.openapi.models.fdx_webhook_subscription_envelope import FDXWebhookSubscriptionEnvelope as FDXWebhookSubscriptionEnvelope
-from finatic_server_python.openapi.models.fdx_webhook_subscription_list_envelope import FDXWebhookSubscriptionListEnvelope as FDXWebhookSubscriptionListEnvelope
-from finatic_server_python.openapi.models.fdx_webhook_subscription_list_payload import FDXWebhookSubscriptionListPayload as FDXWebhookSubscriptionListPayload
-from finatic_server_python.openapi.models.fdx_webhook_subscription_payload import FDXWebhookSubscriptionPayload as FDXWebhookSubscriptionPayload
 from finatic_server_python.openapi.models.fdx_webhook_subscription_update import FDXWebhookSubscriptionUpdate as FDXWebhookSubscriptionUpdate
 from finatic_server_python.openapi.models.feature_support_level import FeatureSupportLevel as FeatureSupportLevel
 from finatic_server_python.openapi.models.fee_summary import FeeSummary as FeeSummary
@@ -481,34 +359,23 @@ from finatic_server_python.openapi.models.holding import Holding as Holding
 from finatic_server_python.openapi.models.holding_bucket import HoldingBucket as HoldingBucket
 from finatic_server_python.openapi.models.holding_change import HoldingChange as HoldingChange
 from finatic_server_python.openapi.models.holding_changes import HoldingChanges as HoldingChanges
-from finatic_server_python.openapi.models.holding_changes_envelope import HoldingChangesEnvelope as HoldingChangesEnvelope
-from finatic_server_python.openapi.models.holding_changes_payload import HoldingChangesPayload as HoldingChangesPayload
 from finatic_server_python.openapi.models.holding_time import HoldingTime as HoldingTime
 from finatic_server_python.openapi.models.holdings_as_of import HoldingsAsOf as HoldingsAsOf
-from finatic_server_python.openapi.models.holdings_as_of_envelope import HoldingsAsOfEnvelope as HoldingsAsOfEnvelope
-from finatic_server_python.openapi.models.holdings_as_of_payload import HoldingsAsOfPayload as HoldingsAsOfPayload
 from finatic_server_python.openapi.models.holdings_coverage import HoldingsCoverage as HoldingsCoverage
 from finatic_server_python.openapi.models.instrumentid import Instrumentid as Instrumentid
 from finatic_server_python.openapi.models.integration_kind import IntegrationKind as IntegrationKind
 from finatic_server_python.openapi.models.lastsyncedat import Lastsyncedat as Lastsyncedat
 from finatic_server_python.openapi.models.modify_strategy import ModifyStrategy as ModifyStrategy
 from finatic_server_python.openapi.models.not_computed import NotComputed as NotComputed
-from finatic_server_python.openapi.models.object_envelope import ObjectEnvelope as ObjectEnvelope
-from finatic_server_python.openapi.models.object_payload import ObjectPayload as ObjectPayload
 from finatic_server_python.openapi.models.open_position import OpenPosition as OpenPosition
 from finatic_server_python.openapi.models.orderclass import Orderclass as Orderclass
 from finatic_server_python.openapi.models.orderstatus import Orderstatus as Orderstatus
 from finatic_server_python.openapi.models.ordertype import Ordertype as Ordertype
 from finatic_server_python.openapi.models.out_of_date_account import OutOfDateAccount as OutOfDateAccount
-from finatic_server_python.openapi.models.page_meta import PageMeta as PageMeta
 from finatic_server_python.openapi.models.period_realized_pnl import PeriodRealizedPnl as PeriodRealizedPnl
 from finatic_server_python.openapi.models.pnl_summary import PnlSummary as PnlSummary
 from finatic_server_python.openapi.models.portal_url_response import PortalUrlResponse as PortalUrlResponse
-from finatic_server_python.openapi.models.portal_url_response_envelope import PortalUrlResponseEnvelope as PortalUrlResponseEnvelope
-from finatic_server_python.openapi.models.portal_url_response_payload import PortalUrlResponsePayload as PortalUrlResponsePayload
 from finatic_server_python.openapi.models.position_concentration import PositionConcentration as PositionConcentration
-from finatic_server_python.openapi.models.position_concentration_envelope import PositionConcentrationEnvelope as PositionConcentrationEnvelope
-from finatic_server_python.openapi.models.position_concentration_payload import PositionConcentrationPayload as PositionConcentrationPayload
 from finatic_server_python.openapi.models.positionintent import Positionintent as Positionintent
 from finatic_server_python.openapi.models.previousstatus import Previousstatus as Previousstatus
 from finatic_server_python.openapi.models.public_alias_identity import PublicAliasIdentity as PublicAliasIdentity
@@ -516,8 +383,6 @@ from finatic_server_python.openapi.models.public_feature_capability import Publi
 from finatic_server_python.openapi.models.public_integration import PublicIntegration as PublicIntegration
 from finatic_server_python.openapi.models.public_integration_capabilities import PublicIntegrationCapabilities as PublicIntegrationCapabilities
 from finatic_server_python.openapi.models.public_integration_catalog import PublicIntegrationCatalog as PublicIntegrationCatalog
-from finatic_server_python.openapi.models.public_integration_catalog_envelope import PublicIntegrationCatalogEnvelope as PublicIntegrationCatalogEnvelope
-from finatic_server_python.openapi.models.public_integration_catalog_payload import PublicIntegrationCatalogPayload as PublicIntegrationCatalogPayload
 from finatic_server_python.openapi.models.public_integration_health import PublicIntegrationHealth as PublicIntegrationHealth
 from finatic_server_python.openapi.models.public_integration_timings import PublicIntegrationTimings as PublicIntegrationTimings
 from finatic_server_python.openapi.models.public_order_execution_capability import PublicOrderExecutionCapability as PublicOrderExecutionCapability
@@ -532,29 +397,19 @@ from finatic_server_python.openapi.models.public_trade_capability import PublicT
 from finatic_server_python.openapi.models.realized_pnl_coverage import RealizedPnlCoverage as RealizedPnlCoverage
 from finatic_server_python.openapi.models.realized_trade import RealizedTrade as RealizedTrade
 from finatic_server_python.openapi.models.realtime_ticket_response import RealtimeTicketResponse as RealtimeTicketResponse
-from finatic_server_python.openapi.models.realtime_ticket_response_envelope import RealtimeTicketResponseEnvelope as RealtimeTicketResponseEnvelope
-from finatic_server_python.openapi.models.realtime_ticket_response_payload import RealtimeTicketResponsePayload as RealtimeTicketResponsePayload
 from finatic_server_python.openapi.models.release_stage import ReleaseStage as ReleaseStage
 from finatic_server_python.openapi.models.resource_kind import ResourceKind as ResourceKind
 from finatic_server_python.openapi.models.risk_adjusted_coverage import RiskAdjustedCoverage as RiskAdjustedCoverage
 from finatic_server_python.openapi.models.risk_adjusted_returns import RiskAdjustedReturns as RiskAdjustedReturns
-from finatic_server_python.openapi.models.risk_adjusted_returns_envelope import RiskAdjustedReturnsEnvelope as RiskAdjustedReturnsEnvelope
-from finatic_server_python.openapi.models.risk_adjusted_returns_payload import RiskAdjustedReturnsPayload as RiskAdjustedReturnsPayload
 from finatic_server_python.openapi.models.risk_free_rate import RiskFreeRate as RiskFreeRate
 from finatic_server_python.openapi.models.securityidtype import Securityidtype as Securityidtype
 from finatic_server_python.openapi.models.service_reason import ServiceReason as ServiceReason
 from finatic_server_python.openapi.models.session_response_data import SessionResponseData as SessionResponseData
-from finatic_server_python.openapi.models.session_response_data_envelope import SessionResponseDataEnvelope as SessionResponseDataEnvelope
-from finatic_server_python.openapi.models.session_response_data_payload import SessionResponseDataPayload as SessionResponseDataPayload
 from finatic_server_python.openapi.models.session_start_request import SessionStartRequest as SessionStartRequest
 from finatic_server_python.openapi.models.session_status import SessionStatus as SessionStatus
 from finatic_server_python.openapi.models.session_sync_account_status import SessionSyncAccountStatus as SessionSyncAccountStatus
 from finatic_server_python.openapi.models.session_sync_status_response import SessionSyncStatusResponse as SessionSyncStatusResponse
-from finatic_server_python.openapi.models.session_sync_status_response_envelope import SessionSyncStatusResponseEnvelope as SessionSyncStatusResponseEnvelope
-from finatic_server_python.openapi.models.session_sync_status_response_payload import SessionSyncStatusResponsePayload as SessionSyncStatusResponsePayload
 from finatic_server_python.openapi.models.session_user_response import SessionUserResponse as SessionUserResponse
-from finatic_server_python.openapi.models.session_user_response_envelope import SessionUserResponseEnvelope as SessionUserResponseEnvelope
-from finatic_server_python.openapi.models.session_user_response_payload import SessionUserResponsePayload as SessionUserResponsePayload
 from finatic_server_python.openapi.models.side import Side as Side
 from finatic_server_python.openapi.models.side1 import Side1 as Side1
 from finatic_server_python.openapi.models.side2 import Side2 as Side2
@@ -565,10 +420,6 @@ from finatic_server_python.openapi.models.streak import Streak as Streak
 from finatic_server_python.openapi.models.streaks import Streaks as Streaks
 from finatic_server_python.openapi.models.stream_capability import StreamCapability as StreamCapability
 from finatic_server_python.openapi.models.stream_health_status import StreamHealthStatus as StreamHealthStatus
-from finatic_server_python.openapi.models.success_payload_dict_str_any import SuccessPayloadDictStrAny as SuccessPayloadDictStrAny
-from finatic_server_python.openapi.models.success_payload_list_dict_str_any import SuccessPayloadListDictStrAny as SuccessPayloadListDictStrAny
-from finatic_server_python.openapi.models.success_payload_list_dict_str_any1 import SuccessPayloadListDictStrAny1 as SuccessPayloadListDictStrAny1
-from finatic_server_python.openapi.models.success_payload_list_dict_str_any2 import SuccessPayloadListDictStrAny2 as SuccessPayloadListDictStrAny2
 from finatic_server_python.openapi.models.symbol_behavior import SymbolBehavior as SymbolBehavior
 from finatic_server_python.openapi.models.symbol_realized_pnl import SymbolRealizedPnl as SymbolRealizedPnl
 from finatic_server_python.openapi.models.sync_mode import SyncMode as SyncMode
@@ -578,18 +429,13 @@ from finatic_server_python.openapi.models.timing_status import TimingStatus as T
 from finatic_server_python.openapi.models.timing_transport import TimingTransport as TimingTransport
 from finatic_server_python.openapi.models.timing_unit import TimingUnit as TimingUnit
 from finatic_server_python.openapi.models.token_response_data import TokenResponseData as TokenResponseData
-from finatic_server_python.openapi.models.token_response_data_envelope import TokenResponseDataEnvelope as TokenResponseDataEnvelope
-from finatic_server_python.openapi.models.token_response_data_payload import TokenResponseDataPayload as TokenResponseDataPayload
 from finatic_server_python.openapi.models.totalvaluebycurrency_value import TotalvaluebycurrencyValue as TotalvaluebycurrencyValue
 from finatic_server_python.openapi.models.trade_stats import TradeStats as TradeStats
 from finatic_server_python.openapi.models.trading_behavior import TradingBehavior as TradingBehavior
-from finatic_server_python.openapi.models.trading_behavior_envelope import TradingBehaviorEnvelope as TradingBehaviorEnvelope
-from finatic_server_python.openapi.models.trading_behavior_payload import TradingBehaviorPayload as TradingBehaviorPayload
 from finatic_server_python.openapi.models.unreconciled_instrument import UnreconciledInstrument as UnreconciledInstrument
+from finatic_server_python.openapi.models.user200_response_value import User200ResponseValue as User200ResponseValue
 from finatic_server_python.openapi.models.user_offboarding_connection_result import UserOffboardingConnectionResult as UserOffboardingConnectionResult
 from finatic_server_python.openapi.models.user_offboarding_result import UserOffboardingResult as UserOffboardingResult
-from finatic_server_python.openapi.models.user_offboarding_result_envelope import UserOffboardingResultEnvelope as UserOffboardingResultEnvelope
-from finatic_server_python.openapi.models.user_offboarding_result_payload import UserOffboardingResultPayload as UserOffboardingResultPayload
 from finatic_server_python.openapi.models.value_history_group import ValueHistoryGroup as ValueHistoryGroup
 from finatic_server_python.openapi.models.value_history_metrics import ValueHistoryMetrics as ValueHistoryMetrics
 from finatic_server_python.openapi.models.value_history_point import ValueHistoryPoint as ValueHistoryPoint
