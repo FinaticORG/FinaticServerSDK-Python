@@ -6,7 +6,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from typing import Any, Literal
 
 from .errors import ApiError
-from .envelope import envelope_error, success_data, success_meta
+from .envelope import page_meta
 
 PageMode = Literal["token", "offset"]
 
@@ -32,21 +32,21 @@ async def paginate(
     """Yield every row of a paged list call, lazily.
 
     ``fetch_page(cursor)`` fetches ONE page from any list call and returns its
-    envelope (a generated ``*Envelope`` model or a plain dict with ``data`` /
-    ``meta`` / ``errors``). In ``"token"`` mode the cursor
+    rows (a generated list call returns a ``PagedList`` carrying the page
+    metadata). In ``"token"`` mode the cursor
     is the previous ``meta.next_page_token`` (``None`` on the first call); in
     ``"offset"`` mode it is an ``int`` offset (``0`` on the first call) taken
     from ``meta.next_offset``. Iteration stops when ``meta.has_more`` is false.
     A page with ``has_more`` but no advancing cursor (missing, empty or
     repeated token; offset that does not advance) raises :class:`ApiError` with
     ``code == "PAGINATION_STALLED"`` after the rows already read, and a page whose
-    data is not a list raises :class:`ApiError` too, instead of ending silently. A page with
-    errors raises :class:`ApiError` (also a ``ValueError``); with ``label`` the text
+    data is not a list raises :class:`ApiError` too, instead of ending silently. A failed
+    call raises :class:`ApiError` (also a ``ValueError``); with ``label`` the text
     reads ``Listing <label> failed: <code>: <message>``.
 
     @example
     ```python
-    async for row in paginate(lambda token: client.accounts_api.list_orders(acct, page_token=token)):
+    async for row in paginate(lambda token: client.orders.list(acct, page_token=token)):
         ...
     ```
     """
@@ -61,10 +61,7 @@ async def paginate(
             page = await fetch_page(cursor)
         except ApiError as error:  # HTTP failure raised by the transport
             raise _labelled(error, label) from error.__cause__
-        error = envelope_error(page)
-        if error is not None:
-            raise _labelled(error, label)
-        rows = success_data(page)
+        rows = page
         if rows is None:
             rows = []
         elif not isinstance(rows, list):
@@ -74,7 +71,7 @@ async def paginate(
             )
         for row in rows:
             yield row
-        meta = success_meta(page)
+        meta = page_meta(page)
         if not meta.get("has_more"):
             return
         if mode == "token":

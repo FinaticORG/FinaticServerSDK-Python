@@ -16,9 +16,10 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import StrictStr
+from pydantic import Field, StrictStr, field_validator
 from typing import Optional
-from finatic_server_python.openapi.models.realtime_ticket_response_envelope import RealtimeTicketResponseEnvelope
+from typing_extensions import Annotated
+from finatic_server_python.openapi.models.realtime_ticket_response import RealtimeTicketResponse
 
 from finatic_server_python.openapi.api_client import ApiClient, RequestSerialized
 from finatic_server_python.openapi.api_response import ApiResponse
@@ -39,8 +40,10 @@ class RealtimeApi:
 
 
     @validate_call
-    async def create_realtime_ticket(
+    async def create_ticket(
         self,
+        *,
+        purpose: Annotated[Optional[StrictStr], Field(description="`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -54,11 +57,13 @@ class RealtimeApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RealtimeTicketResponseEnvelope:
+    ) -> RealtimeTicketResponse:
         """Create Realtime Ticket
 
         Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
 
+        :param purpose: `connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
+        :type purpose: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -83,7 +88,8 @@ class RealtimeApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._create_realtime_ticket_serialize(
+        _param = self._create_ticket_serialize(
+            purpose=purpose,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -92,7 +98,7 @@ class RealtimeApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "RealtimeTicketResponseEnvelope",
+            '200': "RealtimeTicketResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -115,8 +121,10 @@ class RealtimeApi:
 
 
     @validate_call
-    async def create_realtime_ticket_with_http_info(
+    async def create_ticket_with_http_info(
         self,
+        *,
+        purpose: Annotated[Optional[StrictStr], Field(description="`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -130,11 +138,13 @@ class RealtimeApi:
         _content_type: Optional[StrictStr] = None,
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[RealtimeTicketResponseEnvelope]:
+    ) -> ApiResponse[RealtimeTicketResponse]:
         """Create Realtime Ticket
 
         Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
 
+        :param purpose: `connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
+        :type purpose: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -159,7 +169,8 @@ class RealtimeApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._create_realtime_ticket_serialize(
+        _param = self._create_ticket_serialize(
+            purpose=purpose,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -168,7 +179,7 @@ class RealtimeApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "RealtimeTicketResponseEnvelope",
+            '200': "RealtimeTicketResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -191,8 +202,10 @@ class RealtimeApi:
 
 
     @validate_call
-    async def create_realtime_ticket_without_preload_content(
+    async def create_ticket_without_preload_content(
         self,
+        *,
+        purpose: Annotated[Optional[StrictStr], Field(description="`connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -211,6 +224,8 @@ class RealtimeApi:
 
         Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
 
+        :param purpose: `connect` opens a new socket. `md_refresh` issues a ticket to send on an open socket as `{\"type\": \"md_refresh\", \"ticket\": ...}` to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts.
+        :type purpose: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -235,7 +250,8 @@ class RealtimeApi:
         :return: Returns the result object.
         """ # noqa: E501
 
-        _param = self._create_realtime_ticket_serialize(
+        _param = self._create_ticket_serialize(
+            purpose=purpose,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -244,7 +260,7 @@ class RealtimeApi:
         )
 
         _response_types_map: Dict[str, Optional[str]] = {
-            '200': "RealtimeTicketResponseEnvelope",
+            '200': "RealtimeTicketResponse",
             '400': "FinaticAPIErrorResponse",
             '401': "FinaticAPIErrorResponse",
             '403': "FinaticAPIErrorResponse",
@@ -262,8 +278,9 @@ class RealtimeApi:
         return response_data.response
 
 
-    def _create_realtime_ticket_serialize(
+    def _create_ticket_serialize(
         self,
+        purpose,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -287,6 +304,10 @@ class RealtimeApi:
 
         # process the path parameters
         # process the query parameters
+        if purpose is not None:
+
+            _query_params.append(('purpose', purpose))
+
         # process the header parameters
         if x_finatic_environment is not None:
             _header_params['X-Finatic-Environment'] = x_finatic_environment

@@ -16,7 +16,7 @@ Requires Python 3.11 or newer (Python 3.10 support was dropped; it reached end-o
 import asyncio
 import os
 
-from finatic_server_python import FinaticServer, success_data
+from finatic_server_python import FinaticServer
 
 
 async def main() -> None:
@@ -39,24 +39,37 @@ async def main() -> None:
     authed = await finatic.start_session(user_id=portal_user_id)
     if not authed.get("authenticated"):
         raise RuntimeError(authed.get("error") or "Authenticated session start failed")
-    accounts = success_data(await finatic.accounts_api.list_accounts()) or []
+    accounts = await finatic.accounts.list() or []
     if not accounts:
         raise RuntimeError("No granted accounts yet")
     account_id = accounts[0].account_id
-    positions = success_data(await finatic.accounts_api.list_positions(account_id))
+    positions = await finatic.positions.list(account_id)
     await finatic.close()
 
 
 asyncio.run(main())
 ```
 
-Every API operation is the **generated, typed client**, exposed as readers on
-`FinaticServer`: `accounts_api`, `account_grants_api`, `session_api`,
-`sessions_api`, `webhooks_api`, `user_lifecycle_api`, `integrations_api`,
-`realtime_api`. They share one transport (company API key, session id, SDK
-header, environment, retries). Each call returns the generated envelope
-(`result.success.data`, `result.success.meta`, `result.trace_id`; `success_data(result)`
-returns the data); a failed call **raises `ApiError`**.
+Every API operation is the **generated, typed client**, exposed as one group per resource on
+`FinaticServer`: `accounts`, `account_grants`, `balances`, `orders`, `fills`, `positions`,
+`transactions`, `holdings`, `analytics` (per account), `portfolio` (all accounts), `integrations`,
+`session`, `sessions`, `users` and `webhooks`. They share one transport (company API key, session
+id, SDK header, environment, retries). The call shape is the same in the Node and JS client SDKs
+(camelCase there):
+
+```python
+accounts = await finatic.accounts.list()
+orders = await finatic.orders.list(account_id)
+placed = await finatic.orders.place(account_id, body, idempotency_key=key)
+fills = await finatic.orders.fills(account_id, order_id)
+positions = await finatic.positions.list(account_id)
+pnl = await finatic.analytics.realized_pnl(account_id)
+hook = await finatic.webhooks.create(body)
+await finatic.users.offboard(user_id, idempotency_key=key)
+```
+
+A call returns the data itself; a failed call **raises `ApiError`**. Paging metadata of a list
+call stays reachable: `page_meta(orders)` gives `has_more` / `next_page_token` / `next_offset`. Non-fatal API warnings are read with `result_warnings(orders)` (`[]` when none).
 
 The hand-written helpers on `FinaticServer` cover what generation cannot:
 `get_token`, `start_session`, `get_portal_url`, `create/modify/cancel_account_order`,
@@ -74,7 +87,7 @@ Connect UI is the hosted flow at `finatic.dev/connect` (FinaticWeb). This SDK do
 1. `get_token()` → pass the token to `@finatic/client` `FinaticConnect.init(token)` in the browser (token TTL is 90 seconds).
 2. Or `start_session()` then `get_portal_url(...)` → redirect. Treat the full URL as secret.
 
-Wait for HTTPS webhook `account.grant.created` (or poll `accounts_api.list_accounts()` on an ACTIVE session) before account-scoped reads.
+Wait for HTTPS webhook `account.grant.created` (or poll `accounts.list()` on an ACTIVE session) before account-scoped reads.
 
 `start_session()` reports transport/session-start completion in `success` and
 account readiness separately in `authenticated`. Account reads require
@@ -105,7 +118,7 @@ sandbox), then `live`. It is sent as `X-Finatic-Environment`; read it back with
 Fetch the broker schema, then send an idempotent command:
 
 ```python
-schema = await finatic.accounts_api.get_order_schemas(account_id, "place")
+schema = await finatic.orders.schemas(account_id, "place")
 created = await finatic.create_account_order(
     account_id,
     {"symbol": "AAPL", "assetType": "equity", "orderType": "market", "action": "buy", "orderQty": 1, "timeInForce": "day"},
@@ -194,7 +207,7 @@ subscription: FDXWebhookSubscriptionCreateDict = {
     "environment": "sandbox",
     "eventTypes": ["order.created", "order.filled", "account.sync.succeeded"],
 }
-created = await finatic.webhooks_api.create_webhook_subscription(
+created = await finatic.webhooks.create(
     FDXWebhookSubscriptionCreate.from_dict(subscription)
 )
 
@@ -265,7 +278,7 @@ A failed call raises `ApiError` (also a `ValueError`) carrying `status`, `code`,
 from finatic_server_python import ApiError, FeatureNotSupportedError
 
 try:
-    await finatic.accounts_api.get_account(account_id)
+    await finatic.accounts.get(account_id)
 except ApiError as error:
     print(error.status, error.code, error.field, error.trace_id)
 
@@ -287,10 +300,10 @@ rows already read.
 ```python
 from finatic_server_python import paginate
 
-async for order in paginate(lambda token: finatic.accounts_api.list_orders(account_id, page_token=token)):
+async for order in paginate(lambda token: finatic.orders.list(account_id, page_token=token)):
     ...
 async for fill in paginate(
-    lambda offset: finatic.accounts_api.list_order_fills(account_id, order_id, offset=offset or None),
+    lambda offset: finatic.orders.fills(account_id, order_id, offset=offset or None),
     mode="offset",
 ):
     ...

@@ -29,7 +29,7 @@ def test_readme_documents_account_risk_status_and_its_error() -> None:
 def test_session_sync_status_docstring_describes_its_own_operation() -> None:
     from finatic_server_python.openapi.api.sessions_api import SessionsApi
 
-    doc = inspect.getdoc(SessionsApi.get_session_sync_status) or ""
+    doc = inspect.getdoc(SessionsApi.sync_status) or ""
     assert doc.startswith("Get Session Sync Status")
     assert "sync readiness" in doc
     # A copy-paste from a neighbouring operation would name another method id.

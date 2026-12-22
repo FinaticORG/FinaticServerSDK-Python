@@ -29,7 +29,7 @@ COMMAND_RESULT = {
 
 
 def read(client: Any) -> Any:
-    return client.accounts_api.list_orders(ACCT)
+    return client.orders.list(ACCT)
 
 
 def run(coro: Any) -> Any:
@@ -58,7 +58,7 @@ def test_config_max_retries_reaches_client(monkeypatch: pytest.MonkeyPatch) -> N
 def test_get_retries_retryable_status(status: int) -> None:
     client, api, sleeps = make_client([Resp(status), Resp(status), ok(ROWS)])
     result = run(read(client))
-    assert [o.order_id for o in result.success.data] == ["o1"]
+    assert [o.order_id for o in result] == ["o1"]
     assert len(api.calls) == 3 and len(sleeps) == 2
 
 
@@ -94,11 +94,11 @@ def test_connection_error_raises_when_exhausted() -> None:
 def test_write_without_idempotency_key_is_never_retried() -> None:
     client, api, _ = make_client([Resp(503), ok({})])
     with pytest.raises(ApiError):
-        run(client.account_grants_api.revoke_account_grant(GRANT))
+        run(client.account_grants.revoke(GRANT))
     assert len(api.calls) == 1
     client, api, _ = make_client([aiohttp.ClientConnectionError("x"), ok({})])
     with pytest.raises(aiohttp.ClientConnectionError):
-        run(client.account_grants_api.revoke_account_grant(GRANT))
+        run(client.account_grants.revoke(GRANT))
     assert len(api.calls) == 1
 
 

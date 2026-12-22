@@ -18,7 +18,7 @@ def test_finatic_server_public_entrypoint() -> None:
 
 
 def test_finatic_server_is_one_flat_client() -> None:
-    """Helpers on the client, generated operations on the ``*_api`` readers."""
+    """Helpers on the client, generated operations on the generated groups (``orders.list``)."""
     from finatic_server_python import FinaticServer
 
     sdk = FinaticServer(api_key="test-api-key")
@@ -26,8 +26,8 @@ def test_finatic_server_is_one_flat_client() -> None:
     assert inspect.iscoroutinefunction(sdk.start_session)
     assert inspect.iscoroutinefunction(sdk.close)
     assert inspect.iscoroutinefunction(sdk.get_account_risk_status)
-    assert inspect.iscoroutinefunction(sdk.accounts_api.list_accounts)
-    assert inspect.iscoroutinefunction(sdk.accounts_api.list_positions)
+    assert inspect.iscoroutinefunction(sdk.accounts.list)
+    assert inspect.iscoroutinefunction(sdk.positions.list)
     assert hasattr(sdk, "get_session_id")
 
 

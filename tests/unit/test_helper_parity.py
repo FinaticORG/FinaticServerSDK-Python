@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from finatic_server_python.helpers.envelope import PagedList
 from finatic_server_python.helpers.errors import ApiError, extract_error_field
 from finatic_server_python.helpers.pagination import paginate
 from tests.unit._fakes import Resp, fail, make_client, ok
@@ -22,7 +23,7 @@ def run(coro: Any) -> Any:
 
 
 def get_resource(client: Any) -> Any:
-    return client.accounts_api.list_orders(ACCT)
+    return client.orders.list(ACCT)
 
 
 def test_envelope_error_exposes_fields() -> None:
@@ -86,8 +87,8 @@ def test_fastapi_422_detail_field_and_non_json_body() -> None:
 # -- pagination ---------------------------------------------------------------
 
 
-def _page(rows: list[Any], **meta: Any) -> dict[str, Any]:
-    return {"data": rows, "meta": meta, "errors": []}
+def _page(rows: list[Any], **meta: Any) -> PagedList[Any]:
+    return PagedList(rows, meta)
 
 
 def test_paginate_token_mode_and_laziness() -> None:
@@ -151,7 +152,7 @@ def test_paginate_raises_when_has_more_without_a_cursor() -> None:
 
 def test_paginate_raises_when_page_data_is_not_a_list() -> None:
     async def bad(token: Any) -> Any:
-        return {"data": {"rows": []}, "meta": {"limit": 50, "has_more": False}, "errors": []}
+        return {"rows": []}
 
     async def drain() -> None:
         async for _ in paginate(bad):
@@ -178,10 +179,7 @@ def test_paginate_raises_on_repeated_token_and_raises_mid_way() -> None:
         n += 1
         if n == 1:
             return _page([1], has_more=True, next_page_token="t")
-        return {
-            "data": None,
-            "errors": [{"code": "RATE_LIMITED", "status": 429, "message": "slow"}],
-        }
+        raise ApiError("slow", 429, code="RATE_LIMITED")
 
     got: list[Any] = []
 
@@ -205,7 +203,7 @@ def test_paginate_wraps_any_generated_list_call() -> None:
         return [
             r.order_id
             async for r in client.paginate(
-                lambda t: client.accounts_api.list_orders(ACCT, page_token=t)
+                lambda t: client.orders.list(ACCT, page_token=t)
             )
         ]
 
@@ -260,14 +258,37 @@ def test_event_contract_order_preparation_matches_node() -> None:
     assert api.calls == []
 
 
-def test_success_meta_reads_the_generated_page_meta_model() -> None:
-    from finatic_server_python.openapi.models.page_meta import PageMeta
+def test_page_meta_reads_list_results_and_plain_pages() -> None:
+    from finatic_server_python import PagedList, page_meta
 
-    from finatic_server_python.helpers.envelope import success_meta
+    rows = PagedList([1], {"limit": 50, "has_more": True, "next_page_token": "t"})
+    assert page_meta(rows)["next_page_token"] == "t" and rows == [1]
+    assert page_meta([1]) == {} and page_meta(None) == {}
+    assert page_meta({"data": [], "meta": {"has_more": False}}) == {"has_more": False}
 
-    meta = PageMeta.from_dict({"limit": 50, "has_more": True, "next_page_token": "t"})
-    got = success_meta({"success": {"data": [], "meta": meta}})
-    assert got["has_more"] is True and got["next_page_token"] == "t"
+
+def test_unwrap_returns_data_and_raises_on_error() -> None:
+    from finatic_server_python.helpers.envelope import unwrap
+
+    assert unwrap({"success": {"data": [1], "meta": {"has_more": False}}}) == ([1], {"has_more": False}, [])
+    assert unwrap({"success": {"data": 1}, "warning": ["w"]}) == (1, {}, ["w"])
+    assert unwrap([1, 2]) == ([1, 2], {}, [])
+    with pytest.raises(ApiError) as info:
+        unwrap({"error": {"code": "X", "message": "m"}, "trace_id": "t1"})
+    assert info.value.code == "X" and info.value.trace_id == "t1" and info.value.status_code == 200
+    with pytest.raises(ApiError) as neither:  # neither success nor error is a failure, never None
+        unwrap({"success": None, "trace_id": "t2"})
+    assert neither.value.trace_id == "t2" and neither.value.status_code == 200
+
+
+def test_result_warnings_follow_the_result() -> None:
+    from finatic_server_python import PagedList, result_warnings
+    from finatic_server_python.helpers.envelope import attach_warnings
+
+    rows = PagedList([1], {})
+    attach_warnings(rows, ["careful"])
+    assert result_warnings(rows) == ["careful"]
+    assert result_warnings(PagedList([1], {})) == [] and result_warnings(None) == []
 
 
 def test_portal_url_keeps_blank_params_and_hides_secret_in_errors() -> None:
