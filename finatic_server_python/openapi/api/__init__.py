@@ -8,6 +8,7 @@ from finatic_server_python.openapi.api.balances_api import BalancesApi
 from finatic_server_python.openapi.api.fills_api import FillsApi
 from finatic_server_python.openapi.api.holdings_api import HoldingsApi
 from finatic_server_python.openapi.api.integrations_api import IntegrationsApi
+from finatic_server_python.openapi.api.market_data_api import MarketDataApi
 from finatic_server_python.openapi.api.orders_api import OrdersApi
 from finatic_server_python.openapi.api.portfolio_api import PortfolioApi
 from finatic_server_python.openapi.api.positions_api import PositionsApi
