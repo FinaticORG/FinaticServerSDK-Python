@@ -191,7 +191,7 @@ discoverable and validated.
 
 ## Webhooks
 
-Subscribe with the public event names (18-event catalog, generated from the Finatic
+Subscribe with the public event names (19-event catalog, generated from the Finatic
 Core catalog). The former summary events `account.orders.updated` and
 `account.transactions.updated` are removed: use the per-item events (`order.*`,
 `account.transaction.created`) and the counts on `account.sync.succeeded`.
