@@ -21,6 +21,7 @@ from finatic_server_python.openapi.api import (
     FillsApi,
     HoldingsApi,
     IntegrationsApi,
+    MarketDataApi,
     OrdersApi,
     PortfolioApi,
     PositionsApi,
@@ -107,6 +108,7 @@ class FinaticServer:
         self.analytics = AnalyticsApi(self.api_client)
         self.portfolio = PortfolioApi(self.api_client)
         self.integrations = IntegrationsApi(self.api_client)
+        self.market_data = MarketDataApi(self.api_client)
         self.session = SessionApi(self.api_client)
         self.sessions = SessionsApi(self.api_client)
         self.users = UsersApi(self.api_client)

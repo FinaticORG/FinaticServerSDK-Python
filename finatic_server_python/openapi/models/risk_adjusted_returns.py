@@ -19,7 +19,7 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server_python.openapi.models.currency_risk_adjusted import CurrencyRiskAdjusted
 from finatic_server_python.openapi.models.risk_free_rate import RiskFreeRate
@@ -30,13 +30,15 @@ class RiskAdjustedReturns(BaseModel):
     """
     RiskAdjustedReturns
     """ # noqa: E501
+    account_cap: Optional[StrictInt] = Field(default=None, alias="accountCap")
     currencies: List[CurrencyRiskAdjusted]
     end_date: Optional[date] = Field(alias="endDate")
     method: Optional[StrictStr] = 'Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino\'s downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow).'
     risk_free_rate: RiskFreeRate = Field(alias="riskFreeRate")
     scope: StrictStr
     start_date: Optional[date] = Field(alias="startDate")
-    __properties: ClassVar[List[str]] = ["currencies", "endDate", "method", "riskFreeRate", "scope", "startDate"]
+    truncated: Optional[StrictBool] = Field(default=False, description="True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.")
+    __properties: ClassVar[List[str]] = ["accountCap", "currencies", "endDate", "method", "riskFreeRate", "scope", "startDate", "truncated"]
 
     @field_validator('scope')
     def scope_validate_enum(cls, value):
@@ -94,6 +96,11 @@ class RiskAdjustedReturns(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of risk_free_rate
         if self.risk_free_rate:
             _dict['riskFreeRate'] = self.risk_free_rate.to_dict()
+        # set to None if account_cap (nullable) is None
+        # and model_fields_set contains the field
+        if self.account_cap is None and "account_cap" in self.model_fields_set:
+            _dict['accountCap'] = None
+
         # set to None if end_date (nullable) is None
         # and model_fields_set contains the field
         if self.end_date is None and "end_date" in self.model_fields_set:
@@ -116,11 +123,13 @@ class RiskAdjustedReturns(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountCap": obj.get("accountCap"),
             "currencies": [CurrencyRiskAdjusted.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "endDate": obj.get("endDate"),
             "method": obj.get("method") if obj.get("method") is not None else 'Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino\'s downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow).',
             "riskFreeRate": RiskFreeRate.from_dict(obj["riskFreeRate"]) if obj.get("riskFreeRate") is not None else None,
             "scope": obj.get("scope"),
-            "startDate": obj.get("startDate")
+            "startDate": obj.get("startDate"),
+            "truncated": obj.get("truncated") if obj.get("truncated") is not None else False
         })
         return _obj

@@ -29,12 +29,13 @@ class ConcentrationPosition(BaseModel):
     ConcentrationPosition
     """ # noqa: E501
     asset_class: Optional[StrictStr] = Field(alias="assetClass")
+    instrument_id: Optional[StrictStr] = Field(default=None, alias="instrumentId")
     rank: StrictInt
     share_of_account_value: Optional[Decimal] = Field(alias="shareOfAccountValue")
     share_of_positions: Optional[Decimal] = Field(alias="shareOfPositions")
     symbol: StrictStr
     value: Decimal = Field(description="Signed value (shorts negative).")
-    __properties: ClassVar[List[str]] = ["assetClass", "rank", "shareOfAccountValue", "shareOfPositions", "symbol", "value"]
+    __properties: ClassVar[List[str]] = ["assetClass", "instrumentId", "rank", "shareOfAccountValue", "shareOfPositions", "symbol", "value"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -80,6 +81,11 @@ class ConcentrationPosition(BaseModel):
         if self.asset_class is None and "asset_class" in self.model_fields_set:
             _dict['assetClass'] = None
 
+        # set to None if instrument_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.instrument_id is None and "instrument_id" in self.model_fields_set:
+            _dict['instrumentId'] = None
+
         # set to None if share_of_account_value (nullable) is None
         # and model_fields_set contains the field
         if self.share_of_account_value is None and "share_of_account_value" in self.model_fields_set:
@@ -103,6 +109,7 @@ class ConcentrationPosition(BaseModel):
 
         _obj = cls.model_validate({
             "assetClass": obj.get("assetClass"),
+            "instrumentId": obj.get("instrumentId"),
             "rank": obj.get("rank"),
             "shareOfAccountValue": obj.get("shareOfAccountValue"),
             "shareOfPositions": obj.get("shareOfPositions"),

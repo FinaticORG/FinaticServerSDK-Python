@@ -20,7 +20,7 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server_python.openapi.models.converted_total import ConvertedTotal
 from finatic_server_python.openapi.models.currency_allocation import CurrencyAllocation
@@ -33,6 +33,7 @@ class AccountAllocation(BaseModel):
     """
     Allocation and concentration, per currency.
     """ # noqa: E501
+    account_cap: Optional[StrictInt] = Field(default=None, alias="accountCap")
     as_of_date: date = Field(description="Requested day; each account uses its latest snapshot day.", alias="asOfDate")
     converted: Optional[ConvertedTotal] = None
     currencies: List[CurrencyAllocation]
@@ -42,7 +43,8 @@ class AccountAllocation(BaseModel):
     total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
     total_value: Optional[Decimal] = Field(default=None, alias="totalValue")
     total_value_by_currency: Optional[Dict[str, Optional[TotalvaluebycurrencyValue]]] = Field(default=None, description="Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies.", alias="totalValueByCurrency")
-    __properties: ClassVar[List[str]] = ["asOfDate", "converted", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "totalCurrency", "totalValue", "totalValueByCurrency"]
+    truncated: Optional[StrictBool] = Field(default=False, description="True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.")
+    __properties: ClassVar[List[str]] = ["accountCap", "asOfDate", "converted", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "totalCurrency", "totalValue", "totalValueByCurrency", "truncated"]
 
     @field_validator('scope')
     def scope_validate_enum(cls, value):
@@ -114,6 +116,11 @@ class AccountAllocation(BaseModel):
                 if self.total_value_by_currency[_key_total_value_by_currency]:
                     _field_dict[_key_total_value_by_currency] = self.total_value_by_currency[_key_total_value_by_currency].to_dict()
             _dict['totalValueByCurrency'] = _field_dict
+        # set to None if account_cap (nullable) is None
+        # and model_fields_set contains the field
+        if self.account_cap is None and "account_cap" in self.model_fields_set:
+            _dict['accountCap'] = None
+
         # set to None if converted (nullable) is None
         # and model_fields_set contains the field
         if self.converted is None and "converted" in self.model_fields_set:
@@ -146,6 +153,7 @@ class AccountAllocation(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountCap": obj.get("accountCap"),
             "asOfDate": obj.get("asOfDate"),
             "converted": ConvertedTotal.from_dict(obj["converted"]) if obj.get("converted") is not None else None,
             "currencies": [CurrencyAllocation.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
@@ -159,6 +167,7 @@ class AccountAllocation(BaseModel):
                 for _k, _v in obj["totalValueByCurrency"].items()
             )
             if obj.get("totalValueByCurrency") is not None
-            else None
+            else None,
+            "truncated": obj.get("truncated") if obj.get("truncated") is not None else False
         })
         return _obj

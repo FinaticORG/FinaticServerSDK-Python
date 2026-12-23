@@ -53,8 +53,8 @@ class ValueHistoryPoint(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['observed', 'reconstructed', 'mixed']):
-            raise ValueError("must be one of enum values ('observed', 'reconstructed', 'mixed')")
+        if value not in set(['observed', 'reconstructed', 'mixed', 'synthetic']):
+            raise ValueError("must be one of enum values ('observed', 'reconstructed', 'mixed', 'synthetic')")
         return value
 
     model_config = ConfigDict(

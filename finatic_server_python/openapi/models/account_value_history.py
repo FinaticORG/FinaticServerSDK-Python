@@ -20,7 +20,7 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from finatic_server_python.openapi.models.converted_total import ConvertedTotal
 from finatic_server_python.openapi.models.currency_value_history import CurrencyValueHistory
@@ -32,6 +32,7 @@ class AccountValueHistory(BaseModel):
     """
     Account value over time, per currency.
     """ # noqa: E501
+    account_cap: Optional[StrictInt] = Field(default=None, alias="accountCap")
     converted: Optional[ConvertedTotal] = None
     coverage_start: Optional[date] = Field(alias="coverageStart")
     currencies: List[CurrencyValueHistory] = Field(description="One entry per currency; totals are never converted.")
@@ -42,7 +43,8 @@ class AccountValueHistory(BaseModel):
     scope: StrictStr = Field(description="account: one account; accounts: every account the session can read; user/company: dashboard scopes.")
     start_date: Optional[date] = Field(alias="startDate")
     total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
-    __properties: ClassVar[List[str]] = ["converted", "coverageStart", "currencies", "endDate", "groupBy", "latestValue", "latestValueByCurrency", "scope", "startDate", "totalCurrency"]
+    truncated: Optional[StrictBool] = Field(default=False, description="True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.")
+    __properties: ClassVar[List[str]] = ["accountCap", "converted", "coverageStart", "currencies", "endDate", "groupBy", "latestValue", "latestValueByCurrency", "scope", "startDate", "totalCurrency", "truncated"]
 
     @field_validator('group_by')
     def group_by_validate_enum(cls, value):
@@ -117,6 +119,11 @@ class AccountValueHistory(BaseModel):
                 if self.latest_value_by_currency[_key_latest_value_by_currency]:
                     _field_dict[_key_latest_value_by_currency] = self.latest_value_by_currency[_key_latest_value_by_currency].to_dict()
             _dict['latestValueByCurrency'] = _field_dict
+        # set to None if account_cap (nullable) is None
+        # and model_fields_set contains the field
+        if self.account_cap is None and "account_cap" in self.model_fields_set:
+            _dict['accountCap'] = None
+
         # set to None if converted (nullable) is None
         # and model_fields_set contains the field
         if self.converted is None and "converted" in self.model_fields_set:
@@ -164,6 +171,7 @@ class AccountValueHistory(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountCap": obj.get("accountCap"),
             "converted": ConvertedTotal.from_dict(obj["converted"]) if obj.get("converted") is not None else None,
             "coverageStart": obj.get("coverageStart"),
             "currencies": [CurrencyValueHistory.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
@@ -178,6 +186,7 @@ class AccountValueHistory(BaseModel):
             else None,
             "scope": obj.get("scope"),
             "startDate": obj.get("startDate"),
-            "totalCurrency": obj.get("totalCurrency")
+            "totalCurrency": obj.get("totalCurrency"),
+            "truncated": obj.get("truncated") if obj.get("truncated") is not None else False
         })
         return _obj

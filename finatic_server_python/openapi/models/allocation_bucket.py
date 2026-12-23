@@ -32,11 +32,12 @@ class AllocationBucket(BaseModel):
     broker: Optional[StrictStr] = None
     instrument_id: Optional[StrictStr] = Field(default=None, alias="instrumentId")
     key: StrictStr = Field(description="Asset class, broker id, account id, symbol or user id, by breakdown. 'cash' and 'unattributed' are their own slices.")
+    label: Optional[StrictStr] = None
     positions: StrictInt = Field(description="Positions in the slice.")
     value: Decimal = Field(description="Broker-reported value of the slice.")
     value_source: Optional[StrictStr] = Field(default=None, alias="valueSource")
     weight: Optional[Decimal]
-    __properties: ClassVar[List[str]] = ["assetClass", "broker", "instrumentId", "key", "positions", "value", "valueSource", "weight"]
+    __properties: ClassVar[List[str]] = ["assetClass", "broker", "instrumentId", "key", "label", "positions", "value", "valueSource", "weight"]
 
     @field_validator('value_source')
     def value_source_validate_enum(cls, value):
@@ -102,6 +103,11 @@ class AllocationBucket(BaseModel):
         if self.instrument_id is None and "instrument_id" in self.model_fields_set:
             _dict['instrumentId'] = None
 
+        # set to None if label (nullable) is None
+        # and model_fields_set contains the field
+        if self.label is None and "label" in self.model_fields_set:
+            _dict['label'] = None
+
         # set to None if value_source (nullable) is None
         # and model_fields_set contains the field
         if self.value_source is None and "value_source" in self.model_fields_set:
@@ -128,6 +134,7 @@ class AllocationBucket(BaseModel):
             "broker": obj.get("broker"),
             "instrumentId": obj.get("instrumentId"),
             "key": obj.get("key"),
+            "label": obj.get("label"),
             "positions": obj.get("positions"),
             "value": obj.get("value"),
             "valueSource": obj.get("valueSource"),

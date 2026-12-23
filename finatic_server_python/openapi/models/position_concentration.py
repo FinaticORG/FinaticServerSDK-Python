@@ -19,7 +19,7 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server_python.openapi.models.currency_concentration import CurrencyConcentration
 from finatic_server_python.openapi.models.out_of_date_account import OutOfDateAccount
@@ -30,13 +30,15 @@ class PositionConcentration(BaseModel):
     """
     Concentration of the current positions, per currency.
     """ # noqa: E501
+    account_cap: Optional[StrictInt] = Field(default=None, alias="accountCap")
     as_of_date: date = Field(alias="asOfDate")
     currencies: List[CurrencyConcentration]
     oldest_snapshot_date: Optional[date] = Field(alias="oldestSnapshotDate")
     out_of_date_accounts: Optional[List[OutOfDateAccount]] = Field(default=None, alias="outOfDateAccounts")
     scope: StrictStr
     top_n: StrictInt = Field(alias="topN")
-    __properties: ClassVar[List[str]] = ["asOfDate", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "topN"]
+    truncated: Optional[StrictBool] = Field(default=False, description="True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.")
+    __properties: ClassVar[List[str]] = ["accountCap", "asOfDate", "currencies", "oldestSnapshotDate", "outOfDateAccounts", "scope", "topN", "truncated"]
 
     @field_validator('scope')
     def scope_validate_enum(cls, value):
@@ -98,6 +100,11 @@ class PositionConcentration(BaseModel):
                 if _item_out_of_date_accounts:
                     _items.append(_item_out_of_date_accounts.to_dict())
             _dict['outOfDateAccounts'] = _items
+        # set to None if account_cap (nullable) is None
+        # and model_fields_set contains the field
+        if self.account_cap is None and "account_cap" in self.model_fields_set:
+            _dict['accountCap'] = None
+
         # set to None if oldest_snapshot_date (nullable) is None
         # and model_fields_set contains the field
         if self.oldest_snapshot_date is None and "oldest_snapshot_date" in self.model_fields_set:
@@ -115,11 +122,13 @@ class PositionConcentration(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountCap": obj.get("accountCap"),
             "asOfDate": obj.get("asOfDate"),
             "currencies": [CurrencyConcentration.from_dict(_item) for _item in obj["currencies"]] if obj.get("currencies") is not None else None,
             "oldestSnapshotDate": obj.get("oldestSnapshotDate"),
             "outOfDateAccounts": [OutOfDateAccount.from_dict(_item) for _item in obj["outOfDateAccounts"]] if obj.get("outOfDateAccounts") is not None else None,
             "scope": obj.get("scope"),
-            "topN": obj.get("topN")
+            "topN": obj.get("topN"),
+            "truncated": obj.get("truncated") if obj.get("truncated") is not None else False
         })
         return _obj
