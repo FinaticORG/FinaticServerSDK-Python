@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+
+### Other changes
+
+- **changelog:** file shipped notes under 3.0.0; add market data (#265)
+- re-pin sdk-tooling to 2fbe51f (#264)
+- approve the bot PR's held runs from the broker-matrix workflow
+- note that 2.0.0 is superseded by 3.0.0 (#262)
+
 ## 3.0.0
 
 ### Breaking changes
