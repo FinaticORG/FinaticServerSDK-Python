@@ -278,6 +278,10 @@
 
 ## Unreleased
 
+- Added the `market_data` group for market data: availability, connection availability, bars and quotes.
+
+## 3.0.0
+
 - Preserve server-authoritative session status and provisional-identity flags,
   expose authenticated readiness consistently, and clear rejected or stale
   local identities instead of falling back to caller input.
