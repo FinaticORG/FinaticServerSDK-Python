@@ -19,7 +19,7 @@ import re  # noqa: F401
 import json
 
 from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from finatic_server_python.openapi.models.currency_behavior import CurrencyBehavior
 from finatic_server_python.openapi.models.not_computed import NotComputed
@@ -31,6 +31,7 @@ class TradingBehavior(BaseModel):
     """
     Trading behavior statistics, per currency.
     """ # noqa: E501
+    account_cap: Optional[StrictInt] = Field(default=None, alias="accountCap")
     basis: Optional[StrictStr] = 'estimated_from_fills'
     basis_notice: Optional[StrictStr] = Field(default='Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments. Trades are closing fills; hour and weekday are those of the close in America/New_York.', alias="basisNotice")
     coverage: RealizedPnlCoverage
@@ -42,8 +43,9 @@ class TradingBehavior(BaseModel):
     scope: StrictStr
     start_date: Optional[date] = Field(alias="startDate")
     timezone: Optional[StrictStr] = 'America/New_York'
+    truncated: Optional[StrictBool] = Field(default=False, description="True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.")
     unreconciled_instruments: StrictInt = Field(alias="unreconciledInstruments")
-    __properties: ClassVar[List[str]] = ["basis", "basisNotice", "coverage", "currencies", "endDate", "method", "notComputed", "reconciledInstruments", "scope", "startDate", "timezone", "unreconciledInstruments"]
+    __properties: ClassVar[List[str]] = ["accountCap", "basis", "basisNotice", "coverage", "currencies", "endDate", "method", "notComputed", "reconciledInstruments", "scope", "startDate", "timezone", "truncated", "unreconciledInstruments"]
 
     @field_validator('basis')
     def basis_validate_enum(cls, value):
@@ -138,6 +140,11 @@ class TradingBehavior(BaseModel):
                 if _item_not_computed:
                     _items.append(_item_not_computed.to_dict())
             _dict['notComputed'] = _items
+        # set to None if account_cap (nullable) is None
+        # and model_fields_set contains the field
+        if self.account_cap is None and "account_cap" in self.model_fields_set:
+            _dict['accountCap'] = None
+
         # set to None if end_date (nullable) is None
         # and model_fields_set contains the field
         if self.end_date is None and "end_date" in self.model_fields_set:
@@ -160,6 +167,7 @@ class TradingBehavior(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountCap": obj.get("accountCap"),
             "basis": obj.get("basis") if obj.get("basis") is not None else 'estimated_from_fills',
             "basisNotice": obj.get("basisNotice") if obj.get("basisNotice") is not None else 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments. Trades are closing fills; hour and weekday are those of the close in America/New_York.',
             "coverage": RealizedPnlCoverage.from_dict(obj["coverage"]) if obj.get("coverage") is not None else None,
@@ -171,6 +179,7 @@ class TradingBehavior(BaseModel):
             "scope": obj.get("scope"),
             "startDate": obj.get("startDate"),
             "timezone": obj.get("timezone") if obj.get("timezone") is not None else 'America/New_York',
+            "truncated": obj.get("truncated") if obj.get("truncated") is not None else False,
             "unreconciledInstruments": obj.get("unreconciledInstruments")
         })
         return _obj

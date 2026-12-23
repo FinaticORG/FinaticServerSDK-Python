@@ -10,6 +10,8 @@ pip install finatic-server-python
 
 Requires Python 3.11 or newer (Python 3.10 support was dropped; it reached end-of-life in October 2026).
 
+> 2.0.0 was superseded within a day by 3.0.0 (clean call shape). Use 3.x; see [MIGRATION.md](MIGRATION.md).
+
 ## Quick start
 
 ```python

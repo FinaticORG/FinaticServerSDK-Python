@@ -25,6 +25,7 @@ __all__ = [
     "FillsApi",
     "HoldingsApi",
     "IntegrationsApi",
+    "MarketDataApi",
     "OrdersApi",
     "PortfolioApi",
     "PositionsApi",
@@ -53,6 +54,10 @@ __all__ = [
     "AllocationBucket",
     "Assettype",
     "AuthenticationType",
+    "AvailabilityData",
+    "BarValues",
+    "BarsData",
+    "BarsMeta",
     "BehaviorBucket",
     "BrokerConnectionOffboardingRequest",
     "BrokerConnectionOffboardingResult",
@@ -63,11 +68,15 @@ __all__ = [
     "ConcentrationCoverage",
     "ConcentrationPosition",
     "ConnectLinkResponseData",
+    "ConnectionAvailabilityData",
+    "ConnectionHistory",
+    "ConnectionLiveSource",
     "Consistency",
     "ConvertedLine",
     "ConvertedTotal",
     "CoverageDateRange",
     "CoverageExclusion",
+    "CoverageRange",
     "CreateSessionRequest",
     "CurrencyAllocation",
     "CurrencyBehavior",
@@ -140,6 +149,7 @@ __all__ = [
     "Grouptype",
     "HealthFreshness",
     "HealthStatus",
+    "HistoryAvailability",
     "Holding",
     "HoldingBucket",
     "HoldingChange",
@@ -150,6 +160,9 @@ __all__ = [
     "Instrumentid",
     "IntegrationKind",
     "Lastsyncedat",
+    "LiveAvailability",
+    "MarketDataMeta",
+    "MarketDataReason",
     "ModifyStrategy",
     "NotComputed",
     "OpenPosition",
@@ -162,6 +175,7 @@ __all__ = [
     "PortalUrlResponse",
     "PositionConcentration",
     "Positionintent",
+    "PreviousClose",
     "Previousstatus",
     "PublicAliasIdentity",
     "PublicFeatureCapability",
@@ -179,6 +193,9 @@ __all__ = [
     "PublicStreamHealth",
     "PublicTimingMetric",
     "PublicTradeCapability",
+    "QuoteItem",
+    "QuoteValues",
+    "QuotesData",
     "RealizedPnlCoverage",
     "RealizedTrade",
     "RealtimeTicketResponse",
@@ -236,6 +253,7 @@ from finatic_server_python.openapi.api.balances_api import BalancesApi as Balanc
 from finatic_server_python.openapi.api.fills_api import FillsApi as FillsApi
 from finatic_server_python.openapi.api.holdings_api import HoldingsApi as HoldingsApi
 from finatic_server_python.openapi.api.integrations_api import IntegrationsApi as IntegrationsApi
+from finatic_server_python.openapi.api.market_data_api import MarketDataApi as MarketDataApi
 from finatic_server_python.openapi.api.orders_api import OrdersApi as OrdersApi
 from finatic_server_python.openapi.api.portfolio_api import PortfolioApi as PortfolioApi
 from finatic_server_python.openapi.api.positions_api import PositionsApi as PositionsApi
@@ -268,6 +286,10 @@ from finatic_server_python.openapi.models.account_value_history import AccountVa
 from finatic_server_python.openapi.models.allocation_bucket import AllocationBucket as AllocationBucket
 from finatic_server_python.openapi.models.assettype import Assettype as Assettype
 from finatic_server_python.openapi.models.authentication_type import AuthenticationType as AuthenticationType
+from finatic_server_python.openapi.models.availability_data import AvailabilityData as AvailabilityData
+from finatic_server_python.openapi.models.bar_values import BarValues as BarValues
+from finatic_server_python.openapi.models.bars_data import BarsData as BarsData
+from finatic_server_python.openapi.models.bars_meta import BarsMeta as BarsMeta
 from finatic_server_python.openapi.models.behavior_bucket import BehaviorBucket as BehaviorBucket
 from finatic_server_python.openapi.models.broker_connection_offboarding_request import BrokerConnectionOffboardingRequest as BrokerConnectionOffboardingRequest
 from finatic_server_python.openapi.models.broker_connection_offboarding_result import BrokerConnectionOffboardingResult as BrokerConnectionOffboardingResult
@@ -278,11 +300,15 @@ from finatic_server_python.openapi.models.concentration_block import Concentrati
 from finatic_server_python.openapi.models.concentration_coverage import ConcentrationCoverage as ConcentrationCoverage
 from finatic_server_python.openapi.models.concentration_position import ConcentrationPosition as ConcentrationPosition
 from finatic_server_python.openapi.models.connect_link_response_data import ConnectLinkResponseData as ConnectLinkResponseData
+from finatic_server_python.openapi.models.connection_availability_data import ConnectionAvailabilityData as ConnectionAvailabilityData
+from finatic_server_python.openapi.models.connection_history import ConnectionHistory as ConnectionHistory
+from finatic_server_python.openapi.models.connection_live_source import ConnectionLiveSource as ConnectionLiveSource
 from finatic_server_python.openapi.models.consistency import Consistency as Consistency
 from finatic_server_python.openapi.models.converted_line import ConvertedLine as ConvertedLine
 from finatic_server_python.openapi.models.converted_total import ConvertedTotal as ConvertedTotal
 from finatic_server_python.openapi.models.coverage_date_range import CoverageDateRange as CoverageDateRange
 from finatic_server_python.openapi.models.coverage_exclusion import CoverageExclusion as CoverageExclusion
+from finatic_server_python.openapi.models.coverage_range import CoverageRange as CoverageRange
 from finatic_server_python.openapi.models.create_session_request import CreateSessionRequest as CreateSessionRequest
 from finatic_server_python.openapi.models.currency_allocation import CurrencyAllocation as CurrencyAllocation
 from finatic_server_python.openapi.models.currency_behavior import CurrencyBehavior as CurrencyBehavior
@@ -355,6 +381,7 @@ from finatic_server_python.openapi.models.futureunderlyingassettype import Futur
 from finatic_server_python.openapi.models.grouptype import Grouptype as Grouptype
 from finatic_server_python.openapi.models.health_freshness import HealthFreshness as HealthFreshness
 from finatic_server_python.openapi.models.health_status import HealthStatus as HealthStatus
+from finatic_server_python.openapi.models.history_availability import HistoryAvailability as HistoryAvailability
 from finatic_server_python.openapi.models.holding import Holding as Holding
 from finatic_server_python.openapi.models.holding_bucket import HoldingBucket as HoldingBucket
 from finatic_server_python.openapi.models.holding_change import HoldingChange as HoldingChange
@@ -365,6 +392,9 @@ from finatic_server_python.openapi.models.holdings_coverage import HoldingsCover
 from finatic_server_python.openapi.models.instrumentid import Instrumentid as Instrumentid
 from finatic_server_python.openapi.models.integration_kind import IntegrationKind as IntegrationKind
 from finatic_server_python.openapi.models.lastsyncedat import Lastsyncedat as Lastsyncedat
+from finatic_server_python.openapi.models.live_availability import LiveAvailability as LiveAvailability
+from finatic_server_python.openapi.models.market_data_meta import MarketDataMeta as MarketDataMeta
+from finatic_server_python.openapi.models.market_data_reason import MarketDataReason as MarketDataReason
 from finatic_server_python.openapi.models.modify_strategy import ModifyStrategy as ModifyStrategy
 from finatic_server_python.openapi.models.not_computed import NotComputed as NotComputed
 from finatic_server_python.openapi.models.open_position import OpenPosition as OpenPosition
@@ -377,6 +407,7 @@ from finatic_server_python.openapi.models.pnl_summary import PnlSummary as PnlSu
 from finatic_server_python.openapi.models.portal_url_response import PortalUrlResponse as PortalUrlResponse
 from finatic_server_python.openapi.models.position_concentration import PositionConcentration as PositionConcentration
 from finatic_server_python.openapi.models.positionintent import Positionintent as Positionintent
+from finatic_server_python.openapi.models.previous_close import PreviousClose as PreviousClose
 from finatic_server_python.openapi.models.previousstatus import Previousstatus as Previousstatus
 from finatic_server_python.openapi.models.public_alias_identity import PublicAliasIdentity as PublicAliasIdentity
 from finatic_server_python.openapi.models.public_feature_capability import PublicFeatureCapability as PublicFeatureCapability
@@ -394,6 +425,9 @@ from finatic_server_python.openapi.models.public_service_health import PublicSer
 from finatic_server_python.openapi.models.public_stream_health import PublicStreamHealth as PublicStreamHealth
 from finatic_server_python.openapi.models.public_timing_metric import PublicTimingMetric as PublicTimingMetric
 from finatic_server_python.openapi.models.public_trade_capability import PublicTradeCapability as PublicTradeCapability
+from finatic_server_python.openapi.models.quote_item import QuoteItem as QuoteItem
+from finatic_server_python.openapi.models.quote_values import QuoteValues as QuoteValues
+from finatic_server_python.openapi.models.quotes_data import QuotesData as QuotesData
 from finatic_server_python.openapi.models.realized_pnl_coverage import RealizedPnlCoverage as RealizedPnlCoverage
 from finatic_server_python.openapi.models.realized_trade import RealizedTrade as RealizedTrade
 from finatic_server_python.openapi.models.realtime_ticket_response import RealtimeTicketResponse as RealtimeTicketResponse

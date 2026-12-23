@@ -34,6 +34,7 @@ class AccountRealizedPnl(BaseModel):
     """
     Realized P&L and trade statistics, per currency.
     """ # noqa: E501
+    account_cap: Optional[StrictInt] = Field(default=None, alias="accountCap")
     basis: Optional[StrictStr] = Field(default='estimated_from_fills', description="Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures.")
     basis_notice: Optional[StrictStr] = Field(default='Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.', alias="basisNotice")
     complete: StrictBool = Field(description="True when every computed instrument reconciled.")
@@ -50,8 +51,9 @@ class AccountRealizedPnl(BaseModel):
     scope: StrictStr
     start_date: Optional[date] = Field(alias="startDate")
     total_currency: Optional[StrictStr] = Field(default=None, alias="totalCurrency")
+    truncated: Optional[StrictBool] = Field(default=False, description="True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest.")
     unreconciled_instruments: StrictInt = Field(alias="unreconciledInstruments")
-    __properties: ClassVar[List[str]] = ["basis", "basisNotice", "complete", "converted", "coverage", "currencies", "endDate", "fillsCoverageStart", "method", "notComputed", "realizedPnl", "realizedPnlByCurrency", "reconciledInstruments", "scope", "startDate", "totalCurrency", "unreconciledInstruments"]
+    __properties: ClassVar[List[str]] = ["accountCap", "basis", "basisNotice", "complete", "converted", "coverage", "currencies", "endDate", "fillsCoverageStart", "method", "notComputed", "realizedPnl", "realizedPnlByCurrency", "reconciledInstruments", "scope", "startDate", "totalCurrency", "truncated", "unreconciledInstruments"]
 
     @field_validator('basis')
     def basis_validate_enum(cls, value):
@@ -146,6 +148,11 @@ class AccountRealizedPnl(BaseModel):
                 if self.realized_pnl_by_currency[_key_realized_pnl_by_currency]:
                     _field_dict[_key_realized_pnl_by_currency] = self.realized_pnl_by_currency[_key_realized_pnl_by_currency].to_dict()
             _dict['realizedPnlByCurrency'] = _field_dict
+        # set to None if account_cap (nullable) is None
+        # and model_fields_set contains the field
+        if self.account_cap is None and "account_cap" in self.model_fields_set:
+            _dict['accountCap'] = None
+
         # set to None if converted (nullable) is None
         # and model_fields_set contains the field
         if self.converted is None and "converted" in self.model_fields_set:
@@ -193,6 +200,7 @@ class AccountRealizedPnl(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountCap": obj.get("accountCap"),
             "basis": obj.get("basis") if obj.get("basis") is not None else 'estimated_from_fills',
             "basisNotice": obj.get("basisNotice") if obj.get("basisNotice") is not None else 'Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker\'s position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.',
             "complete": obj.get("complete"),
@@ -214,6 +222,7 @@ class AccountRealizedPnl(BaseModel):
             "scope": obj.get("scope"),
             "startDate": obj.get("startDate"),
             "totalCurrency": obj.get("totalCurrency"),
+            "truncated": obj.get("truncated") if obj.get("truncated") is not None else False,
             "unreconciledInstruments": obj.get("unreconciledInstruments")
         })
         return _obj
