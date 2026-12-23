@@ -124,12 +124,13 @@ def test_unknown_event_type_is_accepted_forward_compatibly() -> None:
     assert not event.is_known_event_type
 
 
-def test_known_contract_is_the_18_event_catalog() -> None:
+def test_known_contract_is_the_19_event_catalog() -> None:
     assert "order.fill.created" in KNOWN_WEBHOOK_EVENT_TYPES
     assert "account.risk.updated" in KNOWN_WEBHOOK_EVENT_TYPES
+    assert "account.sync.recent_ready" in KNOWN_WEBHOOK_EVENT_TYPES
     assert "account.orders.updated" not in KNOWN_WEBHOOK_EVENT_TYPES
     assert "account.transactions.updated" not in KNOWN_WEBHOOK_EVENT_TYPES
-    assert len(KNOWN_WEBHOOK_EVENT_TYPES) == 18
+    assert len(KNOWN_WEBHOOK_EVENT_TYPES) == 19
 
 
 def test_signed_body_that_breaks_the_model_is_invalid_payload() -> None:

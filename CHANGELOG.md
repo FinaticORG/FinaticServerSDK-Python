@@ -278,6 +278,7 @@
 
 ## Unreleased
 
+- Added the `account.sync.recent_ready` webhook event type.
 - Added the `market_data` group for market data: availability, connection availability, bars and quotes.
 
 ## 3.0.0
