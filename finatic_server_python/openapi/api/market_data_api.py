@@ -411,7 +411,7 @@ class MarketDataApi:
     ) -> BarsData:
         """Get Market Data Bars
 
-        Bars for one instrument from exactly one source, with per-range coverage.  The source is the visible one covering most of the window (ties: best priority, then source id); gaps are never filled from another source. Bars are values from the shared store: a range nobody has stored yet is listed in `coverage` as `missing` with a code, never silently empty. `5m` to `4h` are built from stored `1m` bars (UTC-aligned, complete buckets only; `meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m` 60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the `market_data.read` key ability.
+        Bars for one instrument from exactly one source, with per-range coverage.  The source is the visible one covering most of the window (ties: best priority, then source id); gaps are never filled from another source. Bars are values from the shared store: a range nobody has stored yet is listed in `coverage` as `missing` with a code, never silently empty: `pending` while the range is being fetched in the background (ask again), `source_down` only when the source gave no answer, `connection_required` when the caller has no usable live login for that broker. `5m` to `4h` are built from stored `1m` bars (UTC-aligned, complete buckets only; `meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m` 60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the `market_data.read` key ability.
 
         :param interval: `1m`, `5m`, `15m`, `30m`, `1h`, `4h` or `1d`. (required)
         :type interval: str
@@ -516,7 +516,7 @@ class MarketDataApi:
     ) -> ApiResponse[BarsData]:
         """Get Market Data Bars
 
-        Bars for one instrument from exactly one source, with per-range coverage.  The source is the visible one covering most of the window (ties: best priority, then source id); gaps are never filled from another source. Bars are values from the shared store: a range nobody has stored yet is listed in `coverage` as `missing` with a code, never silently empty. `5m` to `4h` are built from stored `1m` bars (UTC-aligned, complete buckets only; `meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m` 60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the `market_data.read` key ability.
+        Bars for one instrument from exactly one source, with per-range coverage.  The source is the visible one covering most of the window (ties: best priority, then source id); gaps are never filled from another source. Bars are values from the shared store: a range nobody has stored yet is listed in `coverage` as `missing` with a code, never silently empty: `pending` while the range is being fetched in the background (ask again), `source_down` only when the source gave no answer, `connection_required` when the caller has no usable live login for that broker. `5m` to `4h` are built from stored `1m` bars (UTC-aligned, complete buckets only; `meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m` 60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the `market_data.read` key ability.
 
         :param interval: `1m`, `5m`, `15m`, `30m`, `1h`, `4h` or `1d`. (required)
         :type interval: str
@@ -621,7 +621,7 @@ class MarketDataApi:
     ) -> RESTResponseType:
         """Get Market Data Bars
 
-        Bars for one instrument from exactly one source, with per-range coverage.  The source is the visible one covering most of the window (ties: best priority, then source id); gaps are never filled from another source. Bars are values from the shared store: a range nobody has stored yet is listed in `coverage` as `missing` with a code, never silently empty. `5m` to `4h` are built from stored `1m` bars (UTC-aligned, complete buckets only; `meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m` 60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the `market_data.read` key ability.
+        Bars for one instrument from exactly one source, with per-range coverage.  The source is the visible one covering most of the window (ties: best priority, then source id); gaps are never filled from another source. Bars are values from the shared store: a range nobody has stored yet is listed in `coverage` as `missing` with a code, never silently empty: `pending` while the range is being fetched in the background (ask again), `source_down` only when the source gave no answer, `connection_required` when the caller has no usable live login for that broker. `5m` to `4h` are built from stored `1m` bars (UTC-aligned, complete buckets only; `meta.aggregatedFrom`). Range caps per request: `1m` 7 days, `5m`/`15m`/`30m` 60 days, `1h`/`4h` 90 days, `1d` 20 years (`400 range_too_large`). Needs the `market_data.read` key ability.
 
         :param interval: `1m`, `5m`, `15m`, `30m`, `1h`, `4h` or `1d`. (required)
         :type interval: str

@@ -48,8 +48,8 @@ class FDXWebhookSubscriptionCreate(BaseModel):
     def event_types_validate_enum(cls, value):
         """Validates the enum"""
         for i in value:
-            if i not in set(['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']):
-                raise ValueError("each list item must be one of ('account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged')")
+            if i not in set(['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.recent_ready', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']):
+                raise ValueError("each list item must be one of ('account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.recent_ready', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged')")
         return value
 
     model_config = ConfigDict(

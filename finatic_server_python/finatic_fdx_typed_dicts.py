@@ -255,7 +255,7 @@ class FDXWebhookPayloadDict(TypedDict, total=False):
     data: dict[str, Any] | FDXSyncSucceededDataDict
     environment: Literal['live', 'sandbox']
     eventId: str
-    eventType: Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']
+    eventType: Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.recent_ready', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']
     grantId: str | None
     resource: FDXWebhookPayloadResourceDict
     schemaVersion: Literal['v1']
@@ -271,13 +271,13 @@ class FDXWebhookPayloadResourceDict(TypedDict, total=False):
 class FDXWebhookSubscriptionCreateDict(TypedDict, total=False):
     description: str | None
     environment: Literal['live', 'sandbox'] | None
-    eventTypes: list[Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']]
+    eventTypes: list[Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.recent_ready', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']]
     url: str
 
 
 class FDXWebhookSubscriptionUpdateDict(TypedDict, total=False):
     description: str | None
-    eventTypes: list[Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']] | None
+    eventTypes: list[Literal['account.grant.created', 'account.grant.updated', 'account.grant.revoked', 'account.sync.started', 'account.sync.recent_ready', 'account.sync.succeeded', 'account.sync.failed', 'account.balance.updated', 'account.risk.updated', 'account.position.updated', 'account.transaction.created', 'order.created', 'order.updated', 'order.filled', 'order.fill.created', 'order.cancelled', 'order.rejected', 'connection.reauth.required', 'user.merged']] | None
     status: Literal['active', 'disabled', 'revoked'] | None
     url: str | None
 
