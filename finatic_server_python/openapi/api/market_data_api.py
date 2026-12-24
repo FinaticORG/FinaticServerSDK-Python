@@ -50,6 +50,7 @@ class MarketDataApi:
         symbol: Annotated[Optional[StrictStr], Field(description="Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).")] = None,
         instrument_id: Annotated[Optional[StrictStr], Field(description="Finatic instrument id.")] = None,
         asset_type: Annotated[Optional[StrictStr], Field(description="Asset type of `symbol`.")] = None,
+        source: Annotated[Optional[StrictStr], Field(description="Optional pin to one source, for example `broker:hyperliquid`.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -74,6 +75,8 @@ class MarketDataApi:
         :type instrument_id: str
         :param asset_type: Asset type of `symbol`.
         :type asset_type: str
+        :param source: Optional pin to one source, for example `broker:hyperliquid`.
+        :type source: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -102,6 +105,7 @@ class MarketDataApi:
             symbol=symbol,
             instrument_id=instrument_id,
             asset_type=asset_type,
+            source=source,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -139,6 +143,7 @@ class MarketDataApi:
         symbol: Annotated[Optional[StrictStr], Field(description="Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).")] = None,
         instrument_id: Annotated[Optional[StrictStr], Field(description="Finatic instrument id.")] = None,
         asset_type: Annotated[Optional[StrictStr], Field(description="Asset type of `symbol`.")] = None,
+        source: Annotated[Optional[StrictStr], Field(description="Optional pin to one source, for example `broker:hyperliquid`.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -163,6 +168,8 @@ class MarketDataApi:
         :type instrument_id: str
         :param asset_type: Asset type of `symbol`.
         :type asset_type: str
+        :param source: Optional pin to one source, for example `broker:hyperliquid`.
+        :type source: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -191,6 +198,7 @@ class MarketDataApi:
             symbol=symbol,
             instrument_id=instrument_id,
             asset_type=asset_type,
+            source=source,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -228,6 +236,7 @@ class MarketDataApi:
         symbol: Annotated[Optional[StrictStr], Field(description="Name an instrument with `instrumentId`, or with `symbol` and `assetType` (`equity`, `crypto`, `forex`, `future`, `equity_option`, `cfd`).")] = None,
         instrument_id: Annotated[Optional[StrictStr], Field(description="Finatic instrument id.")] = None,
         asset_type: Annotated[Optional[StrictStr], Field(description="Asset type of `symbol`.")] = None,
+        source: Annotated[Optional[StrictStr], Field(description="Optional pin to one source, for example `broker:hyperliquid`.")] = None,
         x_finatic_environment: Optional[StrictStr] = None,
         _request_timeout: Union[
             None,
@@ -252,6 +261,8 @@ class MarketDataApi:
         :type instrument_id: str
         :param asset_type: Asset type of `symbol`.
         :type asset_type: str
+        :param source: Optional pin to one source, for example `broker:hyperliquid`.
+        :type source: str
         :param x_finatic_environment:
         :type x_finatic_environment: str
         :param _request_timeout: timeout setting for this request. If one
@@ -280,6 +291,7 @@ class MarketDataApi:
             symbol=symbol,
             instrument_id=instrument_id,
             asset_type=asset_type,
+            source=source,
             x_finatic_environment=x_finatic_environment,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -311,6 +323,7 @@ class MarketDataApi:
         symbol,
         instrument_id,
         asset_type,
+        source,
         x_finatic_environment,
         _request_auth,
         _content_type,
@@ -345,6 +358,10 @@ class MarketDataApi:
         if asset_type is not None:
 
             _query_params.append(('assetType', asset_type))
+
+        if source is not None:
+
+            _query_params.append(('source', source))
 
         # process the header parameters
         if x_finatic_environment is not None:
