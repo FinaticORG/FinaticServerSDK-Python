@@ -458,7 +458,7 @@ wheels = [
 
 [[package]]
 name = "finatic-server-python"
-version = "3.2.0"
+version = "3.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
