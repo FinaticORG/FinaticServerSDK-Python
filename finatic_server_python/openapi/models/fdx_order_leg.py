@@ -51,7 +51,7 @@ class FDXOrderLeg(BaseModel):
     notional: Optional[Decimal] = None
     option_type: Optional[StrictStr] = Field(default=None, alias="optionType")
     position_intent: Optional[Positionintent] = Field(default=None, alias="positionIntent")
-    quantity: Decimal = Field(description="Requested quantity")
+    quantity: Optional[Decimal]
     quote_currency: Optional[StrictStr] = Field(default=None, alias="quoteCurrency")
     remaining_quantity: Optional[Decimal] = Field(default=None, alias="remainingQuantity")
     security_id: StrictStr = Field(description="Symbol or instrument identifier", alias="securityId")
@@ -190,6 +190,11 @@ class FDXOrderLeg(BaseModel):
         # and model_fields_set contains the field
         if self.position_intent is None and "position_intent" in self.model_fields_set:
             _dict['positionIntent'] = None
+
+        # set to None if quantity (nullable) is None
+        # and model_fields_set contains the field
+        if self.quantity is None and "quantity" in self.model_fields_set:
+            _dict['quantity'] = None
 
         # set to None if quote_currency (nullable) is None
         # and model_fields_set contains the field

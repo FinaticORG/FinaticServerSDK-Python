@@ -206,7 +206,7 @@ class FDXOrderLegDict(TypedDict, total=False):
     notional: Decimal | None
     optionType: str | None
     positionIntent: Literal['BUY_TO_OPEN', 'BUY_TO_CLOSE', 'SELL_TO_OPEN', 'SELL_TO_CLOSE'] | str | None
-    quantity: Decimal
+    quantity: Decimal | None
     quoteCurrency: str | None
     remainingQuantity: Decimal | None
     securityId: str
