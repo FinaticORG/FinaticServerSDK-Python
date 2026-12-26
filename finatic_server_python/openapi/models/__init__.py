@@ -97,6 +97,7 @@ from finatic_server_python.openapi.models.fdx_sync_succeeded_data import FDXSync
 from finatic_server_python.openapi.models.fdx_time_in_force import FDXTimeInForce
 from finatic_server_python.openapi.models.fdxv1_account import FDXV1Account
 from finatic_server_python.openapi.models.fdxv1_balance import FDXV1Balance
+from finatic_server_python.openapi.models.fdxv1_resource_availability import FDXV1ResourceAvailability
 from finatic_server_python.openapi.models.fdxv1_transaction import FDXV1Transaction
 from finatic_server_python.openapi.models.fdx_webhook_event_definition import FDXWebhookEventDefinition
 from finatic_server_python.openapi.models.fdx_webhook_payload import FDXWebhookPayload

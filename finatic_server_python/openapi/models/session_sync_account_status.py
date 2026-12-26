@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from finatic_server_python.openapi.models.fdxv1_resource_availability import FDXV1ResourceAvailability
 from finatic_server_python.openapi.models.lastsyncedat import Lastsyncedat
 from typing import Optional, Set
 from typing_extensions import Self
@@ -33,11 +34,12 @@ class SessionSyncAccountStatus(BaseModel):
     broker_id: Optional[StrictStr] = Field(default=None, alias="brokerId")
     last_synced_at: Optional[Lastsyncedat] = Field(default=None, alias="lastSyncedAt")
     provider_health: Optional[StrictStr] = Field(default='unknown', alias="providerHealth")
+    resource_availability: Optional[Dict[str, FDXV1ResourceAvailability]] = Field(default=None, alias="resourceAvailability")
     sync_error: Optional[StrictStr] = Field(default=None, alias="syncError")
     sync_status: StrictStr = Field(alias="syncStatus")
     unavailable_resource_reason: Optional[StrictStr] = Field(default=None, alias="unavailableResourceReason")
     unavailable_resources: Optional[List[StrictStr]] = Field(default=None, alias="unavailableResources")
-    __properties: ClassVar[List[str]] = ["accountId", "availableResources", "brokerId", "lastSyncedAt", "providerHealth", "syncError", "syncStatus", "unavailableResourceReason", "unavailableResources"]
+    __properties: ClassVar[List[str]] = ["accountId", "availableResources", "brokerId", "lastSyncedAt", "providerHealth", "resourceAvailability", "syncError", "syncStatus", "unavailableResourceReason", "unavailableResources"]
 
     @field_validator('unavailable_resource_reason')
     def unavailable_resource_reason_validate_enum(cls, value):
@@ -45,8 +47,8 @@ class SessionSyncAccountStatus(BaseModel):
         if value is None:
             return value
 
-        if value not in set(['provider_unavailable', 'selected_account_scope_unimplemented']):
-            raise ValueError("must be one of enum values ('provider_unavailable', 'selected_account_scope_unimplemented')")
+        if value not in set(['provider_unavailable', 'selected_account_scope_unimplemented', 'broker_permission_missing']):
+            raise ValueError("must be one of enum values ('provider_unavailable', 'selected_account_scope_unimplemented', 'broker_permission_missing')")
         return value
 
     model_config = ConfigDict(
@@ -91,6 +93,13 @@ class SessionSyncAccountStatus(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of last_synced_at
         if self.last_synced_at:
             _dict['lastSyncedAt'] = self.last_synced_at.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each value in resource_availability (dict)
+        _field_dict = {}
+        if self.resource_availability:
+            for _key_resource_availability in self.resource_availability:
+                if self.resource_availability[_key_resource_availability]:
+                    _field_dict[_key_resource_availability] = self.resource_availability[_key_resource_availability].to_dict()
+            _dict['resourceAvailability'] = _field_dict
         # set to None if account_id (nullable) is None
         # and model_fields_set contains the field
         if self.account_id is None and "account_id" in self.model_fields_set:
@@ -133,6 +142,12 @@ class SessionSyncAccountStatus(BaseModel):
             "brokerId": obj.get("brokerId"),
             "lastSyncedAt": Lastsyncedat.from_dict(obj["lastSyncedAt"]) if obj.get("lastSyncedAt") is not None else None,
             "providerHealth": obj.get("providerHealth") if obj.get("providerHealth") is not None else 'unknown',
+            "resourceAvailability": dict(
+                (_k, FDXV1ResourceAvailability.from_dict(_v))
+                for _k, _v in obj["resourceAvailability"].items()
+            )
+            if obj.get("resourceAvailability") is not None
+            else None,
             "syncError": obj.get("syncError"),
             "syncStatus": obj.get("syncStatus"),
             "unavailableResourceReason": obj.get("unavailableResourceReason"),

@@ -128,6 +128,7 @@ __all__ = [
     "FDXTimeInForce",
     "FDXV1Account",
     "FDXV1Balance",
+    "FDXV1ResourceAvailability",
     "FDXV1Transaction",
     "FDXWebhookEventDefinition",
     "FDXWebhookPayload",
@@ -360,6 +361,7 @@ from finatic_server_python.openapi.models.fdx_sync_succeeded_data import FDXSync
 from finatic_server_python.openapi.models.fdx_time_in_force import FDXTimeInForce as FDXTimeInForce
 from finatic_server_python.openapi.models.fdxv1_account import FDXV1Account as FDXV1Account
 from finatic_server_python.openapi.models.fdxv1_balance import FDXV1Balance as FDXV1Balance
+from finatic_server_python.openapi.models.fdxv1_resource_availability import FDXV1ResourceAvailability as FDXV1ResourceAvailability
 from finatic_server_python.openapi.models.fdxv1_transaction import FDXV1Transaction as FDXV1Transaction
 from finatic_server_python.openapi.models.fdx_webhook_event_definition import FDXWebhookEventDefinition as FDXWebhookEventDefinition
 from finatic_server_python.openapi.models.fdx_webhook_payload import FDXWebhookPayload as FDXWebhookPayload

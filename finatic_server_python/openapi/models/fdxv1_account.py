@@ -21,6 +21,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from finatic_server_python.openapi.models.fdxv1_resource_availability import FDXV1ResourceAvailability
 from finatic_server_python.openapi.models.syncstatus import Syncstatus
 from typing import Optional, Set
 from typing_extensions import Self
@@ -44,6 +45,7 @@ class FDXV1Account(BaseModel):
     orders_synced_at: Optional[datetime] = Field(default=None, alias="ordersSyncedAt")
     positions_synced_at: Optional[datetime] = Field(default=None, alias="positionsSyncedAt")
     provider_health: Optional[StrictStr] = Field(default='unknown', description="unknown, healthy, degraded, maintenance or offline.", alias="providerHealth")
+    resource_availability: Optional[Dict[str, FDXV1ResourceAvailability]] = Field(default=None, description="Keyed by balances, positions, orders and transactions: check it before treating an empty list as empty.", alias="resourceAvailability")
     sync_error: Optional[StrictStr] = Field(default=None, alias="syncError")
     sync_status: Syncstatus = Field(alias="syncStatus")
     transactions_synced_at: Optional[datetime] = Field(default=None, alias="transactionsSyncedAt")
@@ -51,7 +53,7 @@ class FDXV1Account(BaseModel):
     unavailable_resources: Optional[List[StrictStr]] = Field(default=None, description="Resources this broker or account cannot provide.", alias="unavailableResources")
     updated_at: Optional[datetime] = Field(default=None, alias="updatedAt")
     additional_properties: Dict[str, Any] = {}
-    __properties: ClassVar[List[str]] = ["accountId", "accountName", "accountNumber", "accountStatus", "accountType", "availableResources", "balancesSyncedAt", "brokerId", "createdAt", "currencyCode", "isPaperAccount", "lastSyncedAt", "ordersSyncedAt", "positionsSyncedAt", "providerHealth", "syncError", "syncStatus", "transactionsSyncedAt", "unavailableResourceReason", "unavailableResources", "updatedAt"]
+    __properties: ClassVar[List[str]] = ["accountId", "accountName", "accountNumber", "accountStatus", "accountType", "availableResources", "balancesSyncedAt", "brokerId", "createdAt", "currencyCode", "isPaperAccount", "lastSyncedAt", "ordersSyncedAt", "positionsSyncedAt", "providerHealth", "resourceAvailability", "syncError", "syncStatus", "transactionsSyncedAt", "unavailableResourceReason", "unavailableResources", "updatedAt"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +96,13 @@ class FDXV1Account(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each value in resource_availability (dict)
+        _field_dict = {}
+        if self.resource_availability:
+            for _key_resource_availability in self.resource_availability:
+                if self.resource_availability[_key_resource_availability]:
+                    _field_dict[_key_resource_availability] = self.resource_availability[_key_resource_availability].to_dict()
+            _dict['resourceAvailability'] = _field_dict
         # override the default output from pydantic by calling `to_dict()` of sync_status
         if self.sync_status:
             _dict['syncStatus'] = self.sync_status.to_dict()
@@ -204,6 +213,12 @@ class FDXV1Account(BaseModel):
             "ordersSyncedAt": obj.get("ordersSyncedAt"),
             "positionsSyncedAt": obj.get("positionsSyncedAt"),
             "providerHealth": obj.get("providerHealth") if obj.get("providerHealth") is not None else 'unknown',
+            "resourceAvailability": dict(
+                (_k, FDXV1ResourceAvailability.from_dict(_v))
+                for _k, _v in obj["resourceAvailability"].items()
+            )
+            if obj.get("resourceAvailability") is not None
+            else None,
             "syncError": obj.get("syncError"),
             "syncStatus": Syncstatus.from_dict(obj["syncStatus"]) if obj.get("syncStatus") is not None else None,
             "transactionsSyncedAt": obj.get("transactionsSyncedAt"),
