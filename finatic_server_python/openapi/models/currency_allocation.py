@@ -41,12 +41,12 @@ class CurrencyAllocation(BaseModel):
     concentration: Concentration
     currency: Optional[StrictStr]
     missing_account_ids: Optional[List[StrictStr]] = Field(default=None, description="Ids of the missing accounts.", alias="missingAccountIds")
-    missing_accounts: Optional[StrictInt] = Field(default=0, description="Accounts without a recent snapshot.", alias="missingAccounts")
+    missing_accounts: Optional[StrictInt] = Field(default=0, description="Accounts without a recent (or any) snapshot.", alias="missingAccounts")
     notional_exposure: List[AllocationBucket] = Field(description="Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices.", alias="notionalExposure")
     observed_total_value: Decimal = Field(description="Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial.", alias="observedTotalValue")
     open_positions: Optional[List[OpenPosition]] = Field(default=None, description="Every open position (up to 500): valued ones first by absolute value, then the ones without a value.", alias="openPositions")
     open_positions_total: Optional[StrictInt] = Field(default=0, description="Open positions before the row cap.", alias="openPositionsTotal")
-    partial: Optional[StrictBool] = Field(default=False, description="True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only.")
+    partial: Optional[StrictBool] = Field(default=False, description="True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only.")
     positions_value: Decimal = Field(description="Sum of valued positions.", alias="positionsValue")
     total_value: Optional[Decimal] = Field(alias="totalValue")
     unattributed_value: Optional[Decimal] = Field(alias="unattributedValue")
