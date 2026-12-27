@@ -32,12 +32,14 @@ class PublicOrderFeatures(BaseModel):
     extended_hours_order_types: Optional[List[StrictStr]] = Field(alias="extendedHoursOrderTypes")
     fractional: Optional[StrictBool]
     notional: Optional[StrictBool]
+    order_classes: Optional[List[StrictStr]] = Field(default=None, alias="orderClasses")
     overnight24h: Optional[StrictBool]
     short_selling: Optional[StrictBool] = Field(alias="shortSelling")
     time_in_force: Optional[List[StrictStr]] = Field(alias="timeInForce")
     trading_sessions: Optional[List[StrictStr]] = Field(alias="tradingSessions")
     unverified_features: Optional[List[StrictStr]] = Field(default=None, description="Features Finatic accepts and sends that are not yet proven with the broker; each is null above.", alias="unverifiedFeatures")
-    __properties: ClassVar[List[str]] = ["brokerOffersNotWired", "extendedHours", "extendedHoursOrderTypes", "fractional", "notional", "overnight24h", "shortSelling", "timeInForce", "tradingSessions", "unverifiedFeatures"]
+    additional_properties: Dict[str, Any] = {}
+    __properties: ClassVar[List[str]] = ["brokerOffersNotWired", "extendedHours", "extendedHoursOrderTypes", "fractional", "notional", "orderClasses", "overnight24h", "shortSelling", "timeInForce", "tradingSessions", "unverifiedFeatures"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -69,8 +71,10 @@ class PublicOrderFeatures(BaseModel):
         * `None` is only added to the output dict for nullable fields that
           were set at model initialization. Other fields with value `None`
           are ignored.
+        * Fields in `self.additional_properties` are added to the output dict.
         """
         excluded_fields: Set[str] = set([
+            "additional_properties",
         ])
 
         _dict = self.model_dump(
@@ -78,6 +82,11 @@ class PublicOrderFeatures(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # puts key-value pairs in additional_properties in the top level
+        if self.additional_properties is not None:
+            for _key, _value in self.additional_properties.items():
+                _dict[_key] = _value
+
         # set to None if extended_hours (nullable) is None
         # and model_fields_set contains the field
         if self.extended_hours is None and "extended_hours" in self.model_fields_set:
@@ -97,6 +106,11 @@ class PublicOrderFeatures(BaseModel):
         # and model_fields_set contains the field
         if self.notional is None and "notional" in self.model_fields_set:
             _dict['notional'] = None
+
+        # set to None if order_classes (nullable) is None
+        # and model_fields_set contains the field
+        if self.order_classes is None and "order_classes" in self.model_fields_set:
+            _dict['orderClasses'] = None
 
         # set to None if overnight24h (nullable) is None
         # and model_fields_set contains the field
@@ -135,10 +149,16 @@ class PublicOrderFeatures(BaseModel):
             "extendedHoursOrderTypes": obj.get("extendedHoursOrderTypes"),
             "fractional": obj.get("fractional"),
             "notional": obj.get("notional"),
+            "orderClasses": obj.get("orderClasses"),
             "overnight24h": obj.get("overnight24h"),
             "shortSelling": obj.get("shortSelling"),
             "timeInForce": obj.get("timeInForce"),
             "tradingSessions": obj.get("tradingSessions"),
             "unverifiedFeatures": obj.get("unverifiedFeatures")
         })
+        # store additional fields in additional_properties
+        for _key in obj.keys():
+            if _key not in cls.__properties:
+                _obj.additional_properties[_key] = obj.get(_key)
+
         return _obj
